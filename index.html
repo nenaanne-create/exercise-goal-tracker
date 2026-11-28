@@ -229,6 +229,16 @@ table.t tr.me td { background: var(--soft); }
 .tact .mv { min-width: 34px; padding-left: 8px; padding-right: 8px; font-size: 1rem; }
 .tact .mv:disabled { opacity: .3; }
 @media (max-width: 480px) { .trow2 { grid-template-columns: auto 1fr auto; } .trow2 > :nth-child(4) { display: none; } }
+/* Build 32: the activity list never runs off the side of a phone. Buttons get their own full-width row. */
+.trow2 { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+.trow2 > b { min-width: 0; overflow-wrap: anywhere; }
+.trow2 .tact { flex-wrap: wrap; }
+@media (max-width: 620px) {
+  .trow2 { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 6px; }
+  .trow2 > :nth-child(4) { display: none; }
+  .trow2 > .tact { grid-column: 1 / -1; justify-content: flex-start; }
+  .trow2 > span.small { text-align: right; }
+}
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .swatches.inline { padding: 4px 0 10px 26px; }
 .cbtn { width: 18px; height: 18px; border-radius: 50%; background: var(--ac); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 0; }
@@ -434,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 31 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 32 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
