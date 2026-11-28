@@ -434,7 +434,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 30 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 31 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -711,18 +711,21 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     { name: "Ocean paddle", color: "paddle" }, { name: "Ride", color: "ride" }, { name: "River paddle", color: "river" },
     { name: "Walk", color: "run" }, { name: "Run", color: "red" }, { name: "Swim", color: "swim" }, { name: "Gym", color: "gym" }];
   const cleanTypeName = (s) => (typeof s === "string" ? s.replace(/[^\p{L}\p{N} &'\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30) : "");
+  const goalMinOk = (v) => typeof v === "number" && isFinite(v) && v >= 1 && v <= 720; // a time exercise's goal, minutes a day
   function readTypes(doc) {
     const raw = doc && Array.isArray(doc.types) ? doc.types : null;
     if (!raw) return DEFAULT_TYPES.map(t => ({ ...t }));
     const out = [], seen = new Set();
     for (const t of raw.slice(0, 40)) {
       const name = cleanTypeName(t && t.name); if (!name || seen.has(name.toLowerCase()) || name.toLowerCase() === "other") continue;
-      seen.add(name.toLowerCase()); out.push({ name, color: PALETTE.includes(t.color) ? t.color : (LEGACY_COLOR[t.color] || BUILTIN_COLOR[name] || "other"), ...(t.hidden ? { hidden: true } : {}) });
+      seen.add(name.toLowerCase()); out.push({ name, color: PALETTE.includes(t.color) ? t.color : (LEGACY_COLOR[t.color] || BUILTIN_COLOR[name] || "other"), ...(t.hidden ? { hidden: true } : {}), ...(goalMinOk(t.goalMin) ? { goalMin: Math.round(t.goalMin) } : {}) });
     }
     return out.length ? out : DEFAULT_TYPES.map(t => ({ ...t }));
   }
   let TYPES = DEFAULT_TYPES.map(t => ({ ...t }));
   let ACTIVITIES = TYPES.map(t => t.name);
+  // time exercises: an activity type with goalMin (minutes a day) is tracked by time, not distance
+  const timeGoal = (a) => { const t = TYPES.find(x => x.name === a); return t && t.goalMin ? t.goalMin : 0; };
   const colorKey = (a) => { const t = TYPES.find(x => x.name === a); return t ? t.color : (BUILTIN_COLOR[a] || "other"); };
   const acol = (a) => `var(--a-${colorKey(a)})`;
   // black or white text, whichever reads better on the activity colour
@@ -940,7 +943,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
     ({ log: viewLog, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
     resolveNames();
-    if (!maybeBadge() && !maybeDistBadge()) maybeCelebrate();
+    if (!maybeBadge() && !maybeDistBadge() && !maybeTimeBadge()) maybeCelebrate();
     maybeNudge();
   }
 
@@ -1362,7 +1365,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
 
   // ---------- backup & restore (JSON) ----------
   const BACKUP_APP = "exercise-tracker-backup", BACKUP_VER = 1;
-  const SETTING_KEYS = ["goals", "types", "weights", "cond", "timeKm", "badge7Seen", "distBadges", "celebrated", "ranks", "dailyDefaulted", "weeklyDefaulted"];
+  const SETTING_KEYS = ["goals", "types", "weights", "cond", "timeKm", "badge7Seen", "distBadges", "timeBadges", "celebrated", "ranks", "dailyDefaulted", "weeklyDefaulted"];
   // Older GitHub backups were a copy of the whole on-device store; turn one into the shared backup shape.
   function fromStoreDump(o) {
     const st = o.data, sessions = [], days = []; let settings = {};
@@ -1883,7 +1886,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const tile = (k, tot, extra) => h("div", { class: "tile" }, h("span", { class: "k" }, k), h("span", { class: "v" }, fmtKm(tot.km), h("small", null, "km")), h("span", { class: "s" }, `${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`), extra);
     const dg = dailyGoal();
     if (ready) main.append(dailySummary(list, dg, t));
-    if (ready && me) main.append(streakCard(), distBadgeCard());
+    if (ready && me) main.append(...[streakCard(), timeGoalsCard(), distBadgeCard()].filter(Boolean));
     const ts = dg ? goalStreaks(list, dg, t) : null;
     const unitW = isWeek(dg) ? "week" : "day";
     main.append(h("div", { class: "grid g4" }, tile("Today", tt), tile("This week", tw), tile("This month", tm),
@@ -1901,10 +1904,12 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (!editing && ui.shot && ui.shot.msg) card.append(h("div", { class: "notice" + (ui.shot.warn ? " warn" : "") }, ui.shot.msg));
       card.append(actPicker(f.activity, (a) => { f.activity = a; render(); }));
       card.append(condPicker(f));
+      const tg = timeGoal(f.activity);
       card.append(h("div", { class: "grid g2" },
         h("div", { class: "field" }, h("label", { for: "f-date" }, "Date"), h("input", { id: "f-date", type: "date", value: f.date, max: addDays(t, 1), oninput: (e) => { f.date = e.target.value; } })),
-        h("div", { class: "field" }, h("label", { for: "f-km" }, "Distance (km)"), h("input", { id: "f-km", type: "number", inputmode: "decimal", min: "0", step: "0.01", placeholder: "e.g. 24.5", value: f.km, oninput: (e) => { f.km = e.target.value; } })),
-        h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "1.25 or 85", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur))),
+        tg ? null : h("div", { class: "field" }, h("label", { for: "f-km" }, "Distance (km)"), h("input", { id: "f-km", type: "number", inputmode: "decimal", min: "0", step: "0.01", placeholder: "e.g. 24.5", value: f.km, oninput: (e) => { f.km = e.target.value; } })),
+        h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "1.25 or 85", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), tg ? quickDur(f) : null,
+          tg ? h("span", { class: "hint" }, `Daily goal ${fmtDuration(tg)} · ${fmtDuration(timeOn(f.activity, f.date, ui.editId))} already logged ${f.date === t ? "today" : "that day"}`) : null),
         h("div", { class: "field" }, h("label", { for: "f-notes" }, "Notes"), h("input", { id: "f-notes", type: "text", maxlength: "500", placeholder: "Route, conditions…", value: f.notes, oninput: (e) => { f.notes = e.target.value; } }))));
       const RATE_WORDS = ["", "Tough going", "Not great", "OK", "Good", "Brilliant"];
       const rateHint = h("span", { class: "hint" }, f.rating ? RATE_WORDS[f.rating] : "Tap a star (optional)");
@@ -1918,6 +1923,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         if (!isYmd(f.date)) { err.textContent = "Pick a date."; return; }
         if (km != null && (!isFinite(km) || km < 0)) { err.textContent = "Distance should be a number of km."; return; }
         if (min != null && !isFinite(min)) { err.textContent = "Time should look like 1.25 (1 hour 25 minutes) or 85 (minutes)."; return; }
+        if (tg && min == null) { err.textContent = `Add the time. ${f.activity} has a time goal of ${fmtDuration(tg)} a day.`; return; }
         if (km == null && min == null) { err.textContent = "Add a distance or a time."; return; }
         const mult = f.cond === "custom" ? parseFloat(f.mult) : 1;
         if (f.cond === "custom" && !(mult >= 0.1 && mult <= 5)) { err.textContent = "Custom multiplier should be between 0.1 and 5."; return; }
@@ -2420,7 +2426,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const list = [...mine().values()];
     const counts = new Map(); for (const s of list) counts.set(s.activity, (counts.get(s.activity) || 0) + 1);
     const card = h("div", { class: "card", id: "types" }, h("h2", null, "Activity types", h("span", { class: "right" }, `${TYPES.length} in your list`)),
-      h("p", { class: "small muted", style: "margin:0" }, window.STANDALONE ? "These are the activities you can pick when logging." : "These are the activities you can pick when logging. Your list is your own: other people keep theirs."));
+      h("p", { class: "small muted", style: "margin:0" }, (window.STANDALONE ? "These are the activities you can pick when logging." : "These are the activities you can pick when logging. Your list is your own: other people keep theirs.") + " Tap Goal to make one a time exercise (like yoga or gym) with its own goal hours a day."));
     const err = h("div", { class: "err" });
     const save = async (types, extra) => { await saveSettings({ types, ...(extra || {}) }); ui.wDraft = null; };
     const listEl = h("div", { class: "types" });
@@ -2445,21 +2451,22 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       vis.addEventListener("click", async () => {
         if (!t.hidden && TYPES.filter(x => !x.hidden).length <= 1) { err.textContent = "Keep at least one exercise showing."; return; }
         vis.disabled = true;
-        try { await save(TYPES.map(x => x.name === t.name ? (t.hidden ? { name: x.name, color: x.color } : { ...x, hidden: true }) : x)); }
+        try { await save(TYPES.map(x => x.name === t.name ? (t.hidden ? (({ hidden, ...rest }) => rest)(x) : { ...x, hidden: true }) : x)); }
         catch (e) { vis.disabled = false; err.textContent = "Couldn't change that."; writeFailed(e); }
       });
       listEl.append(h("div", { class: "trow2" + (t.hidden ? " hid" : ""), style: `--ac:${acol(t.name)}` },
         h("button", { class: "cbtn", type: "button", title: "Change colour", "aria-label": `Change colour of ${t.name} (now ${COLOR_NAME[t.color]})`, "aria-expanded": String(ui.colorFor === t.name), onclick: () => { ui.colorFor = ui.colorFor === t.name ? null : t.name; render(); } }),
-        h("b", null, t.name, t.hidden ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, "hidden") : null, shared ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, "same colour as another type") : null),
+        h("b", null, t.name, t.goalMin ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, `⏱ ${fmtDuration(t.goalMin)} a day`) : null, t.hidden ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, "hidden") : null, shared ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, "same colour as another type") : null),
         h("span", { class: "muted small" }, n ? `${n} session${n === 1 ? "" : "s"}` : "not used yet"),
-        h("span", { class: "muted small" }, `weight ${SET.weights[t.name] ?? 0.5}`), h("span", { class: "tact" }, vis, up, dn, del)));
+        h("span", { class: "muted small" }, `weight ${SET.weights[t.name] ?? 0.5}`), h("span", { class: "tact" }, h("button", { class: "btn ghost sm", type: "button", "aria-expanded": String(ui.goalFor === t.name), "aria-label": `Goal type for ${t.name}`, onclick: () => { ui.goalFor = ui.goalFor === t.name ? null : t.name; ui.tgDraft = null; render(); } }, "Goal"), vis, up, dn, del)));
       if (ui.colorFor === t.name) listEl.append(h("div", { class: "swatches inline", role: "group", "aria-label": `Colour for ${t.name}` }, PALETTE.map(c => h("button", { type: "button", class: "sw", style: `background:var(--a-${c})`, "aria-label": COLOR_NAME[c], title: COLOR_NAME[c] + (TYPES.some(x => x.color === c && x.name !== t.name) ? " (in use)" : ""), "aria-pressed": String(t.color === c),
         onclick: async (e) => { if (c === t.color) { ui.colorFor = null; render(); return; } e.currentTarget.disabled = true; try { await save(TYPES.map(x => x.name === t.name ? { ...x, color: c } : x)); ui.colorFor = null; } catch (er) { err.textContent = "Couldn't change the colour."; writeFailed(er); } } }))));
+      if (ui.goalFor === t.name) listEl.append(typeGoalEditor(t, save, err));
     });
     const orphans = actsIn(list).filter(a => !ACTIVITIES.includes(a) && a.toLowerCase() !== "other");
 
     // add a type
-    const f = ui.typeForm || (ui.typeForm = { name: "", color: PALETTE.find(c => !TYPES.some(t => t.color === c)) || "other", weight: "0.5" });
+    const f = ui.typeForm || (ui.typeForm = { name: "", color: PALETTE.find(c => !TYPES.some(t => t.color === c)) || "other", weight: "0.5", kind: "distance", hours: "" });
     const add = h("button", { class: "btn primary", type: "button" }, "Add exercise");
     add.addEventListener("click", async () => {
       const name = cleanTypeName(f.name);
@@ -2469,15 +2476,18 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (TYPES.some(t => t.name.toLowerCase() === name.toLowerCase())) { err.textContent = `${name} is already in your list.`; return; }
       if (TYPES.length >= 40) { err.textContent = "That's the most types you can have. Delete one first."; return; }
       if (!(w >= 0 && w <= 10)) { err.textContent = "Weight should be between 0 and 10 (running is 1)."; return; }
+      let goalMin = 0;
+      if (f.kind === "time") { goalMin = parseGoalHours(f.hours); if (!(goalMin >= 1 && goalMin <= 720)) { err.textContent = "Enter goal hours a day, like 1 or 0.30 (30 minutes), up to 12 hours."; return; } goalMin = Math.round(goalMin); }
       add.disabled = true;
-      try { const oi = TYPES.findIndex(t => t.name.toLowerCase() === "other"); const nt = [...TYPES]; nt.splice(oi >= 0 ? oi : nt.length, 0, { name, color: f.color });
+      try { const oi = TYPES.findIndex(t => t.name.toLowerCase() === "other"); const nt = [...TYPES]; nt.splice(oi >= 0 ? oi : nt.length, 0, { name, color: f.color, ...(goalMin ? { goalMin } : {}) });
       await save(nt, { weights: { [name]: w } }); ui.typeForm = null; }
       catch (e) { add.disabled = false; err.textContent = "Couldn't add that type."; writeFailed(e); }
     });
     card.append(h("div", { class: "addtype", id: "add-type" }, h("div", { class: "lbl" }, "➕ Add an exercise"),
       h("div", { class: "grid g2" },
         h("div", { class: "field" }, h("label", { for: "t-name" }, "Name"), h("input", { id: "t-name", type: "text", maxlength: "30", placeholder: "e.g. Kayak, Mountain bike", value: f.name, oninput: (e) => { f.name = e.target.value; } })),
-        h("div", { class: "field" }, h("label", { for: "t-w" }, "Goal km per km"), h("input", { id: "t-w", type: "number", inputmode: "decimal", min: "0", max: "10", step: "0.1", value: f.weight, oninput: (e) => { f.weight = e.target.value; } }))),
+        f.kind === "time" ? null : h("div", { class: "field" }, h("label", { for: "t-w" }, "Goal km per km"), h("input", { id: "t-w", type: "number", inputmode: "decimal", min: "0", max: "10", step: "0.1", value: f.weight, oninput: (e) => { f.weight = e.target.value; } }))),
+      goalKindSeg(f), f.kind === "time" ? hoursField("t-h", f) : null,
       h("div", { class: "field" }, h("span", { class: "lbl" }, "Colour"),
         h("div", { class: "swatches", role: "group", "aria-label": "Colour" }, PALETTE.map(c => h("button", { type: "button", class: "sw", style: `background:var(--a-${c})`, "aria-label": COLOR_NAME[c], title: COLOR_NAME[c] + (TYPES.some(t => t.color === c) ? " (in use)" : ""), "aria-pressed": String(f.color === c), onclick: () => { f.color = c; render(); } })))),
       h("div", { class: "row" }, add), err));
@@ -2607,7 +2617,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       await retryWrite(() => db.doc(`sessions/${me}`).set(fresh));
       const m = members.get(me); if (m) { m.doc = fresh; m.sessions = new Map(); m.days = new Map(); }
       Object.assign(ui, { editId: null, form: null, ex: null, exSaved: null, restore: null, importRows: [], importWarnings: [], lastFiles: null, goalForm: null, goalEdit: null, goalMsg: null,
-        typeForm: null, wDraft: null, rkDraft: null, colorFor: null, shot: null, pic: null, dayPick: null, openWeeks: null, celebratedLocal: null, badgeShown: null, distShown: null });
+        typeForm: null, wDraft: null, rkDraft: null, colorFor: null, shot: null, pic: null, dayPick: null, openWeeks: null, celebratedLocal: null, badgeShown: null, distShown: null, timeSaved: null, goalFor: null, tgDraft: null });
       ui.wipe = { open: false, typed: "", busy: false, done: 0, steps: 0, note: "", noteKind: "", err: "",
         msg: `All data deleted: ${ids.length} session${ids.length === 1 ? "" : "s"}, ${dates.length} excused day${dates.length === 1 ? "" : "s"}, goals and settings. You're starting fresh.` };
       toast("✓ All data deleted");
@@ -2839,6 +2849,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   function dayLog(t) {
     const list = [...mine().values()]; const ex = myDays();
     const byDate = new Map(); for (const s of list) { if (!byDate.has(s.date)) byDate.set(s.date, []); byDate.get(s.date).push(s); }
+    const mbd = minutesByDay(list);
     const starts = [...byDate.keys(), ...[...ex.keys()].filter(d => d <= t)].sort();
     const out = []; let count = 0, badges = 0;
     if (!starts.length) return { days: out, count, badges, first: null };
@@ -2847,7 +2858,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (weekStart(d) === d) count = 0; // the streak runs Mon–Sun and resets every Monday
       const ss = byDate.get(d) || [];
       const row = { date: d, sessions: ss, reason: null, note: "", over: false };
-      if (ss.length) { row.status = "exercised"; row.note = ss.map(s => s.notes).filter(Boolean).join(" · "); count++; }
+      // a time exercise only counts once its daily time goal is met
+      const counted = ss.filter(s => sessionCounts(s, mbd));
+      if (ss.length && !counted.length) row.under = true;
+      if (counted.length) { row.status = "exercised"; row.note = ss.map(s => s.notes).filter(Boolean).join(" · "); count++; }
       else if (ex.has(d)) {
         const e = ex.get(d); row.status = "excused"; row.reason = e.reason; row.note = e.note;
         const from = addDays(d, -6);
@@ -2891,7 +2905,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const STATUS_ICON = { exercised: "✓", excused: "⏸", skipped: "✕", pending: "·", future: "", none: "" };
   function statusPill(r, iconOnly) {
     const cls = r.over ? "st-over" : "st-" + r.status;
-    const txt = r.over ? "Excused, over limit" : STATUS_TXT[r.status];
+    const txt = r.txt || (r.over ? "Excused, over limit" : r.under && r.status !== "excused" ? (r.status === "pending" ? "Under time goal so far" : "Under time goal") : STATUS_TXT[r.status]);
     return h("span", { class: "pill " + cls, title: txt, "aria-label": iconOnly ? txt : null }, iconOnly ? (r.over ? "!" : STATUS_ICON[r.status]) : `${r.over ? "!" : STATUS_ICON[r.status]} ${txt}`);
   }
   async function saveExcuse(date, reason, note) { await ensureMyDoc(); await db.doc(`sessions/${me}/days/${date}`).set({ date, status: "excused", reason, note: note.trim().slice(0, 300), loggedAt: Date.now() }); }
@@ -2921,7 +2935,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (!f.reason) { err.textContent = "Pick a reason."; return; }
       if (!editing) {
         if (!(f.date >= addDays(t, -EX_BACKFILL) && f.date <= t)) { err.textContent = `Pick today or up to ${EX_BACKFILL} days back.`; return; }
-        if ([...mine().values()].some(s => s.date === f.date)) { err.textContent = `You already logged a session on ${fmtDay(f.date)}, so it counts as exercised.`; return; }
+        if (dayCounts(f.date)) { err.textContent = `You already logged a session on ${fmtDay(f.date)}, so it counts as exercised.`; return; }
         if (existing) { err.textContent = `${fmtDay(f.date)} is already excused (${reasonLabel(existing.reason)}). Edit it from the Filter/Search tab.`; return; }
         if (left <= 0) { err.textContent = `You've used ${EX_LIMIT} excused days in this 7-day window, so this day would count as skipped.`; return; }
       }
@@ -3091,7 +3105,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       n = dayLog(t).badges; title = "7 Day Streak"; col = "--a-run"; icon = "🏆";
       goal = "Keep all 7 days, Monday to Sunday";
       rules = [
-        "A day counts when you log a session or an excused day.",
+        "A day counts when you log a session or an excused day. A time exercise counts once its daily time goal is met.",
         `Up to ${EX_LIMIT} excused days in any 7 days, logged up to ${EX_BACKFILL} days back.`,
         "A day with nothing logged is skipped. The streak resets every Monday."];
     } else {
@@ -3186,6 +3200,171 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     setTimeout(() => { try { ok.focus(); } catch {} }, 50);
     confetti(["#f5c542", "#fff3b0", cssVar(col), cssVar("--good"), cssVar("--accent")].filter(Boolean));
     playCheer();
+  }
+
+  // ---------- time exercises & the Time Keeper badge ----------
+  // An activity type with goalMin is a time exercise with its own goal in minutes a day. Sessions that day add up.
+  const TIME_TIERS = [10, 50, 100]; // lifetime hours for the lifetime Time Keeper badges
+  function minutesByDay(list) { const m = new Map(); for (const s of list) if (s.date && s.min) { const k = s.date + "|" + s.activity; m.set(k, (m.get(k) || 0) + s.min); } return m; }
+  function sessionCounts(s, mbd) { const g = timeGoal(s.activity); return !g || (mbd.get(s.date + "|" + s.activity) || 0) >= g - 1e-9; }
+  function dayCounts(d) { const list = [...mine().values()].filter(s => s.date === d); const mbd = minutesByDay(list); return list.some(s => sessionCounts(s, mbd)); }
+  function timeOn(a, d, exceptId) { let m = 0; for (const [id, s] of mine()) if (id !== exceptId && s.date === d && s.activity === a) m += s.min || 0; return m; }
+  // goal hours: 1 to 12 on its own = hours, hours.minutes (1.30 = 1h 30m), or minutes (45)
+  function parseGoalHours(v) { const s = String(v || "").trim(); if (!s) return null; if (/^\d{1,2}$/.test(s) && +s >= 1 && +s <= 12) return +s * 60; const m = parseDuration(s); return m != null && isFinite(m) ? m : NaN; }
+  const goalToForm = (m) => (m % 60 === 0 ? String(m / 60) : `${Math.floor(m / 60)}.${String(Math.round(m % 60)).padStart(2, "0")}`);
+  function goalHint(v) { const m = parseGoalHours(v); if (m == null) return "Hours (1 = 1 hour), hours.minutes (1.30 = 1h 30m) or minutes (45)"; return m >= 1 && m <= 720 ? `= ${fmtDuration(m)} a day` : "Use hours like 1, hours.minutes like 1.30, or minutes like 45 (up to 12 hours)"; }
+  function goalKindSeg(d) {
+    return h("div", { class: "field" }, h("span", { class: "lbl" }, "Goal type"),
+      h("div", { class: "seg", role: "group", "aria-label": "Goal type" }, [["distance", "Distance (km)"], ["time", "Time"]].map(([k, l]) =>
+        h("button", { type: "button", "aria-pressed": String(d.kind === k), onclick: () => { d.kind = k; render(); } }, l))));
+  }
+  function hoursField(id, d) {
+    return h("div", { class: "field" }, h("label", { for: id }, "Goal hours a day"),
+      h("input", { id, type: "text", inputmode: "decimal", placeholder: "e.g. 1 or 0.30", value: d.hours, oninput: (e) => { d.hours = e.target.value; const x = document.getElementById(id + "-hint"); if (x) x.textContent = goalHint(d.hours); } }),
+      h("span", { class: "hint", id: id + "-hint" }, goalHint(d.hours)),
+      h("div", { class: "chips", role: "group", "aria-label": "Quick goal" }, [15, 30, 45, 60, 90, 120].map(m =>
+        h("button", { type: "button", class: "chip", "aria-pressed": String(parseGoalHours(d.hours) === m), onclick: () => { d.hours = goalToForm(m); render(); } }, fmtDuration(m).replace(" 00m", "")))));
+  }
+  function quickDur(f) {
+    return h("div", { class: "chips", role: "group", "aria-label": "Quick time" }, [15, 30, 45, 60].map(m =>
+      h("button", { type: "button", class: "chip", "aria-pressed": String(parseDuration(f.dur) === m), onclick: () => { f.dur = minutesToForm(m); render(); } }, m === 60 ? "1h" : `${m}m`)));
+  }
+  function typeGoalEditor(t, save, err) {
+    const d = ui.tgDraft && ui.tgDraft.name === t.name ? ui.tgDraft : (ui.tgDraft = { name: t.name, kind: t.goalMin ? "time" : "distance", hours: t.goalMin ? goalToForm(t.goalMin) : "" });
+    const ok = h("button", { class: "btn primary sm", type: "button" }, "Save");
+    ok.addEventListener("click", async () => {
+      let mins = 0;
+      if (d.kind === "time") { mins = parseGoalHours(d.hours); if (!(mins >= 1 && mins <= 720)) { err.textContent = "Enter goal hours a day, like 1 or 0.30 (30 minutes), up to 12 hours."; return; } mins = Math.round(mins); }
+      ok.disabled = true;
+      try {
+        await save(TYPES.map(x => { if (x.name !== t.name) return x; const { goalMin, ...rest } = x; return mins ? { ...rest, goalMin: mins } : rest; }));
+        ui.goalFor = null; ui.tgDraft = null; err.textContent = "";
+        toast(mins ? `✓ ${t.name}: ${fmtDuration(mins)} a day` : `✓ ${t.name} is a distance exercise`); render();
+      } catch (e) { ok.disabled = false; err.textContent = "Couldn't save the goal type."; writeFailed(e); }
+    });
+    return h("div", { class: "exform", style: "margin:4px 0 10px" }, h("div", { class: "lbl" }, `Goal type: ${t.name}`), goalKindSeg(d),
+      d.kind === "time" ? hoursField(`tg-${TYPES.indexOf(t)}`, d) : h("p", { class: "hint", style: "margin:0" }, "Distance exercises count km toward your goals and distance badges."),
+      h("div", { class: "row" }, ok, h("button", { class: "btn sm", type: "button", onclick: () => { ui.goalFor = null; ui.tgDraft = null; render(); } }, "Cancel")));
+  }
+  function timeInfo(tp, t, info) {
+    const list = [...mine().values()].filter(s => s.activity === tp.name);
+    const mbd = minutesByDay(list), g = tp.goalMin;
+    const exOk = new Set(info.days.filter(r => r.status === "excused" && !r.over).map(r => r.date));
+    const minOn = (d) => mbd.get(d + "|" + tp.name) || 0;
+    const met = (d) => minOn(d) >= g - 1e-9;
+    const first = list.map(s => s.date).sort()[0] || null;
+    // weekly: every day Mon–Sun met, excused days count as met (same as the 7 Day Streak)
+    const weeks = [];
+    if (first) for (let ws = weekStart(first); ws <= t; ws = addDays(ws, 7)) {
+      let ok = true;
+      for (let i = 0; i < 7 && ok; i++) { const d = addDays(ws, i); ok = d <= t && (met(d) || exOk.has(d)); }
+      if (ok) weeks.push(ws);
+    }
+    const totalMin = list.reduce((a, s) => a + (s.min || 0), 0);
+    return { met, minOn, exOk, weeks, first, totalMin, todayMin: minOn(t), daysMet: [...new Set(list.map(s => s.date))].filter(met).length, tier: TIME_TIERS.filter(x => totalMin >= x * 60 - 1e-9).length };
+  }
+  function timeStore() { const m = me && members.get(me); const b = m && m.doc && m.doc.timeBadges; return b && typeof b === "object" ? b : null; }
+  function timeWeeks(tp, ti) { const st = timeStore(); const s = st && st[tp.name] && Array.isArray(st[tp.name].weeks) ? st[tp.name].weeks.filter(isYmd).slice(0, 3000) : []; return [...new Set([...s, ...ti.weeks])].sort(); }
+  function timeGoalsCard() {
+    const tts = TYPES.filter(x => x.goalMin && !x.hidden);
+    if (!tts.length) return null;
+    const t = today(), info = dayLog(t), ws = weekStart(t);
+    const card = h("div", { class: "card s7", style: "border-top-color:var(--a-gym)" }, h("h2", null, "Time goals", h("span", { class: "right" }, "Today · resets at midnight")));
+    for (const tp of tts) {
+      const ti = timeInfo(tp, t, info), weeks = timeWeeks(tp, ti), done = ti.met(t);
+      const pct = Math.min(100, Math.round(100 * ti.todayMin / tp.goalMin));
+      const rows = [];
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(ws, i);
+        const st = d > t ? "future" : ti.met(d) ? "exercised" : ti.exOk.has(d) ? "excused" : d === t ? "pending" : !ti.first || d < ti.first ? "none" : "skipped";
+        rows.push({ date: d, status: st, txt: { none: "Before you started", future: "Still to come", exercised: "Goal met", excused: "Excused (counts)", pending: "Not met yet", skipped: "Missed" }[st] });
+      }
+      const nextTier = TIME_TIERS.find(x => ti.totalMin < x * 60 - 1e-9);
+      card.append(h("div", { class: "goal" + (done ? " done" : ""), style: `--ac:${acol(tp.name)}` },
+        h("div", { class: "top" }, h("span", { class: "dot" }), h("b", null, `${tp.name}: ${fmtDuration(tp.goalMin)} a day`),
+          h("button", { class: "bdg" + (weeks.length || ti.tier ? "" : " none"), type: "button", "aria-haspopup": "dialog", "aria-label": `Time Keeper badge for ${tp.name}${weeks.length ? `, ${weeks.length} weekly` : ", none yet"}. Show how to earn it`, onclick: () => showTimeRule(tp) },
+            `⏱ Time Keeper${weeks.length ? " ×" + weeks.length : ""}`, h("span", { class: "i", "aria-hidden": "true" }, "ⓘ"))),
+        h("div", { class: "row" }, h("b", { style: "font-variant-numeric:tabular-nums" }, done ? `Done ✓ ${fmtDuration(ti.todayMin)} today` : `${fmtDuration(ti.todayMin)} of ${fmtDuration(tp.goalMin)} today`),
+          h("span", { class: "small muted" }, done ? (ti.todayMin > tp.goalMin + 0.5 ? `+${fmtDuration(ti.todayMin - tp.goalMin)} over` : "") : `${fmtDuration(tp.goalMin - ti.todayMin)} to go`)),
+        h("div", { class: "bar", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100", "aria-label": `${tp.name}: ${fmtDuration(ti.todayMin)} of ${fmtDuration(tp.goalMin)} today` }, h("span", { style: `width:${pct}%` })),
+        weekStrip(rows, `${tp.name} this week, Monday to Sunday`),
+        h("div", { class: "small muted" }, `${ti.daysMet} day${ti.daysMet === 1 ? "" : "s"} met · ${fmtDuration(ti.totalMin)} logged in all · `,
+          ti.tier ? `🏅 ${TIME_TIERS[ti.tier - 1]}h lifetime badge` : "", nextTier ? `${ti.tier ? " · " : ""}${fmtDuration(nextTier * 60 - ti.totalMin)} to the ${nextTier}h badge` : " · every lifetime badge earned")));
+    }
+    card.append(h("div", { class: "legend" }, h("span", null, "✓ Goal met"), h("span", null, "⏸ Excused (counts)"), h("span", null, "✕ Missed"), h("span", null, "· Today, not met yet")),
+      h("p", { class: "hint", style: "margin:0" }, "Every session of an exercise that day adds up toward its goal. Set time goals in Settings, Activity types, Goal."));
+    return card;
+  }
+  // badge popups: weekly Time Keeper and lifetime hours; a short toast when a daily time goal is met
+  function maybeTimeBadge() {
+    if (!ready || !me || !canWrite || document.querySelector(".celebrate")) return false;
+    const m = members.get(me); if (!m || !m.doc) return false;
+    const tts = TYPES.filter(x => x.goalMin); if (!tts.length) return false;
+    const t = today(), info = dayLog(t), st = timeStore() || {};
+    const next = {}; let pop = null; const met = [];
+    for (const tp of tts) {
+      const ti = timeInfo(tp, t, info), old = st[tp.name] && typeof st[tp.name] === "object" ? st[tp.name] : null;
+      const weeks = timeWeeks(tp, ti), oldTier = old && Number.isInteger(old.tier) ? old.tier : 0;
+      next[tp.name] = { weeks, tier: Math.max(ti.tier, oldTier), day: ti.met(t) ? t : (old && isYmd(old.day) ? old.day : "") };
+      if (!old) continue; // first time for this exercise: past badges count, no popup
+      if (ti.met(t) && old.day !== t) met.push(tp.name);
+      const newW = weeks.filter(w => !(Array.isArray(old.weeks) ? old.weeks : []).includes(w));
+      if (!pop && newW.length) pop = { tp, kind: "week", n: weeks.length, start: newW[newW.length - 1] };
+      else if (!pop && ti.tier > oldTier) pop = { tp, kind: "tier", hours: TIME_TIERS[ti.tier - 1] };
+    }
+    for (const k of Object.keys(st)) if (!next[k]) next[k] = st[k]; // keep records for exercises that are no longer time-based
+    const key = JSON.stringify(next);
+    if (JSON.stringify(st) === key || ui.timeSaved === key) return false;
+    ui.timeSaved = key;
+    saveSettings({ timeBadges: next }).catch(() => {});
+    if (pop) { showTimeBadge(pop); return true; }
+    if (met.length) toast(`⏱ Daily time goal met: ${met.join(", ")}`);
+    return false;
+  }
+  function showTimeBadge(p) {
+    const name = p.tp.name, col = `--a-${colorKey(name)}`;
+    const prevFocus = document.activeElement;
+    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch {} scheduleRender(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Let's go!");
+    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "tk-title", onclick: (e) => e.stopPropagation() },
+      medalSVG(cssVar(col) || "#cc79a7"),
+      h("h2", { id: "tk-title", class: "ctitle" }, "Time Keeper!"),
+      h("p", { class: "cline" }, p.kind === "week" ? `${fmtDuration(p.tp.goalMin)} of ${name} every day, Monday to Sunday.` : `${p.hours} hours of ${name} logged. Dedication!`),
+      p.kind === "week" ? h("p", { class: "small", style: "margin:0" }, distLabel("week", p.start)) : null,
+      h("div", { class: "streakb gold" }, p.kind === "week" ? (p.n === 1 ? `⏱ First weekly Time Keeper: ${name}` : `⏱ ${name} weekly ×${p.n}`) : `🏅 ${p.hours}h lifetime badge: ${name}`),
+      ok);
+    const ov = h("div", { class: "celebrate", onclick: close }, box);
+    document.body.append(ov);
+    document.addEventListener("keydown", onKey);
+    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    confetti(["#f5c542", "#fff3b0", cssVar(col), cssVar("--good"), cssVar("--accent")].filter(Boolean));
+    playCheer();
+  }
+  function showTimeRule(tp) {
+    document.querySelectorAll(".celebrate").forEach(x => x.remove());
+    const t = today(), ti = timeInfo(tp, t, dayLog(t)), n = timeWeeks(tp, ti).length;
+    const prevFocus = document.activeElement;
+    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch {} };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Got it");
+    const medal = medalSVG(cssVar(`--a-${colorKey(tp.name)}`) || "#cc79a7"); if (!n && !ti.tier) medal.classList.add("dim");
+    const box = h("div", { class: "cbox rulebox", role: "dialog", "aria-modal": "true", "aria-labelledby": "tkr-title", onclick: (e) => e.stopPropagation() },
+      medal,
+      h("h2", { id: "tkr-title", class: "ctitle" }, "Time Keeper"),
+      h("p", { class: "cline" }, `${tp.name}: ${fmtDuration(tp.goalMin)} a day`),
+      h("ul", null, [
+        `Daily: log ${fmtDuration(tp.goalMin)} of ${tp.name} in a day. Every session that day adds up. Resets at midnight.`,
+        "Weekly: meet it every day, Monday to Sunday. Excused days count as met, the same as the 7 Day Streak.",
+        `Lifetime: badges at ${TIME_TIERS.join("h, ")}h of ${tp.name} logged.`,
+        "Badges you've earned are kept if you change the goal."].map(r => h("li", null, r))),
+      h("div", { class: "streakb" + (n ? " gold" : " none") }, n ? `⏱ Weekly ×${n}` : "No weekly badge yet"),
+      h("p", { class: "small", style: "margin:0" }, `${fmtDuration(ti.totalMin)} logged in all${ti.tier ? ` · ${TIME_TIERS[ti.tier - 1]}h lifetime badge earned` : ""}`),
+      ok);
+    const ov = h("div", { class: "celebrate", onclick: close }, box);
+    document.body.append(ov);
+    document.addEventListener("keydown", onKey);
+    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
   }
 
   // ----- Filter/Search tab: filters over exercised / excused / skipped days -----
@@ -3302,7 +3481,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         if (r.status === "exercised") { const tot = totals(r.sessions, r.date, r.date);
           detail = [r.sessions.map((s, i) => [i ? ", " : "", s.activity, s.rating ? h("span", { class: "rstars", style: "margin-left:4px", "aria-label": `${s.rating} of 5 stars` }, starTxt(s.rating)) : null]), ` · ${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`]; }
         else if (r.status === "excused") { detail = reasonLabel(r.reason); if (canWrite) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, true); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "Edit"); }
-        else { detail = "Nothing logged"; if (canWrite && r.date >= addDays(t, -EX_BACKFILL)) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, false); location.hash = "#log"; } }, "Excuse this day"); }
+        else { detail = r.under ? "Under time goal" : "Nothing logged"; if (canWrite && r.date >= addDays(t, -EX_BACKFILL)) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, false); location.hash = "#log"; } }, "Excuse this day"); }
         listEl.append(h("div", { class: "drow" }, h("b", null, fmtDay(r.date)), statusPill(r),
           h("span", null, detail, r.note ? h("div", { class: "note" }, r.note) : null), act || h("span")));
       }
