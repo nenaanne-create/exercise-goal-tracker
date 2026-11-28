@@ -32,6 +32,11 @@
   --a-other: #9e9e9e;
   --a-amber: #ca8a04;
   --a-olive: #000000;
+  --a-navy: #1a237e;
+  --a-wine: #882255;
+  --a-raspberry: #ef0663;
+  --a-aqua: #a6e3e9;
+  --a-apricot: #ffcc99;
   --goal: #ff6d00;
   --shadow: 0 1px 2px rgba(15,30,40,.07), 0 3px 10px rgba(15,30,40,.05);
   --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -43,7 +48,7 @@
     --a-river: #c7a6f0;
     --bg: #11171c; --surface: #19222a; --ink: #e5ebef; --muted: #e5ebef; --line: #2b3741;
     --accent: #45b4d3; --accent-ink: #0a1418; --soft: #1f2c35; --good: #7cb7ff; --bad: #ff9d5c;
-    --a-ride: #4a90e2; --a-paddle: #9ad7fa; --a-run: #f5a623; --a-walk: #b07a45; --a-swim: #f7ec6e; --a-gym: #e7a3c8; --a-other: #a8a8a8; --a-amber: #facc15; --a-olive: #f3f4f6; --goal: #ff8a3d;
+    --a-ride: #4a90e2; --a-paddle: #9ad7fa; --a-run: #f5a623; --a-walk: #b07a45; --a-swim: #f7ec6e; --a-gym: #e7a3c8; --a-other: #a8a8a8; --a-amber: #facc15; --a-olive: #f3f4f6; --a-navy: #5b63b9; --a-wine: #b5477a; --a-raspberry: #ff4f8b; --a-aqua: #1c9ca0; --a-apricot: #ffcc99; --goal: #ff8a3d;
     --shadow: 0 1px 2px rgba(0,0,0,.45);
     color-scheme: dark;
   }
@@ -52,7 +57,7 @@
   --a-river: #c7a6f0;
   --bg: #11171c; --surface: #19222a; --ink: #e5ebef; --muted: #e5ebef; --line: #2b3741;
   --accent: #45b4d3; --accent-ink: #0a1418; --soft: #1f2c35; --good: #7cb7ff; --bad: #ff9d5c;
-  --a-ride: #4a90e2; --a-paddle: #9ad7fa; --a-run: #f5a623; --a-walk: #b07a45; --a-swim: #f7ec6e; --a-gym: #e7a3c8; --a-other: #a8a8a8; --a-amber: #facc15; --a-olive: #f3f4f6; --goal: #ff8a3d;
+  --a-ride: #4a90e2; --a-paddle: #9ad7fa; --a-run: #f5a623; --a-walk: #b07a45; --a-swim: #f7ec6e; --a-gym: #e7a3c8; --a-other: #a8a8a8; --a-amber: #facc15; --a-olive: #f3f4f6; --a-navy: #5b63b9; --a-wine: #b5477a; --a-raspberry: #ff4f8b; --a-aqua: #1c9ca0; --a-apricot: #ffcc99; --goal: #ff8a3d;
   --shadow: 0 1px 2px rgba(0,0,0,.45);
   color-scheme: dark;
 }
@@ -228,7 +233,7 @@ table.t tr.me td { background: var(--soft); }
 .swatches.inline { padding: 4px 0 10px 26px; }
 .cbtn { width: 18px; height: 18px; border-radius: 50%; background: var(--ac); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 0; }
 .cbtn:hover, .cbtn[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--ink); }
-.sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
 .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
 .apptag { display: inline-block; margin-left: 6px; font-size: 0.8125rem; font-weight: 700; letter-spacing: .03em; color: #fff; background: #d0021b; border-radius: 3px; padding: 0 5px; vertical-align: 2px; }
 .pnum { width: 74px; border: 1px solid var(--line); background: var(--bg); border-radius: 5px; padding: 3px 4px; font-size: 0.8125rem; text-align: right; }
@@ -695,9 +700,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
 (() => {
   const { ACTIVITIES: BUILTIN, ymd, parseYmd, addDays, isYmd, weekStart, periodRange, parseDuration, fmtDuration, fmtKm, pace, parseDateLoose, parseWorkoutCSV, summariseTrack, streaks } = window.ET;
   // ----- activity types: each person keeps their own list (name + colour) -----
-  // 9 colour-blind-safe colours: no red or green, and no two alike (only one dark blue)
-  const PALETTE = ["ride", "paddle", "river", "run", "swim", "walk", "gym", "other", "olive"];
-  const COLOR_NAME = { ride: "Blue", paddle: "Sky blue", river: "Purple", run: "Orange", walk: "Brown", swim: "Yellow", gym: "Pink", other: "Grey", olive: "Black" };
+  // 14 colour-blind-safe colours: no two alike under normal vision or red-green / blue-yellow colour blindness
+  const PALETTE = ["ride", "paddle", "river", "run", "swim", "walk", "gym", "other", "olive", "navy", "wine", "raspberry", "aqua", "apricot"];
+  const COLOR_NAME = { ride: "Blue", paddle: "Sky blue", river: "Purple", run: "Orange", walk: "Brown", swim: "Yellow", gym: "Pink", other: "Grey", olive: "Black", navy: "Navy", wine: "Wine", raspberry: "Raspberry", aqua: "Aqua", apricot: "Apricot" };
   // colours from older builds move to the nearest new one
   const LEGACY_COLOR = { amber: "swim", indigo: "ride", red: "run", pink: "gym" };
   const BUILTIN_COLOR = { Ride: "ride", Paddle: "paddle", "Ocean paddle": "paddle", "River paddle": "river", "Paddle ocean": "paddle", "Paddle river": "river", Run: "run", Walk: "walk", Swim: "swim", Gym: "gym", Other: "other" };
@@ -1202,7 +1207,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     playCheer();
   }
   // ----- picture summary (PNG) to share or save -----
-  const PIC_COLORS = { ride: "#0072b2", paddle: "#56b4e9", river: "#9b6fd0", run: "#e69f00", walk: "#7a4a1e", swim: "#f0e442", gym: "#cc79a7", other: "#9e9e9e", olive: "#000000" };
+  const PIC_COLORS = { ride: "#0072b2", paddle: "#56b4e9", river: "#9b6fd0", run: "#e69f00", walk: "#7a4a1e", swim: "#f0e442", gym: "#cc79a7", other: "#9e9e9e", olive: "#000000", navy: "#1a237e", wine: "#882255", raspberry: "#ef0663", aqua: "#a6e3e9", apricot: "#ffcc99" };
   const picCol = (a) => PIC_COLORS[colorKey(a)] || "#9e9e9e";
   function picPeriod(kind, t) {
     if (kind === "lastweek") { const ws = addDays(weekStart(t), -7); return { from: ws, to: addDays(ws, 6), label: "Last week", isWeek: true }; }
