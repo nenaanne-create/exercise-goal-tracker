@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 34 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 35 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -953,6 +953,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
     ({ log: viewLog, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
+    if (view === "log") { const rem = backupReminder(); if (rem) { const fc = main.querySelector(".card"); if (fc) fc.after(rem); else main.prepend(rem); } }
     resolveNames();
     if (!maybeBadge() && !maybeDistBadge() && !maybeTimeBadge()) maybeCelebrate();
     maybeNudge();
@@ -1374,6 +1375,46 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     setTimeout(() => { try { share.focus(); } catch {} }, 50);
   }
 
+  // ---------- backup reminder (Build 35) ----------
+  // On the Log tab when the last backup is over a week old, or none has been made. "Remind me in 3 days" is per device.
+  const BACKUP_EVERY = 7, BACKUP_SNOOZE = 3, SNOOZE_KEY = "et-backup-snooze";
+  function lastBackupAt() { const m = me && members.get(me); const v = m && m.doc && m.doc.lastBackupAt; return typeof v === "number" && v > 0 ? v : 0; }
+  function noteBackup() { if (me && db && canWrite) saveSettings({ lastBackupAt: Date.now() }).catch(() => {}); }
+  const agoTxt = (ms) => { const d = Math.floor((Date.now() - ms) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+  function backupDue() {
+    if (!ready || !me || !canWrite || !mine().size) return false;
+    const m = members.get(me); if (!m || !m.doc) return false;
+    let base = lastBackupAt();
+    if (!base) { base = Math.min(...[...mine().values()].map(s => s.createdAt || 0)); if (typeof m.doc.joinedAt === "number" && m.doc.joinedAt > 0) base = Math.min(base, m.doc.joinedAt); }
+    if (Date.now() - base < BACKUP_EVERY * 864e5) return false;
+    let snooze = 0; try { snooze = +localStorage.getItem(SNOOZE_KEY) || 0; } catch {}
+    return Date.now() >= snooze;
+  }
+  function backupReminder() {
+    if (!backupDue()) return null;
+    const last = lastBackupAt();
+    const after = (okText) => { const ok = ui.backupKind === "ok", msg = ui.backupMsg; ui.backupMsg = ""; ui.backupKind = ""; if (ok) toast(okText); else if (msg) toast(msg, true); render(); };
+    const dl = h("button", { class: "btn primary", type: "button" }, "Download backup");
+    dl.addEventListener("click", async () => { await downloadBackup(dl); after("✓ Backup saved. Keep the file somewhere safe."); });
+    const cp = h("button", { class: "btn", type: "button" }, "Copy backup text");
+    cp.addEventListener("click", async () => { await copyBackup(); after("✓ Backup copied. Paste it into a note or email it to yourself."); });
+    const later = h("button", { class: "btn ghost", type: "button", onclick: () => { try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + BACKUP_SNOOZE * 864e5)); } catch {} render(); } }, `Remind me in ${BACKUP_SNOOZE} days`);
+    const why = window.STANDALONE
+      ? "Your sessions are saved only in this browser on this phone. Clearing the browser, resetting it or changing phones deletes them. A backup file gets everything back."
+      : "Your data is saved to your claude.ai account. A backup is your own copy to keep, and it can also move your data to the GitHub copy.";
+    return h("div", { class: "card", id: "backup-reminder", role: "region", "aria-label": "Backup reminder", style: "border-top:4px solid var(--a-amber)" },
+      h("h2", null, "💾 Time to back up", h("span", { class: "right" }, last ? `Last backup ${agoTxt(last)}` : "No backup yet")),
+      h("p", { style: "margin:0" }, why),
+      h("div", { class: "row" }, dl, cp, later),
+      h("a", { href: "#import", class: "small" }, "More backup options"));
+  }
+  function lastBackupLine() {
+    const last = lastBackupAt();
+    return h("p", { class: "small muted", style: "margin:0" }, last
+      ? `Last backup: ${new Date(last).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })} (${agoTxt(last)}). The Log tab reminds you when it's more than ${BACKUP_EVERY} days old.`
+      : `No backup saved yet. The Log tab reminds you after ${BACKUP_EVERY} days.`);
+  }
+
   // ---------- backup & restore (JSON) ----------
   const BACKUP_APP = "exercise-tracker-backup", BACKUP_VER = 1;
   const SETTING_KEYS = ["goals", "types", "weights", "cond", "timeKm", "badge7Seen", "distBadges", "timeBadges", "celebrated", "ranks", "dailyDefaulted", "weeklyDefaulted"];
@@ -1425,14 +1466,14 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       try {
         const a = document.createElement("a"); a.href = URL.createObjectURL(backupBlob()); a.download = backupFileName();
         document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-        ui.backupKind = "ok"; ui.backupMsg = `Downloaded ${backupFileName()}. Keep it somewhere safe (Google Drive, iCloud, or email it to yourself).`;
+        noteBackup(); ui.backupKind = "ok"; ui.backupMsg = `Downloaded ${backupFileName()}. Keep it somewhere safe (Google Drive, iCloud, or email it to yourself).`;
       } catch { ui.backupKind = "err"; ui.backupMsg = "Couldn't create the file here. Use Copy backup text instead."; }
       render(); return;
     }
     if (btn) btn.disabled = true;
     try {
       await dl.save({ filename: backupFileName(), data: backupBlob() });
-      ui.backupKind = "ok"; ui.backupMsg = `Saved ${backupFileName()}. Keep it somewhere you can reach from the new phone (Google Drive, iCloud, or email it to yourself).`;
+      noteBackup(); ui.backupKind = "ok"; ui.backupMsg = `Saved ${backupFileName()}. Keep it somewhere you can reach from the new phone (Google Drive, iCloud, or email it to yourself).`;
     } catch (e) {
       const c = e && e.code;
       ui.backupKind = ""; ui.backupMsg = c === "declined" ? "Backup not saved." : c === "rate_limited" ? "A save prompt is already open. Try again in a moment." : "Couldn't save the file here. Use Copy backup text instead.";
@@ -1441,7 +1482,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     render();
   }
   async function copyBackup() {
-    try { await navigator.clipboard.writeText(JSON.stringify(buildBackup())); ui.backupKind = "ok"; ui.backupMsg = "Backup copied. Paste it into a note or email to yourself; on the new phone save it as a .json file and restore it here."; }
+    try { await navigator.clipboard.writeText(JSON.stringify(buildBackup())); noteBackup(); ui.backupKind = "ok"; ui.backupMsg = "Backup copied. Paste it into a note or email to yourself; on the new phone save it as a .json file and restore it here."; }
     catch { ui.backupKind = "err"; ui.backupMsg = "Couldn't copy from this browser."; }
     render();
   }
@@ -1637,7 +1678,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const row = h("div", { class: "row" }, dlBtn,
       h("button", { class: "btn", type: "button", disabled: !myDataLoaded(), onclick: copyBackup }, "Copy backup text"),
       h("span", { class: "small muted" }, myDataLoaded() ? `${n} session${n === 1 ? "" : "s"}, ${nd} excused day${nd === 1 ? "" : "s"}` : "Loading…"));
-    card.append(row);
+    card.append(row, lastBackupLine());
     const csvS = h("button", { class: "btn", type: "button", disabled: !myDataLoaded() }, "Download sessions CSV");
     csvS.addEventListener("click", () => downloadSessionsCSV(csvS));
     const csvD = h("button", { class: "btn", type: "button", disabled: !myDataLoaded() }, "Download excused days CSV");
