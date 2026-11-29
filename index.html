@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 36 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 37 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -1940,7 +1940,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const tile = (k, tot, extra) => h("div", { class: "tile" }, h("span", { class: "k" }, k), h("span", { class: "v" }, fmtKm(tot.km), h("small", null, "km")), h("span", { class: "s" }, `${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`), extra);
     const dg = dailyGoal();
     if (ready) main.append(dailySummary(list, dg, t));
-    if (ready && me) main.append(...[streakCard(), timeGoalsCard(), distBadgeCard()].filter(Boolean));
+    if (ready && me) main.append(streakCard()); // Build 37: time goals and distance badges live on the Stats tab
     const ts = dg ? goalStreaks(list, dg, t) : null;
     const unitW = isWeek(dg) ? "week" : "day";
     main.append(h("div", { class: "grid g4" }, tile("Today", tt), tile("This week", tw), tile("This month", tm),
@@ -2154,7 +2154,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     main.append(card);
 
     if (ready && me) {
-      main.append(streakHistory(), distBadgeCard());
+      main.append(...[timeGoalsCard(), distBadgeCard(), streakHistory()].filter(Boolean));
       if (ui.scrollStreaks) { ui.scrollStreaks = false; setTimeout(() => { const el = document.getElementById("streaks"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); }
     }
     const cc = h("div", { class: "card" }, h("h2", null, "Trend"),
