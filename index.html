@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 37 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 43 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -875,7 +875,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   const goalName = (g) => (g.activity === "All" ? "All activities" : g.activity);
   const mine = () => (me && members.get(me)) ? members.get(me).sessions : new Map();
-  const myGoals = () => { const m = me && members.get(me); return m && m.doc && Array.isArray(m.doc.goals) ? m.doc.goals.slice(0, 30).map(cleanGoal) : []; };
+  // Build 43: a goal saved without an id gets a steady one (its place in the list), so Edit always finds the same goal
+  const myGoals = () => { const m = me && members.get(me); return m && m.doc && Array.isArray(m.doc.goals) ? m.doc.goals.slice(0, 30).map((g, i) => cleanGoal(g && typeof g.id === "string" && g.id ? g : { ...(g || {}), id: "g" + i })) : []; };
 
   function totals(list, from, to, activity) {
     const t = { km: 0, min: 0, sessions: 0, wkm: 0 };
@@ -2207,26 +2208,37 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         g.metric === "wkm" ? weightedBar(list, from, to, g, pct) : h("div", { class: "bar", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" }, h("span", { style: `width:${pct}%` })),
         g.metric === "wkm" ? weightedBreakdown(list, from, to, g) : null,
         h("div", { class: "row small muted" }, done ? `${pct}% · ahead by ${metricFmt(v - g.target, g.metric)}` : `${metricFmt(left, g.metric)} to go · ${g.period === "day" ? "today" : daysLeft === 0 ? "last day" : daysLeft + " day" + (daysLeft === 1 ? "" : "s") + " left"}`,
-          canWrite ? h("button", { class: "btn ghost sm", type: "button", style: "margin-left:auto", onclick: () => { ui.goalEdit = { id: g.id, target: String(g.target) }; render(); } }, "Edit") : null,
+          canWrite ? h("button", { class: "btn ghost sm", type: "button", style: "margin-left:auto", onclick: () => { ui.goalEdit = { id: g.id, activity: g.activity, metric: g.metric, period: g.period, target: String(g.target) }; render(); } }, "Edit") : null,
           canWrite ? h("button", { class: "btn ghost sm", type: "button", onclick: async (e) => { e.target.disabled = true; try { await saveGoals(goals.filter(x => x.id !== g.id)); } catch (er) { writeFailed(er); } } }, "Remove") : null));
       card.append(gEl);
       if (canWrite && ui.goalEdit && ui.goalEdit.id === g.id) {
+        // Build 43: Edit changes this goal in place (activity, period, measure and target), so the old goal never stays behind.
+        // If the edited goal now matches another of your goals, that other one is replaced, so there's never a second copy.
         const ge = ui.goalEdit; const eErr = h("div", { class: "err" });
-        const saveT = h("button", { class: "btn primary sm", type: "button" }, "Save");
+        const clash = goals.find(x => x.id !== g.id && x.activity === ge.activity && x.metric === ge.metric && x.period === ge.period);
+        const saveT = h("button", { class: "btn primary sm", type: "button" }, "Save changes");
         saveT.addEventListener("click", async () => {
           let nt = parseFloat(ge.target);
           if (!isFinite(nt) || nt <= 0) { eErr.textContent = "Enter a target above zero."; return; }
-          if (g.metric === "sessions") nt = Math.max(1, Math.round(nt));
+          if (ge.metric === "sessions") nt = Math.max(1, Math.round(nt));
+          const edited = { ...g, activity: ge.activity, metric: ge.metric, period: ge.period, target: nt };
+          const next = goals.filter(x => !clash || x.id !== clash.id).map(x => x.id === g.id ? edited : x);
           saveT.disabled = true;
           try {
-            await saveGoals(goals.map(x => x.id === g.id ? { ...x, target: nt } : x));
-            ui.goalMsg = { at: Date.now(), text: `Updated: ${goalName(g)} ${metricFmt(g.target, g.metric)} → ${metricFmt(nt, g.metric)} a ${g.period}.` };
-            ui.goalEdit = null; render();
+            await saveGoals(next);
+            ui.goalMsg = { at: Date.now(), text: `Updated: ${goalName(g)} ${metricFmt(g.target, g.metric)} a ${g.period} → ${goalName(edited)} ${metricFmt(nt, edited.metric)} a ${edited.period}.${clash ? " It replaced your other goal for the same thing." : ""}` };
+            ui.goalEdit = null; ui.goalForm = null; render();
           } catch (er) { saveT.disabled = false; eErr.textContent = "Couldn't save the goal."; writeFailed(er); }
         });
-        card.append(h("div", { class: "exform" },
-          h("div", { class: "field" }, h("label", { for: "ge-tgt" }, `New target (${g.metric === "wkm" ? "goal km" : g.metric === "km" ? "km" : g.metric === "hours" ? "hours" : "sessions"} a ${g.period})`),
-            h("input", { id: "ge-tgt", type: "number", inputmode: "decimal", min: "0", step: g.metric === "sessions" ? "1" : g.metric === "hours" ? "0.25" : "0.5", value: ge.target, oninput: (e) => { ge.target = e.target.value; } })),
+        const unit = ge.metric === "wkm" ? "goal km" : ge.metric === "km" ? "km" : ge.metric === "hours" ? "hours" : "sessions";
+        card.append(h("div", { class: "exform" }, h("div", { class: "lbl" }, "Edit goal"),
+          h("div", { class: "grid g2" },
+            h("div", { class: "field" }, h("label", { for: "ge-act" }, "Activity"), h("select", { id: "ge-act", onchange: (e) => { ge.activity = e.target.value; render(); } }, [...new Set(["All", ...ACTIVITIES, ge.activity])].map(a => h("option", { value: a, selected: a === ge.activity }, a === "All" ? "All activities" : a)))),
+            h("div", { class: "field" }, h("label", { for: "ge-per" }, "Every"), h("select", { id: "ge-per", onchange: (e) => { ge.period = e.target.value; render(); } }, [["day", "Day"], ["week", "Week (Mon–Sun)"], ["month", "Month"]].map(([k, l]) => h("option", { value: k, selected: k === ge.period }, l)))),
+            h("div", { class: "field" }, h("label", { for: "ge-met" }, "Measure"), h("select", { id: "ge-met", onchange: (e) => { ge.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (hours)"], ["sessions", "Sessions"]].map(([k, l]) => h("option", { value: k, selected: k === ge.metric }, l)))),
+            h("div", { class: "field" }, h("label", { for: "ge-tgt" }, `Target (${unit} a ${ge.period})`),
+              h("input", { id: "ge-tgt", type: "number", inputmode: "decimal", min: "0", step: ge.metric === "sessions" ? "1" : ge.metric === "hours" ? "0.25" : "0.5", value: ge.target, oninput: (e) => { ge.target = e.target.value; } }))),
+          clash ? h("div", { class: "notice" }, `You already have ${goalName(clash)}: ${metricFmt(clash.target, clash.metric)} a ${clash.period}. Saving will replace it with this one, not keep both.`) : null,
           h("div", { class: "row" }, saveT, h("button", { class: "btn sm", type: "button", onclick: () => { ui.goalEdit = null; render(); } }, "Cancel")), eErr));
       }
     }
