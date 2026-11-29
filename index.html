@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 41 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 42 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -2284,9 +2284,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
 
   // ----- daily target summary -----
+  // Build 42: one exercise's steps, km or time target belongs in Your goals, not on the home card
+  const isExGoal = (g) => g.activity !== "All" && ["steps", "km", "hours"].includes(g.metric);
   function dailyGoal() {
     const pick = (gs) => gs.find(g => g.activity === "All" && g.metric === "wkm") || gs.find(g => g.activity === "All" && g.metric !== "hours") || gs.find(g => g.activity === "All") || gs.find(g => g.metric !== "hours") || gs[0] || null;
-    const all = myGoals();
+    const all = myGoals().filter(g => !isExGoal(g));
     return pick(all.filter(g => g.period === "day")) || pick(all.filter(g => g.period === "week"));
   }
   const isWeek = (g) => g && g.period === "week";
@@ -2461,7 +2463,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const vals = days.map(d => (d > t ? null : metricVal(totals(list, d, d, g.activity), g.metric)));
     const actuals = days.map(d => (d > t ? null : totals(list, d, d, g.activity).km));
     const pair = g.metric === "wkm";
-    const dScale = niceCeil(Math.max(50, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : [])));
+    const dScale = niceCeil(Math.max(g.metric === "steps" ? 1000 : 50, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : [])));
     const strip = h("div", { class: "week", role: "group", "aria-label": "Each day this week" });
     const ticks = [0, dScale];
     const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : g.metric === "steps" ? ["steps", ""] : ["sess.", ""];
