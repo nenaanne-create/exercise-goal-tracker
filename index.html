@@ -161,6 +161,11 @@ table.t th:first-child, table.t td:first-child { text-align: left; }
 table.t td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); }
 table.t tr.total td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--line); }
 table.t tr.me td { background: var(--soft); }
+/* Build 51: Key Milestones table */
+table.t.ms tbody th { text-align: left; font-weight: 600; font-size: 1rem; padding: 8px; border-bottom: 1px solid var(--line); text-transform: none; letter-spacing: 0; color: var(--ink); }
+table.t.ms tbody td { font: 700 1.375rem/1.1 var(--f-display); }
+table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bottom: 0; }
+.msline { margin: 0; font-size: 1rem; border-top: 1px solid var(--line); padding-top: 10px; }
 .tablewrap { overflow-x: auto; }
 
 .bar { height: 10px; background: var(--soft); border-radius: 5px; overflow: hidden; }
@@ -444,7 +449,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 48 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 54 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -893,7 +898,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const t = { km: 0, min: 0, steps: 0, sessions: 0, wkm: 0 };
     for (const s of list) {
       if (!s.date || s.date < from || s.date > to) continue;
-      if (activity && activity !== "All" && s.activity !== activity) continue;
+      if (activity && activity !== "All" && (Array.isArray(activity) ? !activity.includes(s.activity) : s.activity !== activity)) continue;
       t.km += s.km || 0; t.min += s.min || 0; t.steps += s.steps || 0; t.sessions++; t.wkm += weighted(s);
     }
     return t;
@@ -968,7 +973,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
     ({ log: viewLog, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
-    if (view === "log") { const rem = backupReminder(); if (rem) { const fc = main.querySelector(".card"); if (fc) fc.after(rem); else main.prepend(rem); } }
+    if (view === "log") { const rem = backupReminder(); if (rem) { const fc = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); if (fc) fc.after(rem); else main.prepend(rem); } }
     resolveNames();
     if (!maybeBadge() && !maybeDistBadge() && !maybeTimeBadge()) maybeCelebrate();
     maybeNudge();
@@ -1958,14 +1963,21 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const tile = (k, tot, extra) => h("div", { class: "tile" }, h("span", { class: "k" }, k), h("span", { class: "v" }, fmtKm(tot.km), h("small", null, "km")), h("span", { class: "s" }, `${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`), extra);
     const dg = dailyGoal();
     if (ready) main.append(dailySummary(list, dg, t));
+    // Build 53: with a daily goal and a weekly goal, both cards show
+    if (ready && dg && !isWeek(dg)) { const wg = combineGoals(myGoals().filter(x => x.period === "week")); if (wg) main.append(weeklySummary(list, wg, t)); }
     if (ready && me) main.append(streakCard()); // Build 37: time goals and distance badges live on the Stats tab
     const ts = dg ? goalStreaks(list, dg, t) : null;
     const unitW = isWeek(dg) ? "week" : "day";
-    main.append(h("div", { class: "grid g4" }, tile("Today", tt), tile("This week", tw), tile("This month", tm),
-      ts ? h("div", { class: "tile" }, h("span", { class: "k" }, "Target streak"), h("span", { class: "v" }, ts.current, h("small", null, ts.current === 1 ? unitW : unitW + "s")),
-          h("span", { class: "s" }, ts.hitToday || !ts.current ? `Best ${ts.best} · ${unitW}s hitting ${shortVal(dg.target, dg.metric)}${dayTimeGoal(dg) ? " or " + fmtDuration(dayTimeGoal(dg).target * 60) : ""}` : `Hit this ${unitW}'s target to keep it going`))
-        : h("div", { class: "tile" }, h("span", { class: "k" }, "Streak"), h("span", { class: "v" }, st.current, h("small", null, st.current === 1 ? "day" : "days")),
-          h("span", { class: "s" }, st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"))));
+    // Build 51: Key Milestones is a compact table. km and time are the same size.
+    const msRow = (k, tot) => h("tr", null, h("th", { scope: "row" }, k), h("td", null, fmtKm(tot.km)), h("td", null, fmtDuration(tot.min)));
+    const msN = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
+    const msStreak = ts
+      ? h("p", { class: "msline" }, h("b", null, `Target streak ${msN(ts.current, unitW)}`), ` · ${ts.hitToday || !ts.current ? `Best ${ts.best}` : `Hit this ${unitW}'s target to keep it going`}`)
+      : h("p", { class: "msline" }, h("b", null, `Streak ${msN(st.current, "day")}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
+    main.append(h("div", { class: "card" }, h("h2", null, "Key Milestones"),
+      h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Time"))),
+        h("tbody", null, msRow("Today", tt), msRow("This week", tw), msRow("This month", tm))),
+      msStreak));
 
     if (canWrite && me) {
       if (!ui.form) ui.form = newForm();
@@ -2035,7 +2047,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       }
       card.append(warn, btns, err);
       // second card on the Log tab, right after the first card
-      const firstCard = main.querySelector(".card");
+      const firstCard = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); // Build 53: after the goal cards
       if (firstCard) firstCard.after(card); else main.prepend(card);
     }
 
@@ -2045,7 +2057,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     else {
       // ----- filters (kept only while the app is open; Reset clears them) -----
       const F = ui.flt || (ui.flt = { acts: [], stars: [], range: "all", from: addDays(t, -29), to: t, cond: "all" });
-      if (!Array.isArray(F.stars)) F.stars = [];
+      F.stars = []; // Build 49: star filtering lives on the Filter/Search tab only
       const active = F.acts.length || F.stars.length || F.range !== "all" || F.cond !== "all";
       const ord = (a) => { const i = ACTIVITIES.indexOf(a); return i < 0 ? 999 : i; };
       const actsHere = [...new Set(list.map(x => x.activity))].filter(a => a.toLowerCase() !== "other").sort((a, b) => ord(a) - ord(b) || a.localeCompare(b));
@@ -2056,12 +2068,6 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("div", { class: "fchips", role: "group", "aria-label": "Filter by exercise" },
           h("button", { type: "button", class: "fchip", "aria-pressed": String(!F.acts.length), onclick: () => { F.acts = []; ui.showDays = 30; render(); } }, "All"),
           actsHere.map(a => h("button", { type: "button", class: "fchip", style: `--ac:${acol(a)}`, "aria-pressed": String(F.acts.includes(a)), onclick: () => { F.acts = F.acts.includes(a) ? F.acts.filter(x => x !== a) : [...F.acts, a]; ui.showDays = 30; render(); } }, h("span", { class: "dot" }), a))),
-        h("div", { class: "field" }, h("span", { class: "lbl" }, "Stars"),
-          h("div", { class: "fchips", role: "group", "aria-label": "Filter by stars" },
-            h("button", { type: "button", class: "fchip", "aria-pressed": String(!F.stars.length), onclick: () => { F.stars = []; ui.showDays = 30; render(); } }, "Any"),
-            [5, 4, 3, 2, 1].map(n => h("button", { type: "button", class: "fchip", "aria-pressed": String(F.stars.includes(n)), "aria-label": `${n} stars`, onclick: () => { F.stars = F.stars.includes(n) ? F.stars.filter(x => x !== n) : [...F.stars, n]; ui.showDays = 30; render(); } }, `${n}★`)),
-            h("button", { type: "button", class: "fchip", "aria-pressed": String(F.stars.includes(0)), onclick: () => { F.stars = F.stars.includes(0) ? F.stars.filter(x => x !== 0) : [...F.stars, 0]; ui.showDays = 30; render(); } }, "Unrated")),
-          h("span", { class: "hint" }, F.stars.length ? "Pick more than one to combine, e.g. 4★ and 5★ for 4 stars and up." : "Pick one or more to show only those sessions.")),
         h("div", { class: "fgrid" },
           sel("flt-date", "Dates", F.range, [["all", "All dates"], ["week", "This week"], ["month", "This month"], ["custom", "Custom range"]], v => { F.range = v; }),
           sel("flt-cond", "Conditions", F.cond, [["all", "Any conditions"], ...CONDS.map(c => [c.k, c.k === "windy" ? `Windy ×${SET.cond.windy}` : c.k === "verywindy" ? `Very windy ×${SET.cond.verywindy}` : c.l])], v => { F.cond = v; })),
@@ -2314,17 +2320,33 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
 
   // ----- daily target summary -----
+  // Build 54: goals for single exercises (same period and measure, no All activities goal) show together as one target
+  const gActs = (g, list) => (g.activity === "All" ? actsIn(list) : Array.isArray(g.activity) ? g.activity : [g.activity]);
+  const gName = (g) => (g.activity === "All" ? "All activities" : Array.isArray(g.activity) ? g.activity.join(" + ") : g.activity);
+  function combineGoals(gs) {
+    if (!gs.length) return null;
+    const all = gs.find(g => g.activity === "All" && g.metric === "wkm") || gs.find(g => g.activity === "All");
+    if (all) return all;
+    const m = gs.some(g => g.metric === "wkm") ? "wkm" : gs[0].metric;
+    const same = gs.filter(g => g.metric === m);
+    if (same.length < 2) return same[0];
+    return { id: "combined", activity: [...new Set(same.map(g => g.activity))], metric: m, period: same[0].period, target: same.reduce((a, g) => a + g.target, 0), parts: same };
+  }
+  function goalPartsLine(list, from, to, g) {
+    if (!g || !g.parts) return null;
+    return h("div", { class: "breakdown" }, g.parts.map(p => { const v = metricVal(totals(list, from, to, p.activity), p.metric); const ok = v >= p.target - 1e-9;
+      return h("span", null, h("span", { class: "dot", style: `--ac:${acol(p.activity)};margin-right:5px;width:8px;height:8px` }), h("b", null, p.activity), ` ${shortVal(v, p.metric).replace(" goal km", "")} of ${shortVal(p.target, p.metric)}${ok ? " ✓" : ""}`); }));
+  }
   function dailyGoal() {
-    const pick = (gs) => gs.find(g => g.activity === "All" && g.metric === "wkm") || gs.find(g => g.activity === "All" && g.metric !== "hours") || gs.find(g => g.activity === "All") || gs.find(g => g.metric !== "hours") || gs[0] || null;
-    const all = myGoals();
-    return pick(all.filter(g => g.period === "day")) || pick(all.filter(g => g.period === "week"));
+    const all = myGoals(), day = all.filter(g => g.period === "day"), week = all.filter(g => g.period === "week");
+    return combineGoals(day.filter(g => g.metric !== "hours")) || combineGoals(day) || combineGoals(week.filter(g => g.metric !== "hours")) || combineGoals(week);
   }
   const isWeek = (g) => g && g.period === "week";
   const goalRange = (g, t) => (isWeek(g) ? [weekStart(t), addDays(weekStart(t), 6)] : [t, t]);
   const goalVal = (list, g, t) => { const [f, to] = goalRange(g, t); return metricVal(totals(list, f, to, g.activity), g.metric); };
   const celebKey = (g, t) => (isWeek(g) ? "W" + weekStart(t) : t);
   function rangeParts(list, f, to, g) {
-    const acts = g.activity === "All" ? actsIn(list) : [g.activity];
+    const acts = gActs(g, list);
     return acts.map(a => [a, metricVal(totals(list, f, to, a), g.metric)]).filter(([, v]) => v > 0);
   }
   function weekStreaks(list, g, t) {
@@ -2349,7 +2371,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   function dayHit(list, d, g, tg) { return dayVal(list, d, g) >= g.target - 1e-9 || (!!tg && dayVal(list, d, tg) >= tg.target - 1e-9); }
   function targetStreaks(list, g, t) {
     const per = new Map();
-    for (const s of list) if (s.date && (g.activity === "All" || s.activity === g.activity)) per.set(s.date, 0);
+    const gA = gActs(g, list); for (const s of list) if (s.date && (g.activity === "All" || gA.includes(s.activity))) per.set(s.date, 0);
     const tg = dayTimeGoal(g);
     if (tg) for (const s of list) if (s.date && (tg.activity === "All" || s.activity === tg.activity)) per.set(s.date, 0);
     for (const d of per.keys()) per.set(d, dayHit(list, d, g, tg) ? 1 : 0);
@@ -2361,7 +2383,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     return { current: cur, best, hitToday: hit(t) };
   }
   function partsFor(list, d, g) {
-    const acts = g.activity === "All" ? actsIn(list) : [g.activity];
+    const acts = gActs(g, list);
     return acts.map(a => [a, metricVal(totals(list, d, d, a), g.metric)]).filter(([, v]) => v > 0);
   }
   function dailySummary(list, g, t) {
@@ -2390,13 +2412,13 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       for (const [a, x] of partsFor(list, sel, tg)) tf.append(h("span", { style: `width:${100 * x / tsc}%;background:${acol(a)}`, title: `${a}: ${tdur(x)}` }));
       tBar.append(tf, h("div", { class: "dmark", style: `left:${100 * tg.target / tsc}%` }, h("span", null, (Math.round(tg.target * 60) % 60 ? tdur(tg.target) : Math.round(tg.target) + "h"))));
     }
-    const addTime = () => { ui.goalForm = { activity: g.activity, metric: "hours", period: "day", target: "" }; location.hash = "#goals"; setTimeout(() => { const el = document.getElementById("g-tgt"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } }, 150); };
+    const addTime = () => { ui.goalForm = { activity: Array.isArray(g.activity) ? "All" : g.activity, metric: "hours", period: "day", target: "" }; location.hash = "#goals"; setTimeout(() => { const el = document.getElementById("g-tgt"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } }, 150); };
     const bar = h("div", { class: "dbar" + (kDone ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(v * 10) / 10), "aria-valuemin": "0", "aria-valuemax": String(g.target), "aria-label": `${shortVal(v, g.metric)} of ${shortVal(g.target, g.metric)}` });
     const fill = h("div", { class: "dfill" });
     for (const [a, x] of partsFor(list, sel, g)) fill.append(h("span", { style: `width:${100 * x / scale}%;background:${acol(a)}`, title: `${a}: ${shortVal(x, g.metric)}` }));
     bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
     const label = sel === t ? "Today" : fmtDay(sel);
-    card.append(h("h2", null, label, h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)}${tg ? " or " + tdur(tg.target) : ""} a day`)),
+    card.append(h("h2", null, g.activity === "All" ? label : `${label} · ${gName(g)}`, h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)}${tg ? " or " + tdur(tg.target) : ""} a day`)),
       ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight × conditions (wind). ", h("a", { href: "#goals" }, "See weights"))] : []),
       h("div", { class: "dhead" },
         h("span", { class: "dbig" }, shortVal(v, g.metric).replace(" goal km", ""), h("small", null, ` of ${shortVal(g.target, g.metric)}`)),
@@ -2413,6 +2435,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("span", null, h("b", null, `${fmtKm(tot.km)} km actual`), ` · ${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`),
         partsFor(list, sel, g).map(([a, x]) => { const at = totals(list, sel, sel, a); return h("span", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:5px;width:8px;height:8px` }), at.km ? `${a} ${fmtKm(at.km)} km → ${shortVal(x, g.metric).replace(" goal km", "")}` : `${a} ${fmtDuration(at.min)} → ${shortVal(x, g.metric).replace(" goal km", "")}`); })));
 
+    { const pl = goalPartsLine(list, sel, sel, g); if (pl) card.append(pl); }
     // week strip
     const ws = weekStart(t); const days = []; for (let i = 0; i < 7; i++) days.push(addDays(ws, i));
     const vals = days.map(d => (d > t ? null : dayVal(list, d, g)));
@@ -2433,7 +2456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const tube = h("div", { class: "tube" + (pair ? " pair" : "") });
       if (!future && pair) {
         const actBar = h("div", { class: "pbar pact", title: `${fmtKm(actuals[i])} km actual`, style: `height:${100 * actuals[i] / wScale}%` });
-        const acts = (g.activity === "All" ? actsIn(list) : [g.activity]).map(a => [a, totals(list, d, d, a).km]).filter(([, km]) => km > 0);
+        const acts = gActs(g, list).map(a => [a, totals(list, d, d, a).km]).filter(([, km]) => km > 0);
         for (const [a, km] of acts) actBar.append(h("span", { title: `${a}: ${fmtKm(km)} km`, style: `height:${100 * km / (actuals[i] || 1)}%;background:${acol(a)}` }));
         tube.append(actBar,
           h("div", { class: "pbar pwgt", title: `${fmtKm(val)} goal km`, style: `height:${100 * val / wScale}%` }));
@@ -2476,7 +2499,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
     const daysLeft = Math.round((parseYmd(we) - parseYmd(t)) / 864e5) + 1; // including today
     const fmtS = (d) => parseYmd(d).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
-    card.append(h("h2", null, "This week", h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)} a week`)),
+    card.append(h("h2", null, "This week goals", h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)} a week`)),
       h("p", { class: "basis", style: "margin-top:-6px" }, `${fmtS(ws)} – ${fmtS(we)}`),
       ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight × conditions (wind). ", h("a", { href: "#goals" }, "See weights"))] : []),
       h("div", { class: "dhead" },
@@ -2486,17 +2509,27 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       h("div", { class: "breakdown" },
         h("span", null, h("b", null, `${fmtKm(tot.km)} km actual`), ` · ${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`),
         parts.map(([a, x]) => { const at = totals(list, ws, we, a); return h("span", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:5px;width:8px;height:8px` }), at.km ? `${a} ${fmtKm(at.km)} km → ${shortVal(x, g.metric).replace(" goal km", "")}` : `${a} ${fmtDuration(at.min)} → ${shortVal(x, g.metric).replace(" goal km", "")}`); })));
+    // Build 52: a target for some exercises says so, and lists the other exercise logged this week
+    if (g.activity !== "All") {
+      const pl = goalPartsLine(list, ws, we, g); if (pl) card.append(pl);
+      const others = actsIn(list).filter(a => !gActs(g, list).includes(a)).map(a => [a, totals(list, ws, we, a)]).filter(([, x]) => x.sessions);
+      card.append(h("p", { class: "basis", style: "margin:0" }, h("b", null, `This target counts ${gName(g)} only. `),
+        others.length ? "Also this week: " + others.map(([a, x]) => [a, x.km ? fmtKm(x.km) + " km" : null, x.min ? fmtDuration(x.min) : null].filter(Boolean).join(" ")).join(" · ") + "." : "Nothing else logged this week yet."));
+    }
     // each day of the week: actual km (by activity) beside goal km, building towards the weekly total
     const days = []; for (let i = 0; i < 7; i++) days.push(addDays(ws, i));
     const vals = days.map(d => (d > t ? null : metricVal(totals(list, d, d, g.activity), g.metric)));
     const actuals = days.map(d => (d > t ? null : totals(list, d, d, g.activity).km));
     const pair = g.metric === "wkm";
-    const dScale = niceCeil(Math.max(50, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : [])));
+    const dMax = Math.max(0, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : []));
+    // Build 52: a time goal's scale is in hours, so it follows the target instead of the 50 km floor
+    const dScale = g.metric === "hours" ? Math.max(g.target, dMax) : niceCeil(Math.max(50, dMax));
+    const dTick = (x) => (g.metric === "hours" ? fmtDuration(x * 60) : String(+x.toFixed(1)));
     const strip = h("div", { class: "week", role: "group", "aria-label": "Each day this week" });
     const ticks = [0, dScale];
     const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : g.metric === "steps" ? ["steps", ""] : ["sess.", ""];
     strip.append(h("div", { class: "waxis", "aria-hidden": "true" }, h("span", { class: "wval" }, ""),
-      h("div", { class: "axtube" }, ticks.map(x => h("span", { class: "tick", style: `bottom:${100 * x / dScale}%` }, String(+x.toFixed(1))))),
+      h("div", { class: "axtube" }, ticks.map(x => h("span", { class: "tick", style: `bottom:${100 * x / dScale}%` }, dTick(x)))),
       h("span", { class: "wlbl" }, unit[0]), h("span", { class: "wdate" }, unit[1] || "\u00a0")));
     days.forEach((d, i) => {
       const val = vals[i]; const future = val == null;
@@ -2504,10 +2537,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const tube = h("div", { class: "tube" + (pair ? " pair" : "") });
       if (!future && pair) {
         const actBar = h("div", { class: "pbar pact", style: `height:${100 * actuals[i] / dScale}%` });
-        for (const [a, km] of (g.activity === "All" ? actsIn(list) : [g.activity]).map(a => [a, totals(list, d, d, a).km]).filter(([, km]) => km > 0)) actBar.append(h("span", { title: `${a}: ${fmtKm(km)} km`, style: `height:${100 * km / (actuals[i] || 1)}%;background:${acol(a)}` }));
+        for (const [a, km] of gActs(g, list).map(a => [a, totals(list, d, d, a).km]).filter(([, km]) => km > 0)) actBar.append(h("span", { title: `${a}: ${fmtKm(km)} km`, style: `height:${100 * km / (actuals[i] || 1)}%;background:${acol(a)}` }));
         tube.append(actBar, h("div", { class: "pbar pwgt", title: `${fmtKm(val)} goal km`, style: `height:${100 * val / dScale}%` }));
       } else if (!future) { const f = h("div", { class: "tfill" }); for (const [a, x] of partsFor(list, d, g)) f.append(h("span", { style: `height:${100 * x / dScale}%;background:${acol(a)}` })); tube.append(f); }
-      col.append(h("span", { class: "wval" }, future ? "" : val > 0 ? fmtKm(val) : "–"), tube, h("span", { class: "wlbl" }, parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3)), h("span", { class: "wdate" }, String(parseYmd(d).getDate())));
+      col.append(h("span", { class: "wval" }, future ? "" : val > 0 ? (g.metric === "hours" ? fmtDuration(val * 60) : fmtKm(val)) : "–"), tube, h("span", { class: "wlbl" }, parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3)), h("span", { class: "wdate" }, String(parseYmd(d).getDate())));
       strip.append(col);
     });
     const active = vals.filter(x => x != null && x > 0).length;
@@ -2521,7 +2554,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     return card;
   }
   function weightedParts(list, from, to, g) {
-    const acts = g.activity === "All" ? actsIn(list) : [g.activity];
+    const acts = gActs(g, list);
     return acts.map(a => [a, totals(list, from, to, a)]).filter(([, x]) => x.sessions && x.wkm > 0);
   }
   function weightedBar(list, from, to, g, pct) {
