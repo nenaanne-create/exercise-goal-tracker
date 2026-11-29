@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 46 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 48 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -826,6 +826,15 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     for (const t of [ocean, river]) if (typeof w[t.name] !== "number") w[t.name] = base;
     saveSettings({ types: next, weights: w, paddleSplit: true }).catch(() => {});
   }
+  // Build 48: once, save every existing exercise's current weighting (older builds fell back to 0.5),
+  // so changing the fallback to 1.0 doesn't change any exercise you already have.
+  function maybePinWeights(doc) {
+    if (!doc || doc.weightsPinned || ui.weightsPinning || !canWrite || !me || !db) return;
+    ui.weightsPinning = true;
+    const w = { ...(doc.weights && typeof doc.weights === "object" ? doc.weights : {}) };
+    for (const t of TYPES) if (!(typeof w[t.name] === "number" && isFinite(w[t.name]))) w[t.name] = DEFAULT_WEIGHTS[t.name] ?? 0.5;
+    saveSettings({ weights: w, weightsPinned: true }).catch(() => { ui.weightsPinning = false; });
+  }
   const CONDS = [{ k: "calm", l: "Calm" }, { k: "windy", l: "Windy" }, { k: "verywindy", l: "Very windy" }, { k: "custom", l: "Custom" }];
   const DEFAULT_COND = { windy: 1.2, verywindy: 1.4 };
   const DEFAULT_TIMEKM = 2; // goal km per 30 min for sessions with no distance
@@ -833,7 +842,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   function readSettings(doc) {
     const w = (doc && doc.weights) || {}, c = (doc && doc.cond) || {};
     const weights = {};
-    for (const a of new Set([...BUILTIN, ...ACTIVITIES, ...Object.keys(w).slice(0, 80)])) weights[a] = clampNum(w[a], 0, 10, DEFAULT_WEIGHTS[a] ?? 0.5);
+    // Build 48: an exercise with no weighting set counts like running (1.0) until one is set in Goal km weighting
+    for (const a of new Set([...BUILTIN, ...ACTIVITIES, ...Object.keys(w).slice(0, 80)])) weights[a] = clampNum(w[a], 0, 10, DEFAULT_WEIGHTS[a] ?? 1);
     return { weights, cond: { windy: clampNum(c.windy, 0.1, 5, DEFAULT_COND.windy), verywindy: clampNum(c.verywindy, 0.1, 5, DEFAULT_COND.verywindy) },
       timeKm: clampNum(doc && doc.timeKm, 0, 50, DEFAULT_TIMEKM), ranks: readRanks(doc && doc.ranks) };
   }
@@ -862,7 +872,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   let SET = readSettings(null);
   function condMult(s) { return s.cond === "custom" ? s.mult : s.cond === "windy" ? SET.cond.windy : s.cond === "verywindy" ? SET.cond.verywindy : 1; }
   function weighted(s) {
-    const base = s.km != null ? s.km * (SET.weights[s.activity] ?? 0.5) : s.min ? (s.min / 30) * SET.timeKm : 0;
+    const base = s.km != null ? s.km * (SET.weights[s.activity] ?? 1) : s.min ? (s.min / 30) * SET.timeKm : 0;
     return base * condMult(s);
   }
   function condLabel(s) { if (s.cond === "calm") return ""; const c = CONDS.find(x => x.k === s.cond); return `${c ? c.l : ""} ×${+condMult(s).toFixed(2)}`; }
@@ -928,7 +938,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     if (m && m.doc) return;
     const ref = db.doc(`sessions/${me}`);
     const snap = await ref.get();
-    if (!snap.exists) await ref.set({ joinedAt: Date.now(), goals: window.STANDALONE ? [{ id: "weekly15", activity: "All", metric: "wkm", period: "week", target: 15 }] : [], ...(window.STANDALONE ? { dailyDefaulted: true, weeklyDefaulted: true } : {}) });
+    if (!snap.exists) await ref.set({ joinedAt: Date.now(), weightsPinned: true, goals: window.STANDALONE ? [{ id: "weekly15", activity: "All", metric: "wkm", period: "week", target: 15 }] : [], ...(window.STANDALONE ? { dailyDefaulted: true, weeklyDefaulted: true } : {}) });
   }
   function writeFailed(e) {
     if (e && e.code === "invalid_argument") { canWrite = false; setStatus("View only: you can't add sessions here."); }
@@ -954,6 +964,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     TYPES = readTypes(myDocNow); ACTIVITIES = TYPES.map(t => t.name);
     SET = readSettings(myDocNow);
     maybeSplitPaddle(myDocNow);
+    maybePinWeights(myDocNow);
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
     ({ log: viewLog, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
@@ -970,7 +981,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     if (g.metric !== "wkm" && g.metric !== "km") return [];
     const used = new Map(); for (const s of list) used.set(s.activity, (used.get(s.activity) || 0) + 1);
     const cands = ACTIVITIES.filter(a => g.activity === "All" || a === g.activity)
-      .map(a => [a, g.metric === "km" ? 1 : (SET.weights[a] ?? 0.5)]).filter(([, w]) => w > 0)
+      .map(a => [a, g.metric === "km" ? 1 : (SET.weights[a] ?? 1)]).filter(([, w]) => w > 0)
       .sort((x, y) => (used.get(y[0]) || 0) - (used.get(x[0]) || 0) || ACTIVITIES.indexOf(x[0]) - ACTIVITIES.indexOf(y[0]));
     if (g.metric === "km") return [`${fmtKm(left)} km of any activity`];
     return cands.slice(0, 2).map(([a, w]) => { const km = left / w; return `${km >= 10 ? Math.round(km) : fmtKm(km)} km ${VERB[a] || a}`; });
@@ -2568,7 +2579,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("button", { class: "cbtn", type: "button", title: "Change colour", "aria-label": `Change colour of ${t.name} (now ${COLOR_NAME[t.color]})`, "aria-expanded": String(ui.colorFor === t.name), onclick: () => { ui.colorFor = ui.colorFor === t.name ? null : t.name; render(); } }),
         h("b", null, t.name, t.goalMin ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, `⏱ ${fmtDuration(t.goalMin)} a ${t.goalPer === "week" ? "week" : "day"}`) : kmGoalFor(t.name) ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, `📏 ${+kmGoalFor(t.name).toFixed(2)} km a ${kmGoalPer(t.name)}`) : null, t.hidden ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, "hidden") : null, shared ? h("span", { class: "hint", style: "margin-left:6px;font-weight:400" }, "same colour as another type") : null),
         h("span", { class: "muted small" }, n ? `${n} session${n === 1 ? "" : "s"}` : "not used yet"),
-        h("span", { class: "muted small" }, `weight ${SET.weights[t.name] ?? 0.5}`), h("span", { class: "tact" }, h("button", { class: "btn ghost sm", type: "button", "aria-expanded": String(ui.goalFor === t.name), "aria-label": `Goal type for ${t.name}`, onclick: () => { ui.goalFor = ui.goalFor === t.name ? null : t.name; ui.tgDraft = null; render(); } }, "Goal"), vis, up, dn, del)));
+        h("span", { class: "muted small" }, `weight ${SET.weights[t.name] ?? 1}`), h("span", { class: "tact" }, h("button", { class: "btn ghost sm", type: "button", "aria-expanded": String(ui.goalFor === t.name), "aria-label": `Goal type for ${t.name}`, onclick: () => { ui.goalFor = ui.goalFor === t.name ? null : t.name; ui.tgDraft = null; render(); } }, "Goal"), vis, up, dn, del)));
       if (ui.colorFor === t.name) listEl.append(h("div", { class: "swatches inline", role: "group", "aria-label": `Colour for ${t.name}` }, PALETTE.map(c => h("button", { type: "button", class: "sw", style: `background:var(--a-${c})`, "aria-label": COLOR_NAME[c], title: COLOR_NAME[c] + (TYPES.some(x => x.color === c && x.name !== t.name) ? " (in use)" : ""), "aria-pressed": String(t.color === c),
         onclick: async (e) => { if (c === t.color) { ui.colorFor = null; render(); return; } e.currentTarget.disabled = true; try { await save(TYPES.map(x => x.name === t.name ? { ...x, color: c } : x)); ui.colorFor = null; } catch (er) { err.textContent = "Couldn't change the colour."; writeFailed(er); } } }))));
       if (ui.goalFor === t.name) listEl.append(typeGoalEditor(t, save, err));
@@ -2576,16 +2587,15 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const orphans = actsIn(list).filter(a => !ACTIVITIES.includes(a) && a.toLowerCase() !== "other");
 
     // add a type
-    const f = ui.typeForm || (ui.typeForm = { name: "", color: PALETTE.find(c => !TYPES.some(t => t.color === c)) || "other", weight: "0.5", kind: "distance", hours: "", km: "", per: "day" });
+    const f = ui.typeForm || (ui.typeForm = { name: "", color: PALETTE.find(c => !TYPES.some(t => t.color === c)) || "other", kind: "distance", hours: "", km: "", per: "day" });
     const add = h("button", { class: "btn primary", type: "button" }, "Add exercise");
     add.addEventListener("click", async () => {
       const name = cleanTypeName(f.name);
-      const w = parseFloat(f.weight);
+      // Build 48: no weighting is saved here. It's set only in the Goal km weighting card; until then it counts like running (1.0).
       if (!name) { err.textContent = "Give the type a name, like Kayak or Mountain bike."; return; }
       if (name.toLowerCase() === "other") { err.textContent = "Other isn't available as a type. Give it a specific name, like Kayak or Yoga."; return; }
       if (TYPES.some(t => t.name.toLowerCase() === name.toLowerCase())) { err.textContent = `${name} is already in your list.`; return; }
       if (TYPES.length >= 40) { err.textContent = "That's the most types you can have. Delete one first."; return; }
-      if (!(w >= 0 && w <= 10)) { err.textContent = "Weight should be between 0 and 10 (running is 1)."; return; }
       let goalMin = 0;
       const per = f.per === "week" ? "week" : "day";
       if (f.kind === "time") { goalMin = parseGoalHours(f.hours); if (!(goalMin >= 1 && goalMin <= maxGoalMin(per))) { err.textContent = goalMinMsg(per); return; } goalMin = Math.round(goalMin); }
@@ -2595,13 +2605,12 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (goalsNext && goalsNext.length > 30) { err.textContent = "That's the most goals you can have. Remove one in Your goals first."; return; }
       add.disabled = true;
       try { const oi = TYPES.findIndex(t => t.name.toLowerCase() === "other"); const nt = [...TYPES]; nt.splice(oi >= 0 ? oi : nt.length, 0, { name, color: f.color, ...(goalMin ? { goalMin, ...(per === "week" ? { goalPer: "week" } : {}) } : {}) });
-      await save(nt, { weights: { [name]: w }, ...(goalsNext ? { goals: goalsNext } : {}) }); ui.typeForm = null; }
+      await save(nt, { ...(goalsNext ? { goals: goalsNext } : {}) }); ui.typeForm = null; }
       catch (e) { add.disabled = false; err.textContent = "Couldn't add that type."; writeFailed(e); }
     });
     card.append(h("div", { class: "addtype", id: "add-type" }, h("div", { class: "lbl" }, "➕ Add an exercise"),
-      h("div", { class: "grid g2" },
-        h("div", { class: "field" }, h("label", { for: "t-name" }, "Name"), h("input", { id: "t-name", type: "text", maxlength: "30", placeholder: "e.g. Kayak, Mountain bike", value: f.name, oninput: (e) => { f.name = e.target.value; } })),
-        f.kind === "time" ? null : h("div", { class: "field" }, h("label", { for: "t-w" }, "Goal km per km"), h("input", { id: "t-w", type: "number", inputmode: "decimal", min: "0", max: "10", step: "0.1", value: f.weight, oninput: (e) => { f.weight = e.target.value; } }))),
+      h("div", { class: "field" }, h("label", { for: "t-name" }, "Name"), h("input", { id: "t-name", type: "text", maxlength: "30", placeholder: "e.g. Kayak, Mountain bike", value: f.name, oninput: (e) => { f.name = e.target.value; } })),
+      f.kind === "time" ? null : h("p", { class: "hint", style: "margin:0" }, "No weighting is set here. Until you set it in Goal km weighting below, it counts like running (1.0)."),
       goalKindSeg(f), goalPerSeg(f), f.kind === "time" ? hoursField("t-h", f) : kmField("t-km", f),
       h("div", { class: "field" }, h("span", { class: "lbl" }, "Colour"),
         h("div", { class: "swatches", role: "group", "aria-label": "Colour" }, PALETTE.map(c => h("button", { type: "button", class: "sw", style: `background:var(--a-${c})`, "aria-label": COLOR_NAME[c], title: COLOR_NAME[c] + (TYPES.some(t => t.color === c) ? " (in use)" : ""), "aria-pressed": String(f.color === c), onclick: () => { f.color = c; render(); } })))),
@@ -2622,10 +2631,13 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const draft = ui.wDraft || (ui.wDraft = { weights: { ...SET.weights }, windy: SET.cond.windy, verywindy: SET.cond.verywindy, timeKm: SET.timeKm });
     const err = h("div", { class: "err" });
     const numIn = (id, val, step, on) => h("input", { id, type: "number", inputmode: "decimal", min: "0", max: "10", step, value: String(val), oninput: (e) => on(e.target.value) });
+    const myDocW = (me && members.get(me) && members.get(me).doc && members.get(me).doc.weights) || {};
+    const isSet = (a) => typeof myDocW[a] === "number" || DEFAULT_WEIGHTS[a] != null;
     const card = h("div", { class: "card" }, h("h2", null, "Goal km weighting"),
       h("p", { class: "small muted", style: "margin:0" }, "Goal km = km × activity weight × conditions. Running is 1.0. Real km are never changed: weighting only counts toward goals set in goal km."),
       h("div", { class: "wgrid" }, ACTIVITIES.map((a, i) => h("div", { class: "field" }, h("label", { for: "w-" + i }, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:6px` }), a + " per km"),
-        numIn("w-" + i, draft.weights[a] ?? 0.5, "0.1", (v) => { draft.weights[a] = parseFloat(v); })))),
+        numIn("w-" + i, draft.weights[a] ?? 1, "0.1", (v) => { draft.weights[a] = parseFloat(v); }),
+        isSet(a) ? null : h("span", { class: "hint" }, "Not set yet: counts as 1.0")))),
       h("div", { class: "wgrid" },
         h("div", { class: "field" }, h("label", { for: "w-windy" }, "Windy ×"), numIn("w-windy", draft.windy, "0.1", (v) => { draft.windy = parseFloat(v); })),
         h("div", { class: "field" }, h("label", { for: "w-vwindy" }, "Very windy ×"), numIn("w-vwindy", draft.verywindy, "0.1", (v) => { draft.verywindy = parseFloat(v); })),
@@ -2633,7 +2645,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       h("p", { class: "hint", style: "margin:0" }, "\"No distance\" covers sessions logged with time only, like gym, at that many goal km per 30 minutes."));
     const save = h("button", { class: "btn primary", type: "button" }, "Save weighting");
     save.addEventListener("click", async () => {
-      for (const a of ACTIVITIES) if (draft.weights[a] == null) draft.weights[a] = SET.weights[a] ?? 0.5;
+      for (const a of ACTIVITIES) if (draft.weights[a] == null) draft.weights[a] = SET.weights[a] ?? 1;
       const bad = ACTIVITIES.find(a => !(draft.weights[a] >= 0 && draft.weights[a] <= 10));
       if (bad) { err.textContent = `${bad} weight should be between 0 and 10.`; return; }
       if (!(draft.windy >= 0.1 && draft.windy <= 5) || !(draft.verywindy >= 0.1 && draft.verywindy <= 5)) { err.textContent = "Wind multipliers should be between 0.1 and 5."; return; }
