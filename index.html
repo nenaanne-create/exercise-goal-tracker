@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 45 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 46 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -797,9 +797,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     d = d || {};
     const km = typeof d.km === "number" && isFinite(d.km) && d.km > 0 && d.km < 5000 ? d.km : null;
     const min = typeof d.min === "number" && isFinite(d.min) && d.min > 0 && d.min < 10000 ? d.min : null;
+    const steps = Number.isInteger(d.steps) && d.steps > 0 && d.steps < 1000000 ? d.steps : null; // Build 46
     const cond = CONDS.some(c => c.k === d.cond) ? d.cond : "calm";
     const mult = typeof d.mult === "number" && d.mult >= 0.1 && d.mult <= 5 ? d.mult : 1;
-    return { date: isYmd(d.date) ? d.date : null, activity: cleanTypeName(d.activity) || "Other", km, min, cond, mult,
+    return { date: isYmd(d.date) ? d.date : null, activity: cleanTypeName(d.activity) || "Other", km, min, steps, cond, mult,
       notes: typeof d.notes === "string" ? d.notes.slice(0, 500) : "", app: typeof d.app === "string" ? d.app.slice(0, 20) : "", source: d.source === "import" ? "import" : "manual", createdAt: typeof d.createdAt === "number" ? d.createdAt : 0,
       rating: Number.isInteger(d.rating) && d.rating >= 1 && d.rating <= 5 ? d.rating : Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 5 ? d.stars : 0 };
   }
@@ -869,9 +870,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     g = g || {};
     return { id: typeof g.id === "string" ? g.id.slice(0, 40) : String(Math.random()).slice(2, 10),
       activity: g.activity === "All" ? "All" : cleanTypeName(g.activity) || "All",
-      metric: ["km", "wkm", "hours", "sessions"].includes(g.metric) ? g.metric : "km",
+      metric: ["km", "wkm", "hours", "steps", "sessions"].includes(g.metric) ? g.metric : "km",
       period: g.period === "month" ? "month" : g.period === "day" ? "day" : "week",
-      target: typeof g.target === "number" && g.target > 0 && g.target < 100000 ? g.target : 1 };
+      target: typeof g.target === "number" && g.target > 0 && g.target < 10000000 ? g.target : 1 };
   }
   const goalName = (g) => (g.activity === "All" ? "All activities" : g.activity);
   const mine = () => (me && members.get(me)) ? members.get(me).sessions : new Map();
@@ -879,16 +880,18 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const myGoals = () => { const m = me && members.get(me); return m && m.doc && Array.isArray(m.doc.goals) ? m.doc.goals.slice(0, 30).map((g, i) => cleanGoal(g && typeof g.id === "string" && g.id ? g : { ...(g || {}), id: "g" + i })) : []; };
 
   function totals(list, from, to, activity) {
-    const t = { km: 0, min: 0, sessions: 0, wkm: 0 };
+    const t = { km: 0, min: 0, steps: 0, sessions: 0, wkm: 0 };
     for (const s of list) {
       if (!s.date || s.date < from || s.date > to) continue;
       if (activity && activity !== "All" && s.activity !== activity) continue;
-      t.km += s.km || 0; t.min += s.min || 0; t.sessions++; t.wkm += weighted(s);
+      t.km += s.km || 0; t.min += s.min || 0; t.steps += s.steps || 0; t.sessions++; t.wkm += weighted(s);
     }
     return t;
   }
-  const metricVal = (t, m) => (m === "km" ? t.km : m === "wkm" ? t.wkm : m === "hours" ? t.min / 60 : t.sessions);
-  const metricFmt = (v, m) => (m === "km" ? fmtKm(v) + " km" : m === "wkm" ? fmtKm(v) + " goal km" : m === "hours" ? fmtDuration(v * 60) : `${Math.round(v)} session${Math.round(v) === 1 ? "" : "s"}`);
+  // Build 46: steps is a goal measure. Sessions is no longer offered for new goals, but older session goals still work.
+  const fmtSteps = (v) => Math.round(v).toLocaleString("en-AU");
+  const metricVal = (t, m) => (m === "km" ? t.km : m === "wkm" ? t.wkm : m === "hours" ? t.min / 60 : m === "steps" ? t.steps : t.sessions);
+  const metricFmt = (v, m) => (m === "km" ? fmtKm(v) + " km" : m === "wkm" ? fmtKm(v) + " goal km" : m === "hours" ? fmtDuration(v * 60) : m === "steps" ? fmtSteps(v) + " steps" : `${Math.round(v)} session${Math.round(v) === 1 ? "" : "s"}`);
   async function saveSettings(patch) { await ensureMyDoc(); await db.doc(`sessions/${me}`).update(patch); }
 
   // ---------- data ----------
@@ -1567,7 +1570,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   // ---------- CSV export & import: two files, one for sessions and one for excused days ----------
   // Goals and settings stay in the JSON backup. Each CSV is recognised by its header row, not its file name.
-  const CSV_SESS_COLS = ["Date", "Activity", "Distance (km)", "Time (minutes)", "Conditions", "Wind multiplier", "Stars", "Notes", "Source", "Created at"];
+  const CSV_SESS_COLS = ["Date", "Activity", "Distance (km)", "Time (minutes)", "Steps", "Conditions", "Wind multiplier", "Stars", "Notes", "Source", "Created at"];
   const CSV_DAY_COLS = ["Date", "Status", "Reason", "Note", "Logged at"];
   function csvCell(v) {
     let s = v == null ? "" : String(v);
@@ -1579,7 +1582,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const csvReasons = () => (typeof ALL_REASONS !== "undefined" ? ALL_REASONS : []);
   function sessionsCSV() {
     const rows = [...mine().values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0)))
-      .map(s => [s.date, s.activity, s.km != null ? s.km : "", s.min != null ? Math.round(s.min * 10) / 10 : "",
+      .map(s => [s.date, s.activity, s.km != null ? s.km : "", s.min != null ? Math.round(s.min * 10) / 10 : "", s.steps || "",
         (CONDS.find(c => c.k === s.cond) || CONDS[0]).l, s.cond === "custom" ? s.mult : "", s.stars || s.rating || "", s.notes || "", s.source || "manual", csvTime(s.createdAt)]);
     return csvText(CSV_SESS_COLS, rows);
   }
@@ -1629,17 +1632,18 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const out = { kind, sessions: [], days: [], bad: 0 };
     if (kind === "sessions") {
       const iD = col(/^date$/), iA = col(/^activity$/), iK = col(/^distance/), iT = col(/^time/), iC = col(/^conditions?$/), iM = col(/multiplier/),
-        iS = col(/^(stars?|rating)$/), iN = col(/^notes?$/), iSrc = col(/^source$/), iCr = col(/^created/);
+        iS = col(/^(stars?|rating)$/), iN = col(/^notes?$/), iStp = col(/^steps$/), iSrc = col(/^source$/), iCr = col(/^created/);
       for (const r of all.slice(1)) {
         const d = date(get(r, iD)), act = cleanTypeName(get(r, iA));
         let km = numOr(get(r, iK)); const tRaw = get(r, iT);
         let min = tRaw === "" ? null : /:/.test(tRaw) ? parseDuration(tRaw) : numOr(tRaw);
         if (km === 0) km = null; if (min === 0) min = null;
-        if (!d || !act || Number.isNaN(km) || Number.isNaN(min) || (km != null && km < 0) || (min != null && min < 0) || (km == null && min == null)) { out.bad++; continue; }
+        const stpN = numOr(get(r, iStp)), stp = stpN > 0 && stpN < 1000000 ? Math.round(stpN) : null;
+        if (!d || !act || Number.isNaN(km) || Number.isNaN(min) || (km != null && km < 0) || (min != null && min < 0) || (km == null && min == null && !stp)) { out.bad++; continue; }
         const c = get(r, iC).toLowerCase().replace(/[\s_-]/g, "");
         const cond = c === "verywindy" ? "verywindy" : c === "windy" ? "windy" : c === "custom" ? "custom" : "calm";
         const mult = numOr(get(r, iM)), st = parseInt(get(r, iS), 10);
-        out.sessions.push({ date: d, activity: act, km, min, cond, mult: cond === "custom" && mult >= 0.1 && mult <= 5 ? mult : 1, stars: st >= 1 && st <= 5 ? st : null,
+        out.sessions.push({ date: d, activity: act, km, min, steps: stp, cond, mult: cond === "custom" && mult >= 0.1 && mult <= 5 ? mult : 1, stars: st >= 1 && st <= 5 ? st : null,
           notes: unq(get(r, iN)).slice(0, 500), source: get(r, iSrc).toLowerCase() === "import" ? "import" : "manual", createdAt: when(get(r, iCr)) || Date.now() });
       }
     } else {
@@ -1914,7 +1918,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const m = parseFormMin(v);
     return m != null && isFinite(m) ? `= ${fmtDuration(m)}` : "Use minutes, like 30 or 90";
   }
-  function newForm() { return { date: today(), activity: ACTIVITIES.includes("Ride") ? "Ride" : ACTIVITIES[0], km: "", dur: "", notes: "", cond: "calm", mult: "", rating: 0 }; }
+  function newForm() { return { date: today(), activity: ACTIVITIES.includes("Ride") ? "Ride" : ACTIVITIES[0], km: "", dur: "", steps: "", notes: "", cond: "calm", mult: "", rating: 0 }; }
   function condPicker(f) {
     const wrap = h("div", { class: "field" }, h("span", { class: "lbl" }, "Conditions"));
     wrap.append(h("div", { class: "seg", role: "group", "aria-label": "Conditions" }, CONDS.map(c => h("button", { type: "button", "aria-pressed": String(f.cond === c.k),
@@ -1968,6 +1972,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           kmGoalFor(f.activity) ? h("span", { class: "hint" }, `${kmGoalPer(f.activity) === "week" ? "Weekly" : "Daily"} goal ${+kmGoalFor(f.activity).toFixed(2)} km · ${fmtKm(kmOn(f.activity, f.date, ui.editId, kmGoalPer(f.activity)))} km already logged ${kmGoalPer(f.activity) === "week" ? "that week" : f.date === t ? "today" : "that day"}`) : null),
         h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "e.g. 30 or 90", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), tg ? quickDur(f) : null,
           tg ? h("span", { class: "hint" }, timePer(f.activity) === "week" ? `Weekly goal ${fmtDuration(tg)} · ${fmtDuration(timeOnWeek(f.activity, f.date, ui.editId))} already logged that week` : `Daily goal ${fmtDuration(tg)} · ${fmtDuration(timeOn(f.activity, f.date, ui.editId))} already logged ${f.date === t ? "today" : "that day"}`) : null),
+        h("div", { class: "field" }, h("label", { for: "f-steps" }, "Steps"), h("input", { id: "f-steps", type: "number", inputmode: "numeric", min: "0", step: "1", placeholder: "e.g. 8000", value: f.steps || "", oninput: (e) => { f.steps = e.target.value; } })),
         h("div", { class: "field" }, h("label", { for: "f-notes" }, "Notes"), h("input", { id: "f-notes", type: "text", maxlength: "500", placeholder: "Route, conditions…", value: f.notes, oninput: (e) => { f.notes = e.target.value; } }))));
       const RATE_WORDS = ["", "Tough going", "Not great", "OK", "Good", "Brilliant"];
       const rateHint = h("span", { class: "hint" }, f.rating ? RATE_WORDS[f.rating] : "Tap a star (optional)");
@@ -1978,15 +1983,17 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       save.addEventListener("click", async () => {
         const km = f.km === "" ? null : parseFloat(f.km);
         const min = parseFormMin(f.dur);
+        const steps = String(f.steps == null ? "" : f.steps).trim() === "" ? null : Number(f.steps);
         if (!isYmd(f.date)) { err.textContent = "Pick a date."; return; }
         if (km != null && (!isFinite(km) || km < 0)) { err.textContent = "Distance should be a number of km."; return; }
         if (min != null && !isFinite(min)) { err.textContent = "Time should be in minutes, like 30 or 90."; return; }
         if (tg && min == null) { err.textContent = `Add the time. ${f.activity} has a time goal of ${fmtDuration(tg)} a ${timePer(f.activity)}.`; return; }
-        if (km == null && min == null) { err.textContent = "Add a distance or a time."; return; }
+        if (steps != null && !(Number.isInteger(steps) && steps >= 0 && steps < 1000000)) { err.textContent = "Steps should be a whole number, like 8000."; return; }
+        if (km == null && min == null && !steps) { err.textContent = "Add a distance, a time or steps."; return; }
         const mult = f.cond === "custom" ? parseFloat(f.mult) : 1;
         if (f.cond === "custom" && !(mult >= 0.1 && mult <= 5)) { err.textContent = "Custom multiplier should be between 0.1 and 5."; return; }
         const prev = ui.editId ? mine().get(ui.editId) : null;
-        const body = { date: f.date, activity: f.activity, km: km || null, min: min || null, cond: f.cond, mult, notes: f.notes.trim().slice(0, 500), app: f.app || (prev ? prev.app : "") || "", source: prev ? prev.source : "manual", createdAt: prev ? prev.createdAt : Date.now(), rating: f.rating || 0 };
+        const body = { date: f.date, activity: f.activity, km: km || null, min: min || null, steps: steps || null, cond: f.cond, mult, notes: f.notes.trim().slice(0, 500), app: f.app || (prev ? prev.app : "") || "", source: prev ? prev.source : "manual", createdAt: prev ? prev.createdAt : Date.now(), rating: f.rating || 0 };
         const already = findLogged(body, ui.editId);
         const sig = JSON.stringify([body.date, body.activity, body.km, body.min]);
         if (already && ui.formDupOk !== sig) {
@@ -2084,10 +2091,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             wbody.append(h("div", { class: "day" },
               h("div", { class: "dayhead" }, h("b", null, fmtDay(d)), h("span", { class: "tot" }, `${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`)),
               items.map(([id, s]) => h("button", { class: "entry", type: "button", style: `--ac:${acol(s.activity)}`, disabled: !canWrite, "aria-label": `Edit ${s.activity} on ${fmtDay(d)}`,
-                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; render(); scrollToForm(); } },
+                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), steps: s.steps != null ? String(s.steps) : "", notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; render(); scrollToForm(); } },
                 h("span", { class: "dot" }),
                 h("span", { style: "min-width:0" }, h("div", { class: "name" }, s.activity, s.app ? h("span", { class: "apptag" }, s.app) : null, condLabel(s) ? h("span", { class: "cond" }, condLabel(s)) : null), s.rating ? h("div", { class: "srate", "aria-label": `Rated ${s.rating} out of 5` }, starsText(s.rating)) : null, s.notes ? h("div", { class: "note" }, s.notes) : null),
-                h("span", { class: "nums" }, h("div", null, s.km != null ? `${fmtKm(s.km)} km` : "", s.km != null && s.min != null ? " · " : "", s.min != null ? fmtDuration(s.min) : ""), h("div", { class: "p" }, pace(s.activity, s.km, s.min)))))));
+                h("span", { class: "nums" }, h("div", null, s.km != null ? `${fmtKm(s.km)} km` : "", s.km != null && s.min != null ? " · " : "", s.min != null ? fmtDuration(s.min) : "", s.steps ? (s.km != null || s.min != null ? " · " : "") + fmtSteps(s.steps) + " steps" : ""), h("div", { class: "p" }, pace(s.activity, s.km, s.min)))))));
         }
         card.append(h("div", { class: "wkgrp" },
           h("button", { class: "weekhead", type: "button", "aria-expanded": String(open), "aria-controls": `wk-${w}`, disabled: allOpen,
@@ -2224,7 +2231,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         saveT.addEventListener("click", async () => {
           let nt = parseFloat(ge.target);
           if (!isFinite(nt) || nt <= 0) { eErr.textContent = "Enter a target above zero."; return; }
-          if (ge.metric === "sessions") nt = Math.max(1, Math.round(nt));
+          if (ge.metric === "sessions" || ge.metric === "steps") nt = Math.max(1, Math.round(nt));
           if (ge.metric === "hours") { nt = Math.round(nt); if (nt < 1) { eErr.textContent = "Enter at least 1 minute."; return; } nt = nt / 60; }
           const edited = { ...g, activity: ge.activity, metric: ge.metric, period: ge.period, target: nt };
           const next = goals.filter(x => !clash || x.id !== clash.id).map(x => x.id === g.id ? edited : x);
@@ -2235,14 +2242,14 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             ui.goalEdit = null; ui.goalForm = null; render();
           } catch (er) { saveT.disabled = false; eErr.textContent = "Couldn't save the goal."; writeFailed(er); }
         });
-        const unit = ge.metric === "wkm" ? "goal km" : ge.metric === "km" ? "km" : ge.metric === "hours" ? "minutes" : "sessions";
+        const unit = ge.metric === "wkm" ? "goal km" : ge.metric === "km" ? "km" : ge.metric === "hours" ? "minutes" : ge.metric === "steps" ? "steps" : "sessions";
         card.append(h("div", { class: "exform" }, h("div", { class: "lbl" }, "Edit goal"),
           h("div", { class: "grid g2" },
             h("div", { class: "field" }, h("label", { for: "ge-act" }, "Activity"), h("select", { id: "ge-act", onchange: (e) => { ge.activity = e.target.value; render(); } }, [...new Set(["All", ...ACTIVITIES, ge.activity])].map(a => h("option", { value: a, selected: a === ge.activity }, a === "All" ? "All activities" : a)))),
             h("div", { class: "field" }, h("label", { for: "ge-per" }, "Every"), h("select", { id: "ge-per", onchange: (e) => { ge.period = e.target.value; render(); } }, [["day", "Day"], ["week", "Week (Mon–Sun)"], ["month", "Month"]].map(([k, l]) => h("option", { value: k, selected: k === ge.period }, l)))),
-            h("div", { class: "field" }, h("label", { for: "ge-met" }, "Measure"), h("select", { id: "ge-met", onchange: (e) => { ge.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["sessions", "Sessions"]].map(([k, l]) => h("option", { value: k, selected: k === ge.metric }, l)))),
+            h("div", { class: "field" }, h("label", { for: "ge-met" }, "Measure"), h("select", { id: "ge-met", onchange: (e) => { ge.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["steps", "Steps"], ...(ge.metric === "sessions" ? [["sessions", "Sessions"]] : [])].map(([k, l]) => h("option", { value: k, selected: k === ge.metric }, l)))),
             h("div", { class: "field" }, h("label", { for: "ge-tgt" }, `Target (${unit} a ${ge.period})`),
-              h("input", { id: "ge-tgt", type: "number", inputmode: "decimal", min: "0", step: ge.metric === "sessions" || ge.metric === "hours" ? "1" : "0.5", value: ge.target, oninput: (e) => { ge.target = e.target.value; const x = document.getElementById("ge-tgt-hint"); if (x) x.textContent = minsHint(ge.target); } }),
+              h("input", { id: "ge-tgt", type: "number", inputmode: "decimal", min: "0", step: ge.metric === "sessions" || ge.metric === "hours" || ge.metric === "steps" ? "1" : "0.5", value: ge.target, oninput: (e) => { ge.target = e.target.value; const x = document.getElementById("ge-tgt-hint"); if (x) x.textContent = minsHint(ge.target); } }),
               ge.metric === "hours" ? h("span", { class: "hint", id: "ge-tgt-hint" }, minsHint(ge.target)) : null)),
           clash ? h("div", { class: "notice" }, `You already have ${goalName(clash)}: ${metricFmt(clash.target, clash.metric)} a ${clash.period}. Saving will replace it with this one, not keep both.`) : null,
           h("div", { class: "row" }, saveT, h("button", { class: "btn sm", type: "button", onclick: () => { ui.goalEdit = null; render(); } }, "Cancel")), eErr));
@@ -2259,7 +2266,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       add.addEventListener("click", async () => {
         let target = parseFloat(f.target);
         if (!isFinite(target) || target <= 0) { err.textContent = "Enter a target above zero."; return; }
-        if (f.metric === "sessions") target = Math.max(1, Math.round(target));
+        if (f.metric === "sessions" || f.metric === "steps") target = Math.max(1, Math.round(target));
         if (f.metric === "hours") { target = Math.round(target); if (target < 1) { err.textContent = "Enter at least 1 minute."; return; } target = target / 60; }
         const old = goals.find(sameKind);
         if (!old && goals.length >= 30) { err.textContent = "That's the most goals you can have. Remove one first."; return; }
@@ -2278,8 +2285,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("div", { class: "grid g2" },
           h("div", { class: "field" }, h("label", { for: "g-act" }, "Activity"), h("select", { id: "g-act", onchange: (e) => { f.activity = e.target.value; render(); } }, ["All", ...ACTIVITIES].map(a => h("option", { value: a, selected: a === f.activity }, a === "All" ? "All activities" : a)))),
           h("div", { class: "field" }, h("label", { for: "g-per" }, "Every"), h("select", { id: "g-per", onchange: (e) => { f.period = e.target.value; render(); } }, [["day", "Day"], ["week", "Week (Mon–Sun)"], ["month", "Month"]].map(([k, l]) => h("option", { value: k, selected: k === f.period }, l)))),
-          h("div", { class: "field" }, h("label", { for: "g-met" }, "Measure"), h("select", { id: "g-met", onchange: (e) => { f.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["sessions", "Sessions"]].map(([k, l]) => h("option", { value: k, selected: k === f.metric }, l)))),
-          h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes)" : "Target"), h("input", { id: "g-tgt", type: "number", inputmode: f.metric === "hours" || f.metric === "sessions" ? "numeric" : "decimal", min: "0", step: f.metric === "sessions" || f.metric === "hours" ? "1" : "0.5", placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? (f.period === "day" ? "e.g. 30" : "e.g. 300") : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
+          h("div", { class: "field" }, h("label", { for: "g-met" }, "Measure"), h("select", { id: "g-met", onchange: (e) => { f.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["steps", "Steps"]].map(([k, l]) => h("option", { value: k, selected: k === f.metric }, l)))),
+          h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes)" : "Target"), h("input", { id: "g-tgt", type: "number", inputmode: f.metric === "hours" || f.metric === "sessions" || f.metric === "steps" ? "numeric" : "decimal", min: "0", step: f.metric === "sessions" || f.metric === "hours" || f.metric === "steps" ? "1" : "0.5", placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? (f.period === "day" ? "e.g. 30" : "e.g. 300") : f.metric === "steps" ? (f.period === "day" ? "e.g. 10000" : f.period === "week" ? "e.g. 70000" : "e.g. 300000") : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
             f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null)),
         f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m." + (f.period === "day" ? " A daily time target shows on the Today card under your distance target. Reaching either one counts the day." : "")) : null,
         f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight × conditions. Set the weights on the Settings tab.") : null,
@@ -2320,7 +2327,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     return { current: cur, best: Math.max(best, cur), hitToday: hitW(thisW) };
   }
   const goalStreaks = (list, g, t) => (isWeek(g) ? weekStreaks(list, g, t) : targetStreaks(list, g, t));
-  const shortVal = (v, m) => (m === "wkm" ? fmtKm(v) + " goal km" : m === "km" ? fmtKm(v) + " km" : m === "hours" ? fmtDuration(v * 60) : String(Math.round(v)));
+  const shortVal = (v, m) => (m === "wkm" ? fmtKm(v) + " goal km" : m === "km" ? fmtKm(v) + " km" : m === "hours" ? fmtDuration(v * 60) : m === "steps" ? fmtSteps(v) + " steps" : String(Math.round(v)));
   const dayVal = (list, d, g) => metricVal(totals(list, d, d, g.activity), g.metric);
   // Build 36: a daily time target sits beside the distance target. Reaching either one counts the day.
   function dayTimeGoal(g) {
@@ -2376,7 +2383,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const bar = h("div", { class: "dbar" + (kDone ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(v * 10) / 10), "aria-valuemin": "0", "aria-valuemax": String(g.target), "aria-label": `${shortVal(v, g.metric)} of ${shortVal(g.target, g.metric)}` });
     const fill = h("div", { class: "dfill" });
     for (const [a, x] of partsFor(list, sel, g)) fill.append(h("span", { style: `width:${100 * x / scale}%;background:${acol(a)}`, title: `${a}: ${shortVal(x, g.metric)}` }));
-    bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(" goal km", ""))));
+    bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
     const label = sel === t ? "Today" : fmtDay(sel);
     card.append(h("h2", null, label, h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)}${tg ? " or " + tdur(tg.target) : ""} a day`)),
       ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight × conditions (wind). ", h("a", { href: "#goals" }, "See weights"))] : []),
@@ -2404,8 +2411,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const strip = h("div", { class: "week", role: "group", "aria-label": "This week" });
     // vertical scale: 0, the target, and the top of the scale when a day went well over
     const ticks = [0, g.target]; if (wScale > g.target * 1.35) ticks.push(wScale);
-    const tickTxt = (v) => (g.metric === "hours" ? fmtDuration(v * 60) : g.metric === "sessions" ? String(Math.round(v)) : String(+v.toFixed(1)));
-    const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : ["sess.", ""];
+    const tickTxt = (v) => (g.metric === "hours" ? fmtDuration(v * 60) : g.metric === "sessions" ? String(Math.round(v)) : g.metric === "steps" ? fmtSteps(v) : String(+v.toFixed(1)));
+    const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : g.metric === "steps" ? ["steps", ""] : ["sess.", ""];
     const axTube = h("div", { class: "axtube" }, ticks.map(v => h("span", { class: "tick" + (v === g.target ? " tgt" : ""), style: `bottom:${100 * v / wScale}%` }, tickTxt(v))));
     strip.append(h("div", { class: "waxis", "aria-hidden": "true" }, h("span", { class: "wval" }, ""), axTube, h("span", { class: "wlbl" }, unit[0]), h("span", { class: "wdate" }, unit[1] || "\u00a0")));
     days.forEach((d, i) => {
@@ -2455,7 +2462,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const bar = h("div", { class: "dbar" + (done ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(v * 10) / 10), "aria-valuemin": "0", "aria-valuemax": String(g.target), "aria-label": `${shortVal(v, g.metric)} of ${shortVal(g.target, g.metric)} this week` });
     const fill = h("div", { class: "dfill" });
     for (const [a, x] of parts) fill.append(h("span", { style: `width:${100 * x / scale}%;background:${acol(a)}`, title: `${a}: ${shortVal(x, g.metric)}` }));
-    bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(" goal km", ""))));
+    bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
     const daysLeft = Math.round((parseYmd(we) - parseYmd(t)) / 864e5) + 1; // including today
     const fmtS = (d) => parseYmd(d).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
     card.append(h("h2", null, "This week", h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)} a week`)),
@@ -2476,7 +2483,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const dScale = niceCeil(Math.max(50, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : [])));
     const strip = h("div", { class: "week", role: "group", "aria-label": "Each day this week" });
     const ticks = [0, dScale];
-    const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : ["sess.", ""];
+    const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : g.metric === "steps" ? ["steps", ""] : ["sess.", ""];
     strip.append(h("div", { class: "waxis", "aria-hidden": "true" }, h("span", { class: "wval" }, ""),
       h("div", { class: "axtube" }, ticks.map(x => h("span", { class: "tick", style: `bottom:${100 * x / dScale}%` }, String(+x.toFixed(1))))),
       h("span", { class: "wlbl" }, unit[0]), h("span", { class: "wdate" }, unit[1] || "\u00a0")));
@@ -2847,6 +2854,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     if ((a.km == null) !== (b.km == null)) return false;
     if (a.km != null && Math.abs(a.km - b.km) > 0.1) return false;
     if (a.min != null && b.min != null && Math.abs(a.min - b.min) > 2) return false;
+    if (a.steps && b.steps && Math.abs(a.steps - b.steps) > 50) return false;
     return true;
   }
   function findLogged(r, exceptId) { for (const [id, s] of mine()) if (id !== exceptId && sameSession(s, r)) return s; return null; }
