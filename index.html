@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 40 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 41 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -1968,7 +1968,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           kmGoalFor(f.activity) ? h("span", { class: "hint" }, `${kmGoalPer(f.activity) === "week" ? "Weekly" : "Daily"} goal ${+kmGoalFor(f.activity).toFixed(2)} km · ${fmtKm(kmOn(f.activity, f.date, ui.editId, kmGoalPer(f.activity)))} km already logged ${kmGoalPer(f.activity) === "week" ? "that week" : f.date === t ? "today" : "that day"}`) : null),
         h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "1.25 or 85", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), tg ? quickDur(f) : null,
           tg ? h("span", { class: "hint" }, timePer(f.activity) === "week" ? `Weekly goal ${fmtDuration(tg)} · ${fmtDuration(timeOnWeek(f.activity, f.date, ui.editId))} already logged that week` : `Daily goal ${fmtDuration(tg)} · ${fmtDuration(timeOn(f.activity, f.date, ui.editId))} already logged ${f.date === t ? "today" : "that day"}`) : null),
-        h("div", { class: "field" }, h("label", { for: "f-steps" }, "Steps (optional)"), h("input", { id: "f-steps", type: "number", inputmode: "numeric", min: "0", max: "200000", step: "1", placeholder: "e.g. 8500", value: f.steps || "", oninput: (e) => { f.steps = e.target.value; } }), h("span", { class: "hint" }, boxHint(f) || "From your phone or watch. Counts toward step goals.")),
+        h("div", { class: "field" }, h("label", { for: "f-steps" }, "Steps"), h("input", { id: "f-steps", type: "number", inputmode: "numeric", min: "0", max: "200000", step: "1", placeholder: "e.g. 8500", value: f.steps || "", oninput: (e) => { f.steps = e.target.value; } }), h("span", { class: "hint" }, boxHint(f) || "From your phone or watch. Counts toward step goals.")),
         h("div", { class: "field" }, h("label", { for: "f-notes" }, "Notes"), h("input", { id: "f-notes", type: "text", maxlength: "500", placeholder: "Route, conditions…", value: f.notes, oninput: (e) => { f.notes = e.target.value; } }))));
       const RATE_WORDS = ["", "Tough going", "Not great", "OK", "Good", "Brilliant"];
       const rateHint = h("span", { class: "hint" }, f.rating ? RATE_WORDS[f.rating] : "Tap a star (optional)");
@@ -1984,7 +1984,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         if (!isYmd(f.date)) { err.textContent = "Pick a date."; return; }
         if (km != null && (!isFinite(km) || km < 0)) { err.textContent = "Distance should be a number of km."; return; }
         if (min != null && !isFinite(min)) { err.textContent = "Time should look like 1.25 (1 hour 25 minutes) or 85 (minutes)."; return; }
-        if (tg && min == null) { err.textContent = `Add the time. ${f.activity} has a time goal of ${fmtDuration(tg)} a ${timePer(f.activity)}.`; return; }
+        if (tg && min == null && !steps) { err.textContent = `Add the time. ${f.activity} has a time goal of ${fmtDuration(tg)} a ${timePer(f.activity)}.`; return; }
         if (km == null && min == null && !steps) { err.textContent = "Add a distance, a time or steps."; return; }
         const mult = f.cond === "custom" ? parseFloat(f.mult) : 1;
         if (f.cond === "custom" && !(mult >= 0.1 && mult <= 5)) { err.textContent = "Custom multiplier should be between 0.1 and 5."; return; }
