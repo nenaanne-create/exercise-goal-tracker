@@ -444,7 +444,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 43 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 45 · 29 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -1811,7 +1811,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         : h("span", { class: "hint" }, window.STANDALONE ? "Reads a MapMyRide, MapMyRun or MapMyWalk (or similar) screenshot on your phone and fills in the form. Check the numbers before saving." : "A MapMy (or similar) workout screenshot fills in the form for you to check"));
     return row;
   }
-  function minutesToForm(min) { if (min == null) return ""; const t = Math.round(min); return t >= 60 ? `${Math.floor(t / 60)}.${String(t % 60).padStart(2, "0")}` : String(t); }
+  function minutesToForm(min) { return min == null ? "" : String(Math.round(min)); }
+  // Build 45: every time box in the app takes minutes (10 = 10 min, 30 = 30 min, 60 = 1 hour)
+  function parseFormMin(v) { const s = String(v == null ? "" : v).trim().replace(",", "."); if (!s) return null; return /^\d+(\.\d+)?$/.test(s) ? +s : NaN; }
   const SHOT_PROMPT = [
     "This image is a screenshot of one workout from a fitness app such as MapMyRide, MapMyRun, Strava or Garmin.",
     "Read the workout details exactly as shown. Do not guess values that are not visible.",
@@ -1908,9 +1910,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     }
   }
   function durHint(v) {
-    if (!String(v || "").trim()) return "Hours.minutes (1.25 = 1h 25m), or minutes (85)";
-    const m = parseDuration(v);
-    return m != null && isFinite(m) ? `= ${fmtDuration(m)}` : "Use hours.minutes like 1.25, or minutes like 85";
+    if (!String(v || "").trim()) return "Minutes: 10 = 10 min, 60 = 1 hour, 90 = 1h 30m";
+    const m = parseFormMin(v);
+    return m != null && isFinite(m) ? `= ${fmtDuration(m)}` : "Use minutes, like 30 or 90";
   }
   function newForm() { return { date: today(), activity: ACTIVITIES.includes("Ride") ? "Ride" : ACTIVITIES[0], km: "", dur: "", notes: "", cond: "calm", mult: "", rating: 0 }; }
   function condPicker(f) {
@@ -1964,7 +1966,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("div", { class: "field" }, h("label", { for: "f-date" }, "Date"), h("input", { id: "f-date", type: "date", value: f.date, max: addDays(t, 1), oninput: (e) => { f.date = e.target.value; } })),
         tg ? null : h("div", { class: "field" }, h("label", { for: "f-km" }, "Distance (km)"), h("input", { id: "f-km", type: "number", inputmode: "decimal", min: "0", step: "0.01", placeholder: "e.g. 24.5", value: f.km, oninput: (e) => { f.km = e.target.value; } }),
           kmGoalFor(f.activity) ? h("span", { class: "hint" }, `${kmGoalPer(f.activity) === "week" ? "Weekly" : "Daily"} goal ${+kmGoalFor(f.activity).toFixed(2)} km · ${fmtKm(kmOn(f.activity, f.date, ui.editId, kmGoalPer(f.activity)))} km already logged ${kmGoalPer(f.activity) === "week" ? "that week" : f.date === t ? "today" : "that day"}`) : null),
-        h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "1.25 or 85", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), tg ? quickDur(f) : null,
+        h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "e.g. 30 or 90", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), tg ? quickDur(f) : null,
           tg ? h("span", { class: "hint" }, timePer(f.activity) === "week" ? `Weekly goal ${fmtDuration(tg)} · ${fmtDuration(timeOnWeek(f.activity, f.date, ui.editId))} already logged that week` : `Daily goal ${fmtDuration(tg)} · ${fmtDuration(timeOn(f.activity, f.date, ui.editId))} already logged ${f.date === t ? "today" : "that day"}`) : null),
         h("div", { class: "field" }, h("label", { for: "f-notes" }, "Notes"), h("input", { id: "f-notes", type: "text", maxlength: "500", placeholder: "Route, conditions…", value: f.notes, oninput: (e) => { f.notes = e.target.value; } }))));
       const RATE_WORDS = ["", "Tough going", "Not great", "OK", "Good", "Brilliant"];
@@ -1975,10 +1977,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const save = h("button", { class: "btn primary", type: "button" }, editing ? "Save changes" : "Add session");
       save.addEventListener("click", async () => {
         const km = f.km === "" ? null : parseFloat(f.km);
-        const min = parseDuration(f.dur);
+        const min = parseFormMin(f.dur);
         if (!isYmd(f.date)) { err.textContent = "Pick a date."; return; }
         if (km != null && (!isFinite(km) || km < 0)) { err.textContent = "Distance should be a number of km."; return; }
-        if (min != null && !isFinite(min)) { err.textContent = "Time should look like 1.25 (1 hour 25 minutes) or 85 (minutes)."; return; }
+        if (min != null && !isFinite(min)) { err.textContent = "Time should be in minutes, like 30 or 90."; return; }
         if (tg && min == null) { err.textContent = `Add the time. ${f.activity} has a time goal of ${fmtDuration(tg)} a ${timePer(f.activity)}.`; return; }
         if (km == null && min == null) { err.textContent = "Add a distance or a time."; return; }
         const mult = f.cond === "custom" ? parseFloat(f.mult) : 1;
@@ -2082,7 +2084,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             wbody.append(h("div", { class: "day" },
               h("div", { class: "dayhead" }, h("b", null, fmtDay(d)), h("span", { class: "tot" }, `${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`)),
               items.map(([id, s]) => h("button", { class: "entry", type: "button", style: `--ac:${acol(s.activity)}`, disabled: !canWrite, "aria-label": `Edit ${s.activity} on ${fmtDay(d)}`,
-                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: s.min != null ? (s.min >= 60 ? `${Math.floor(Math.round(s.min) / 60)}.${String(Math.round(s.min) % 60).padStart(2, "0")}` : String(Math.round(s.min))) : "", notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; render(); scrollToForm(); } },
+                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; render(); scrollToForm(); } },
                 h("span", { class: "dot" }),
                 h("span", { style: "min-width:0" }, h("div", { class: "name" }, s.activity, s.app ? h("span", { class: "apptag" }, s.app) : null, condLabel(s) ? h("span", { class: "cond" }, condLabel(s)) : null), s.rating ? h("div", { class: "srate", "aria-label": `Rated ${s.rating} out of 5` }, starsText(s.rating)) : null, s.notes ? h("div", { class: "note" }, s.notes) : null),
                 h("span", { class: "nums" }, h("div", null, s.km != null ? `${fmtKm(s.km)} km` : "", s.km != null && s.min != null ? " · " : "", s.min != null ? fmtDuration(s.min) : ""), h("div", { class: "p" }, pace(s.activity, s.km, s.min)))))));
@@ -2189,6 +2191,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     } catch { box.replaceWith(h("div", { class: "empty" }, "The chart couldn't be drawn.")); }
   }
 
+  // Build 44: time goal targets are typed in minutes (10 = 10 min, 30 = 30 min, 60 = 1 hour) and saved as hours, so older goals still work
+  const minsHint = (v) => { const n = parseFloat(v); return isFinite(n) && n >= 1 ? `= ${fmtDuration(Math.round(n))}` : "Whole minutes, like 30 or 90"; };
   function viewGoals(main) {
     const list = [...mine().values()]; const t = today(); const goals = myGoals();
 
@@ -2208,7 +2212,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         g.metric === "wkm" ? weightedBar(list, from, to, g, pct) : h("div", { class: "bar", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" }, h("span", { style: `width:${pct}%` })),
         g.metric === "wkm" ? weightedBreakdown(list, from, to, g) : null,
         h("div", { class: "row small muted" }, done ? `${pct}% · ahead by ${metricFmt(v - g.target, g.metric)}` : `${metricFmt(left, g.metric)} to go · ${g.period === "day" ? "today" : daysLeft === 0 ? "last day" : daysLeft + " day" + (daysLeft === 1 ? "" : "s") + " left"}`,
-          canWrite ? h("button", { class: "btn ghost sm", type: "button", style: "margin-left:auto", onclick: () => { ui.goalEdit = { id: g.id, activity: g.activity, metric: g.metric, period: g.period, target: String(g.target) }; render(); } }, "Edit") : null,
+          canWrite ? h("button", { class: "btn ghost sm", type: "button", style: "margin-left:auto", onclick: () => { ui.goalEdit = { id: g.id, activity: g.activity, metric: g.metric, period: g.period, target: String(g.metric === "hours" ? Math.round(g.target * 60) : g.target) }; render(); } }, "Edit") : null,
           canWrite ? h("button", { class: "btn ghost sm", type: "button", onclick: async (e) => { e.target.disabled = true; try { await saveGoals(goals.filter(x => x.id !== g.id)); } catch (er) { writeFailed(er); } } }, "Remove") : null));
       card.append(gEl);
       if (canWrite && ui.goalEdit && ui.goalEdit.id === g.id) {
@@ -2221,6 +2225,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           let nt = parseFloat(ge.target);
           if (!isFinite(nt) || nt <= 0) { eErr.textContent = "Enter a target above zero."; return; }
           if (ge.metric === "sessions") nt = Math.max(1, Math.round(nt));
+          if (ge.metric === "hours") { nt = Math.round(nt); if (nt < 1) { eErr.textContent = "Enter at least 1 minute."; return; } nt = nt / 60; }
           const edited = { ...g, activity: ge.activity, metric: ge.metric, period: ge.period, target: nt };
           const next = goals.filter(x => !clash || x.id !== clash.id).map(x => x.id === g.id ? edited : x);
           saveT.disabled = true;
@@ -2230,14 +2235,15 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             ui.goalEdit = null; ui.goalForm = null; render();
           } catch (er) { saveT.disabled = false; eErr.textContent = "Couldn't save the goal."; writeFailed(er); }
         });
-        const unit = ge.metric === "wkm" ? "goal km" : ge.metric === "km" ? "km" : ge.metric === "hours" ? "hours" : "sessions";
+        const unit = ge.metric === "wkm" ? "goal km" : ge.metric === "km" ? "km" : ge.metric === "hours" ? "minutes" : "sessions";
         card.append(h("div", { class: "exform" }, h("div", { class: "lbl" }, "Edit goal"),
           h("div", { class: "grid g2" },
             h("div", { class: "field" }, h("label", { for: "ge-act" }, "Activity"), h("select", { id: "ge-act", onchange: (e) => { ge.activity = e.target.value; render(); } }, [...new Set(["All", ...ACTIVITIES, ge.activity])].map(a => h("option", { value: a, selected: a === ge.activity }, a === "All" ? "All activities" : a)))),
             h("div", { class: "field" }, h("label", { for: "ge-per" }, "Every"), h("select", { id: "ge-per", onchange: (e) => { ge.period = e.target.value; render(); } }, [["day", "Day"], ["week", "Week (Mon–Sun)"], ["month", "Month"]].map(([k, l]) => h("option", { value: k, selected: k === ge.period }, l)))),
-            h("div", { class: "field" }, h("label", { for: "ge-met" }, "Measure"), h("select", { id: "ge-met", onchange: (e) => { ge.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (hours)"], ["sessions", "Sessions"]].map(([k, l]) => h("option", { value: k, selected: k === ge.metric }, l)))),
+            h("div", { class: "field" }, h("label", { for: "ge-met" }, "Measure"), h("select", { id: "ge-met", onchange: (e) => { ge.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["sessions", "Sessions"]].map(([k, l]) => h("option", { value: k, selected: k === ge.metric }, l)))),
             h("div", { class: "field" }, h("label", { for: "ge-tgt" }, `Target (${unit} a ${ge.period})`),
-              h("input", { id: "ge-tgt", type: "number", inputmode: "decimal", min: "0", step: ge.metric === "sessions" ? "1" : ge.metric === "hours" ? "0.25" : "0.5", value: ge.target, oninput: (e) => { ge.target = e.target.value; } }))),
+              h("input", { id: "ge-tgt", type: "number", inputmode: "decimal", min: "0", step: ge.metric === "sessions" || ge.metric === "hours" ? "1" : "0.5", value: ge.target, oninput: (e) => { ge.target = e.target.value; const x = document.getElementById("ge-tgt-hint"); if (x) x.textContent = minsHint(ge.target); } }),
+              ge.metric === "hours" ? h("span", { class: "hint", id: "ge-tgt-hint" }, minsHint(ge.target)) : null)),
           clash ? h("div", { class: "notice" }, `You already have ${goalName(clash)}: ${metricFmt(clash.target, clash.metric)} a ${clash.period}. Saving will replace it with this one, not keep both.`) : null,
           h("div", { class: "row" }, saveT, h("button", { class: "btn sm", type: "button", onclick: () => { ui.goalEdit = null; render(); } }, "Cancel")), eErr));
       }
@@ -2254,6 +2260,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         let target = parseFloat(f.target);
         if (!isFinite(target) || target <= 0) { err.textContent = "Enter a target above zero."; return; }
         if (f.metric === "sessions") target = Math.max(1, Math.round(target));
+        if (f.metric === "hours") { target = Math.round(target); if (target < 1) { err.textContent = "Enter at least 1 minute."; return; } target = target / 60; }
         const old = goals.find(sameKind);
         if (!old && goals.length >= 30) { err.textContent = "That's the most goals you can have. Remove one first."; return; }
         add.disabled = true;
@@ -2271,9 +2278,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("div", { class: "grid g2" },
           h("div", { class: "field" }, h("label", { for: "g-act" }, "Activity"), h("select", { id: "g-act", onchange: (e) => { f.activity = e.target.value; render(); } }, ["All", ...ACTIVITIES].map(a => h("option", { value: a, selected: a === f.activity }, a === "All" ? "All activities" : a)))),
           h("div", { class: "field" }, h("label", { for: "g-per" }, "Every"), h("select", { id: "g-per", onchange: (e) => { f.period = e.target.value; render(); } }, [["day", "Day"], ["week", "Week (Mon–Sun)"], ["month", "Month"]].map(([k, l]) => h("option", { value: k, selected: k === f.period }, l)))),
-          h("div", { class: "field" }, h("label", { for: "g-met" }, "Measure"), h("select", { id: "g-met", onchange: (e) => { f.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (hours)"], ["sessions", "Sessions"]].map(([k, l]) => h("option", { value: k, selected: k === f.metric }, l)))),
-          h("div", { class: "field" }, h("label", { for: "g-tgt" }, "Target"), h("input", { id: "g-tgt", type: "number", inputmode: "decimal", min: "0", step: f.metric === "sessions" ? "1" : f.metric === "hours" ? "0.25" : "0.5", placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? (f.period === "day" ? "e.g. 1" : "e.g. 5") : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; } }))),
-        f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter hours: 1 = 1 hour, 0.5 = 30 min, 0.25 = 15 min." + (f.period === "day" ? " A daily time target shows on the Today card under your distance target. Reaching either one counts the day." : "")) : null,
+          h("div", { class: "field" }, h("label", { for: "g-met" }, "Measure"), h("select", { id: "g-met", onchange: (e) => { f.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["sessions", "Sessions"]].map(([k, l]) => h("option", { value: k, selected: k === f.metric }, l)))),
+          h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes)" : "Target"), h("input", { id: "g-tgt", type: "number", inputmode: f.metric === "hours" || f.metric === "sessions" ? "numeric" : "decimal", min: "0", step: f.metric === "sessions" || f.metric === "hours" ? "1" : "0.5", placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? (f.period === "day" ? "e.g. 30" : "e.g. 300") : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
+            f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null)),
+        f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m." + (f.period === "day" ? " A daily time target shows on the Today card under your distance target. Reaching either one counts the day." : "")) : null,
         f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight × conditions. Set the weights on the Settings tab.") : null,
         same ? h("div", { class: "notice" }, `You already have ${goalName(same)}: ${metricFmt(same.target, same.metric)} a ${same.period}. Saving will update it to the new target, not add a second goal.`) : null,
         h("div", { class: "row" }, add), err));
@@ -2521,7 +2529,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const list = [...mine().values()];
     const counts = new Map(); for (const s of list) counts.set(s.activity, (counts.get(s.activity) || 0) + 1);
     const card = h("div", { class: "card", id: "types" }, h("h2", null, "Activity types", h("span", { class: "right" }, `${TYPES.length} in your list`)),
-      h("p", { class: "small muted", style: "margin:0" }, (window.STANDALONE ? "These are the activities you can pick when logging." : "These are the activities you can pick when logging. Your list is your own: other people keep theirs.") + " Tap Goal to make one a time exercise (like yoga or gym) with its own goal hours a day."));
+      h("p", { class: "small muted", style: "margin:0" }, (window.STANDALONE ? "These are the activities you can pick when logging." : "These are the activities you can pick when logging. Your list is your own: other people keep theirs.") + " Tap Goal to make one a time exercise (like yoga or gym) with its own time goal in minutes."));
     const err = h("div", { class: "err" });
     const save = async (types, extra) => { await saveSettings({ types, ...(extra || {}) }); ui.wDraft = null; };
     const listEl = h("div", { class: "types" });
@@ -3310,7 +3318,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   function sessionCounts(s, mbd) { const g = timePer(s.activity) === "day" ? timeGoal(s.activity) : 0; return !g || (mbd.get(s.date + "|" + s.activity) || 0) >= g - 1e-9; }
   function timeOnWeek(a, d, exceptId) { const ws = weekStart(d), we = addDays(ws, 6); let m = 0; for (const [id, s] of mine()) if (id !== exceptId && s.date >= ws && s.date <= we && s.activity === a) m += s.min || 0; return m; }
   const maxGoalMin = (per) => (per === "week" ? 5040 : 720);
-  const goalMinMsg = (per) => (per === "week" ? "Enter goal hours a week, like 1 or 2.30 (2 hours 30 minutes), up to 84 hours." : "Enter goal hours a day, like 1 or 0.30 (30 minutes), up to 12 hours.");
+  const goalMinMsg = (per) => (per === "week" ? "Enter goal minutes a week, like 60 or 150, up to 5040 (84 hours)." : "Enter goal minutes a day, like 30 or 60, up to 720 (12 hours).");
   function goalPerSeg(d) {
     return h("div", { class: "field" }, h("span", { class: "lbl" }, "Every"),
       h("div", { class: "seg", role: "group", "aria-label": "Goal every" }, [["day", "Day"], ["week", "Week (Mon–Sun)"]].map(([k, l]) =>
@@ -3318,10 +3326,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   function dayCounts(d) { const list = [...mine().values()].filter(s => s.date === d); const mbd = minutesByDay(list); return list.some(s => sessionCounts(s, mbd)); }
   function timeOn(a, d, exceptId) { let m = 0; for (const [id, s] of mine()) if (id !== exceptId && s.date === d && s.activity === a) m += s.min || 0; return m; }
-  // goal hours: 1 to 12 on its own = hours, hours.minutes (1.30 = 1h 30m), or minutes (45)
-  function parseGoalHours(v) { const s = String(v || "").trim(); if (!s) return null; if (/^\d{1,2}$/.test(s) && +s >= 1 && +s <= 12) return +s * 60; const m = parseDuration(s); return m != null && isFinite(m) ? m : NaN; }
-  const goalToForm = (m) => (m % 60 === 0 ? String(m / 60) : `${Math.floor(m / 60)}.${String(Math.round(m % 60)).padStart(2, "0")}`);
-  function goalHint(v, per) { const w = per === "week"; const m = parseGoalHours(v); if (m == null) return "Hours (1 = 1 hour), hours.minutes (1.30 = 1h 30m) or minutes (45)"; return m >= 1 && m <= maxGoalMin(per) ? `= ${fmtDuration(m)} a ${w ? "week" : "day"}` : `Use hours like 1, hours.minutes like 1.30, or minutes like 45 (up to ${w ? 84 : 12} hours)`; }
+  // goal time: always minutes (10 = 10 min, 60 = 1 hour)
+  function parseGoalHours(v) { return parseFormMin(v); }
+  const goalToForm = (m) => String(Math.round(m));
+  function goalHint(v, per) { const w = per === "week"; const m = parseGoalHours(v); if (m == null) return "Minutes: 10 = 10 min, 60 = 1 hour, 90 = 1h 30m"; return m >= 1 && m <= maxGoalMin(per) ? `= ${fmtDuration(m)} a ${w ? "week" : "day"}` : `Use minutes, like 30 or 90 (up to ${maxGoalMin(per)}, which is ${w ? 84 : 12} hours)`; }
   function goalKindSeg(d) {
     return h("div", { class: "field" }, h("span", { class: "lbl" }, "Goal type"),
       h("div", { class: "seg", role: "group", "aria-label": "Goal type" }, [["distance", "Distance (km)"], ["time", "Time"]].map(([k, l]) =>
@@ -3329,8 +3337,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   function hoursField(id, d) {
     const w = d.per === "week";
-    return h("div", { class: "field" }, h("label", { for: id }, `Goal hours a ${w ? "week" : "day"}`),
-      h("input", { id, type: "text", inputmode: "decimal", placeholder: w ? "e.g. 1 or 2.30" : "e.g. 1 or 0.30", value: d.hours, oninput: (e) => { d.hours = e.target.value; const x = document.getElementById(id + "-hint"); if (x) x.textContent = goalHint(d.hours, d.per); } }),
+    return h("div", { class: "field" }, h("label", { for: id }, `Goal minutes a ${w ? "week" : "day"}`),
+      h("input", { id, type: "text", inputmode: "decimal", placeholder: w ? "e.g. 150" : "e.g. 30", value: d.hours, oninput: (e) => { d.hours = e.target.value; const x = document.getElementById(id + "-hint"); if (x) x.textContent = goalHint(d.hours, d.per); } }),
       h("span", { class: "hint", id: id + "-hint" }, goalHint(d.hours, d.per)),
       h("div", { class: "chips", role: "group", "aria-label": "Quick goal" }, (w ? [30, 45, 60, 90, 120, 180] : [15, 30, 45, 60, 90, 120]).map(m =>
         h("button", { type: "button", class: "chip", "aria-pressed": String(parseGoalHours(d.hours) === m), onclick: () => { d.hours = goalToForm(m); render(); } }, fmtDuration(m).replace(" 00m", "")))));
@@ -3359,7 +3367,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   function quickDur(f) {
     return h("div", { class: "chips", role: "group", "aria-label": "Quick time" }, [15, 30, 45, 60].map(m =>
-      h("button", { type: "button", class: "chip", "aria-pressed": String(parseDuration(f.dur) === m), onclick: () => { f.dur = minutesToForm(m); render(); } }, m === 60 ? "1h" : `${m}m`)));
+      h("button", { type: "button", class: "chip", "aria-pressed": String(parseFormMin(f.dur) === m), onclick: () => { f.dur = minutesToForm(m); render(); } }, m === 60 ? "1h" : `${m}m`)));
   }
   function typeGoalEditor(t, save, err) {
     const d = ui.tgDraft && ui.tgDraft.name === t.name ? ui.tgDraft : (ui.tgDraft = { name: t.name, kind: t.goalMin ? "time" : "distance", per: t.goalMin ? (t.goalPer === "week" ? "week" : "day") : kmGoalPer(t.name), hours: t.goalMin ? goalToForm(t.goalMin) : "", km: kmGoalFor(t.name) ? String(kmGoalFor(t.name)) : "" });
