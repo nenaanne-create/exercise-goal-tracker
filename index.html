@@ -3097,7 +3097,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       h("p", { class: "s7msg" + (msg.paused ? " paused" : ""), role: "status" }, msg.t));
     if (ui.exSaved) { card.append(h("div", { class: "notice" }, `${fmtDay(ui.exSaved)} saved as excused. Your streak keeps going.`)); ui.exSaved = null; }
     card.append(weekStrip(weekRows(weekStart(t), info, t), "This week, Monday to Sunday"),
-      h("p", { class: "hint", style: "margin:0" }, "Streak runs Mon to Sun and resets every Monday."),
+      h("p", { class: "hint", style: "margin:0" }, "Streak runs Mon to Sun for every day you have logged any exercise and resets every Monday."),
       h("div", { class: "legend" }, h("span", null, "✓ Exercised"), h("span", null, "⏸ Excused (counts)"), h("span", null, "✕ Skipped (nothing logged)"), h("span", null, "· Today, not logged yet")));
     if (canWrite && me) {
       if (ui.ex && !ui.ex.editing) card.append(excuseForm());
