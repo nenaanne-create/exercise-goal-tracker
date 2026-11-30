@@ -442,6 +442,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
 .dmark.end span { transform: translateX(-100%); padding-right: 4px; }
 /* Build 65: six tabs fit across the bottom bar on a phone */
 @media (max-width: 620px) { nav.tabs a { padding: 8px 2px; } }
+/* Build 66: one text size in the History list (activity name, km/time, pace, day and week totals) */
+.entry .nums, .entry .nums .p, .dayhead .tot, .weekhead .wk small, .weekhead .wtot, .weekhead .wtot small { font-size: 0.9375rem; }
 </style>
 <script>
 /* Text size (Normal / Large / Extra large), saved on this device. Runs before the page draws. */
@@ -454,7 +456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 65 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 67 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
