@@ -1974,7 +1974,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     if (ready) main.append(dailySummary(list, dg, t));
     // Build 53: with a daily goal and a weekly goal, both cards show
     if (ready && dg && !isWeek(dg)) { const wg = combineGoals(targetGoals().filter(x => x.period === "week")); if (wg) main.append(weeklySummary(list, wg, t)); }
-    if (ready && me) main.append(streakCard()); // Build 37: time goals and distance badges live on the Stats tab
+    const s7Card = ready && me ? streakCard() : null; if (s7Card) main.append(s7Card); // Build 37: time goals and distance badges live on the Stats tab
     // Build 68: Key Milestones moved to the History tab (keyMilestonesCard)
 
     if (canWrite && me) {
@@ -2049,6 +2049,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const firstCard = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); // Build 53: after the goal cards
       if (firstCard) firstCard.after(card); else main.prepend(card);
     }
+    // Build 67: the 7 Day Streak is always the first card on the Today tab (matches the Claude copy)
+    if (s7Card) main.prepend(s7Card);
   }
 
   // Build 68: Key Milestones moved from the Today tab to the top of the History tab
