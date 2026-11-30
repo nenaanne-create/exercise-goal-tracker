@@ -456,7 +456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 70 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 71 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -761,8 +761,12 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   };
   // the current types plus any older type names still used by sessions in `list`
   const actsIn = (list) => { const extra = []; for (const s of list) if (s.activity && !ACTIVITIES.includes(s.activity) && !extra.includes(s.activity)) extra.push(s.activity); return [...ACTIVITIES, ...extra]; };
+  // Build 71: "Generic" from another app always comes in as Ocean paddle
+  const isGeneric = (a) => String(a || "").trim().toLowerCase() === "generic";
+  const oceanType = () => ACTIVITIES.find(a => /ocean/i.test(a)) || "Ocean paddle";
   function resolveType(raw) {
     const r = String(raw || "").trim().toLowerCase();
+    if (r === "generic") return oceanType();
     const exact = ACTIVITIES.find(a => a.toLowerCase() === r) || (r ? ACTIVITIES.find(a => r.includes(a.toLowerCase()) && a.length > 2) : null);
     if (exact) return exact;
     const mapped = window.ET.mapActivity(raw);
@@ -841,6 +845,16 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   // Build 48: once, save every existing exercise's current weighting (older builds fell back to 0.5),
   // so changing the fallback to 1.0 doesn't change any exercise you already have.
+  // Build 71: any saved session with the activity "Generic" is changed to Ocean paddle (one save per session found, then never again)
+  function maybeFixGeneric() {
+    const m = me && members.get(me);
+    if (!m || !m.loaded || ui.genericFixing || ui.genericFailed || !canWrite || !db) return;
+    const todo = [...m.sessions].filter(([, s]) => isGeneric(s.activity));
+    if (!todo.length) return;
+    ui.genericFixing = true;
+    const to = oceanType();
+    Promise.all(todo.map(([id, s]) => saveSession(id, { ...s, activity: to }))).catch(() => { ui.genericFailed = true; }).finally(() => { ui.genericFixing = false; });
+  }
   function maybePinWeights(doc) {
     if (!doc || doc.weightsPinned || ui.weightsPinning || !canWrite || !me || !db) return;
     ui.weightsPinning = true;
@@ -933,6 +947,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     try {
       m.unsub = db.collection(`sessions/${uid}/items`).onSnapshot((snap) => {
         m.sessions = new Map(snap.docs.map(d => [d.id, cleanSession(d.data())]).filter(([, s]) => s.date));
+        m.loaded = true; // Build 71
         if (uid === me && !snap.metadata.fromCache) markReady();
         scheduleRender();
       }, () => {});
@@ -979,6 +994,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     SET = readSettings(myDocNow);
     maybeSplitPaddle(myDocNow);
     maybePinWeights(myDocNow);
+    maybeFixGeneric();
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
     ({ log: viewLog, history: viewHistory, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
@@ -1659,7 +1675,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const iD = col(/^date$/), iA = col(/^activity$/), iK = col(/^distance/), iT = col(/^time/), iC = col(/^conditions?$/), iM = col(/multiplier/),
         iS = col(/^(stars?|rating)$/), iN = col(/^notes?$/), iStp = col(/^steps$/), iSrc = col(/^source$/), iCr = col(/^created/);
       for (const r of all.slice(1)) {
-        const d = date(get(r, iD)), act = cleanTypeName(get(r, iA));
+        const d = date(get(r, iD)), act = isGeneric(get(r, iA)) ? oceanType() : cleanTypeName(get(r, iA));
         let km = numOr(get(r, iK)); const tRaw = get(r, iT);
         let min = tRaw === "" ? null : /:/.test(tRaw) ? parseDuration(tRaw) : numOr(tRaw);
         if (km === 0) km = null; if (min === 0) min = null;
