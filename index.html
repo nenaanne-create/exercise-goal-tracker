@@ -456,7 +456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 74 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 75 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -2902,7 +2902,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const ok = () => D.typed.trim() === "DELETE";
     const box = h("div", { class: "exform confirm", role: "group", "aria-labelledby": "wipe-title" },
       h("div", { class: "lbl", id: "wipe-title" }, "Are you sure?"),
-      h("p", { style: "margin:0" }, `This deletes ${n} session${n === 1 ? "" : "s"}, ${nd} excused day${nd === 1 ? "" : "s"} and ${ng} goal${ng === 1 ? "" : "s"}, and resets activity types, weighting and ranks to the defaults.`),
+      // Build 75: while deleting, the count isn't shown (it went down as sessions were deleted, so it didn't match the button)
+      h("p", { style: "margin:0" }, D.busy ? "Deleting now. Keep this page open and on screen until it says it's finished." : `This deletes ${n} session${n === 1 ? "" : "s"}, ${nd} excused day${nd === 1 ? "" : "s"} and ${ng} goal${ng === 1 ? "" : "s"}, and resets activity types, weighting and ranks to the defaults.`),
       h("div", { class: "lbl" }, "Step 1: Save a backup (recommended)"),
       h("p", { class: "small muted", style: "margin:0" }, "If you change your mind later, you can bring everything back by restoring the backup on the Import/Export tab."),
       h("div", { class: "row" },
@@ -2915,18 +2916,30 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("input", { id: "wipe-typed", type: "text", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", value: D.typed, disabled: D.busy, placeholder: "DELETE",
           oninput: (e) => { D.typed = e.target.value; const b = document.getElementById("wipe-go"); if (b) b.disabled = D.busy || !ok(); } })),
       h("div", { class: "row" }, go, h("button", { class: "btn", type: "button", disabled: D.busy, onclick: () => { Object.assign(D, { open: false, typed: "", note: "", err: "" }); render(); } }, "Cancel")),
-      D.err ? h("div", { class: "err", role: "alert" }, D.err) : null);
+      ...(D.err ? [h("div", { class: "err", role: "alert" }, D.err)] : [])); // Build 75: no stray "null" under the buttons
     card.append(box);
     return card;
   }
   async function runWipe() {
     const D = ui.wipe; if (!D || D.busy || D.typed.trim() !== "DELETE" || !me || !canWrite) return;
-    const ids = [...mine().keys()], dates = [...myDays().keys()];
-    Object.assign(D, { busy: true, done: 0, steps: ids.length + dates.length, err: "" }); render();
+    // Build 75: deletes 6 at a time, then checks the database for anything the app hadn't loaded yet, and repeats until nothing is left
+    const base = `sessions/${me}`, seen = new Set(); let nItems = 0, nDays = 0;
+    const known = () => [...[...mine().keys()].map(id => `${base}/items/${id}`), ...[...myDays().keys()].map(d => `${base}/days/${d}`)];
+    const fetchLeft = async () => { const out = []; for (const c of ["items", "days"]) { try { const s = await db.collection(`${base}/${c}`).limit(500).get(); for (const d of s.docs) out.push(`${base}/${c}/${d.id}`); } catch {} } return out; };
+    Object.assign(D, { busy: true, done: 0, steps: known().length, err: "" }); render();
     const tick = () => { D.done++; const b = document.getElementById("wipe-go"); if (b) b.textContent = `Deleting… ${D.done} of ${D.steps}`; };
+    let lock = null; try { if (navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); } catch {} // keep the screen on while deleting
+    const unlock = () => { try { if (lock) lock.release(); } catch {} lock = null; };
     try {
-      for (const id of ids) { await retryWrite(() => db.doc(`sessions/${me}/items/${id}`).delete()); tick(); }
-      for (const d of dates) { await retryWrite(() => db.doc(`sessions/${me}/days/${d}`).delete()); tick(); }
+      for (let round = 0; ; round++) {
+        const todo = [...new Set([...known(), ...(await fetchLeft())])].filter(p => !seen.has(p));
+        if (!todo.length) break;
+        if (round >= 10) throw { code: "wipe_incomplete" };
+        todo.forEach(p => seen.add(p)); D.steps = D.done + todo.length;
+        const worker = async () => { while (todo.length) { const p = todo.shift(); await retryWrite(() => db.doc(p).delete()); if (p.startsWith(`${base}/items/`)) nItems++; else nDays++; tick(); } };
+        await Promise.all(Array.from({ length: Math.min(6, todo.length) }, worker));
+      }
+      unlock();
       // reset goals and settings; badge counters start at zero so no popups fire afterwards; the default goal isn't added back
       const fresh = { joinedAt: Date.now(), goals: [], badge7Seen: 0, distBadges: { week: [], month: [] }, dailyDefaulted: true, weeklyDefaulted: true };
       await retryWrite(() => db.doc(`sessions/${me}`).set(fresh));
@@ -2934,10 +2947,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       Object.assign(ui, { editId: null, form: null, ex: null, exSaved: null, restore: null, importRows: [], importWarnings: [], lastFiles: null, goalForm: null, goalEdit: null, goalMsg: null,
         typeForm: null, wDraft: null, rkDraft: null, colorFor: null, shot: null, pic: null, dayPick: null, openWeeks: null, celebratedLocal: null, badgeShown: null, distShown: null, timeSaved: null, goalFor: null, tgDraft: null });
       ui.wipe = { open: false, typed: "", busy: false, done: 0, steps: 0, note: "", noteKind: "", err: "",
-        msg: `All data deleted: ${ids.length} session${ids.length === 1 ? "" : "s"}, ${dates.length} excused day${dates.length === 1 ? "" : "s"}, goals and settings. You're starting fresh.` };
+        msg: `All data deleted: ${nItems} session${nItems === 1 ? "" : "s"}, ${nDays} excused day${nDays === 1 ? "" : "s"}, goals and settings. You're starting fresh.` };
       toast("✓ All data deleted");
       render();
     } catch (e) {
+      unlock();
       Object.assign(D, { busy: false, err: `Stopped after ${D.done} of ${D.steps}. Whatever wasn't deleted yet is still there. Tap Delete everything again to finish.` });
       toast("Delete stopped before finishing", true);
       writeFailed(e); render();
