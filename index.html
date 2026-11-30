@@ -440,6 +440,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
 /* Build 64: one text size for the supporting text on the Today and week target cards (no more 13/14/15px mix) */
 .card h2 .right, .basis, .dbig small, .dstate, .breakdown, .dmark span { font-size: 0.9375rem; }
 .dmark.end span { transform: translateX(-100%); padding-right: 4px; }
+/* Build 65: six tabs fit across the bottom bar on a phone */
+@media (max-width: 620px) { nav.tabs a { padding: 8px 2px; } }
 </style>
 <script>
 /* Text size (Normal / Large / Extra large), saved on this device. Runs before the page draws. */
@@ -452,10 +454,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 64 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 65 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
-      <a href="#log" data-view="log">Log</a>
+      <a href="#log" data-view="log">Today</a>
+      <a href="#history" data-view="history">History</a>
       <a href="#stats" data-view="stats">Goals/<wbr>Stats</a>
       <a href="#days" data-view="days">Filter/<wbr>Search</a>
       <a href="#goals" data-view="goals">Settings</a>
@@ -976,7 +979,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     maybePinWeights(myDocNow);
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
-    ({ log: viewLog, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
+    ({ log: viewLog, history: viewHistory, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
     if (view === "log") { const rem = backupReminder(); if (rem) { const fc = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); if (fc) fc.after(rem); else main.prepend(rem); } }
     resolveNames();
     if (!maybeBadge() && !maybeDistBadge() && !maybeTimeBadge()) maybeCelebrate();
@@ -2056,10 +2059,15 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const firstCard = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); // Build 53: after the goal cards
       if (firstCard) firstCard.after(card); else main.prepend(card);
     }
+  }
 
+  // Build 65: the session list has its own History tab (the Log tab is now called Today)
+  function viewHistory(main) {
+    const list = [...mine().values()];
+    const t = today();
     const card = h("div", { class: "card" }, h("h2", null, "Your sessions", h("span", { class: "right" }, `${list.length} logged`)));
     if (!ready) card.append(h("div", { class: "empty" }, "Loading your sessions…"));
-    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one above, or bring in your MapMy history from the Import tab."));
+    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one on the Today tab, or bring in your MapMy history from the Import tab."));
     else {
       // ----- filters (kept only while the app is open; Reset clears them) -----
       const F = ui.flt || (ui.flt = { acts: [], stars: [], range: "all", from: addDays(t, -29), to: t, cond: "all" });
@@ -2114,7 +2122,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             wbody.append(h("div", { class: "day" },
               h("div", { class: "dayhead" }, h("b", null, fmtDay(d)), h("span", { class: "tot" }, `${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`)),
               items.map(([id, s]) => h("button", { class: "entry", type: "button", style: `--ac:${acol(s.activity)}`, disabled: !canWrite, "aria-label": `Edit ${s.activity} on ${fmtDay(d)}`,
-                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), steps: s.steps != null ? String(s.steps) : "", notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; render(); scrollToForm(); } },
+                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), steps: s.steps != null ? String(s.steps) : "", notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; view = "log"; location.hash = "#log"; render(); scrollToForm(); } },
                 h("span", { class: "dot" }),
                 h("span", { style: "min-width:0" }, h("div", { class: "name" }, s.activity, s.app ? h("span", { class: "apptag" }, s.app) : null, condLabel(s) ? h("span", { class: "cond" }, condLabel(s)) : null), s.rating ? h("div", { class: "srate", "aria-label": `Rated ${s.rating} out of 5` }, starsText(s.rating)) : null, s.notes ? h("div", { class: "note" }, s.notes) : null),
                 h("span", { class: "nums" }, h("div", null, s.km != null ? `${fmtKm(s.km)} km` : "", s.km != null && s.min != null ? " · " : "", s.min != null ? fmtDuration(s.min) : "", s.steps ? (s.km != null || s.min != null ? " · " : "") + fmtSteps(s.steps) + " steps" : ""), h("div", { class: "p" }, pace(s.activity, s.km, s.min)))))));
@@ -3844,7 +3852,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
 
   // ---------- routing & start ----------
-  const VIEWS = ["log", "stats", "days", "goals", "import"];
+  const VIEWS = ["log", "history", "stats", "days", "goals", "import"];
   function fromHash() { const v = location.hash.replace("#", "") === "settings" ? "goals" : location.hash.replace("#", ""); return VIEWS.includes(v) ? v : "log"; }
   window.addEventListener("hashchange", () => { const v = fromHash(); if (v !== view) { view = v; render(); window.scrollTo(0, 0); } });
   view = fromHash();
