@@ -437,6 +437,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
 .s7msg.paused, .st-exercised, .st-excused, .skres.won, .rpace.ok, .streakb, .streakb.gold, .s7dots span.next, .s7dots span.on, .s7dots span.on.gold,
 .bdg, .rtitle, .rstep.on b, .rstep.on i, a:not(.btn) { color: var(--ink) !important; }
 .rtitle { text-shadow: none; }
+/* Build 64: one text size for the supporting text on the Today and week target cards (no more 13/14/15px mix) */
+.card h2 .right, .basis, .dbig small, .dstate, .breakdown, .dmark span { font-size: 0.9375rem; }
+.dmark.end span { transform: translateX(-100%); padding-right: 4px; }
 </style>
 <script>
 /* Text size (Normal / Large / Extra large), saved on this device. Runs before the page draws. */
@@ -449,7 +452,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 60 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 64 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -875,12 +878,13 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   const rkStyle = (r) => { const [l, d, ink] = RANK_COLORS[r.color] || RANK_COLORS.grey; return `--rk:${d};--rk2:${l};--rkink:${ink}`; };
   let SET = readSettings(null);
-  function condMult(s) { return s.cond === "custom" ? s.mult : s.cond === "windy" ? SET.cond.windy : s.cond === "verywindy" ? SET.cond.verywindy : 1; }
+  // Build 62: no wind weighting. Every session counts at 1.0, including older ones logged as windy.
+  function condMult() { return 1; }
   function weighted(s) {
     const base = s.km != null ? s.km * (SET.weights[s.activity] ?? 1) : s.min ? (s.min / 30) * SET.timeKm : 0;
     return base * condMult(s);
   }
-  function condLabel(s) { if (s.cond === "calm") return ""; const c = CONDS.find(x => x.k === s.cond); return `${c ? c.l : ""} ×${+condMult(s).toFixed(2)}`; }
+  function condLabel() { return ""; }
   function cleanGoal(g) {
     g = g || {};
     return { id: typeof g.id === "string" ? g.id.slice(0, 40) : String(Math.random()).slice(2, 10),
@@ -1920,7 +1924,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const f = ui.form || newForm();
       ui.form = { ...f, app: r.app || "", date: r.date, activity: r.activity, km: r.km != null ? String(r.km) : f.km, dur: r.min != null ? minutesToForm(r.min) : f.dur, notes: r.notes && !f.notes ? r.notes : f.notes, cond: "calm", mult: "" };
       const read = [r.raw || r.activity, r.km != null ? `${r.km} km` : null, r.durText || (r.min != null ? fmtDuration(r.min) : null)].filter(Boolean).join(", ");
-      ui.shot = { msg: `Read: ${read || "workout"}. ${r.dateNote}${r.otherPerson ? ` The screenshot shows ${r.person}: only save it if this session is yours.` : ""} Check everything, add conditions, then tap Add session.`, warn: r.otherPerson };
+      ui.shot = { msg: `Read: ${read || "workout"}. ${r.dateNote}${r.otherPerson ? ` The screenshot shows ${r.person}: only save it if this session is yours.` : ""} Check everything, then tap Add session.`, warn: r.otherPerson };
       if (location.hash !== "#log" && location.hash !== "") location.hash = "#log";
       render(); scrollToForm(); // show the whole Add a session card, ready to check and save
     } catch (e) {
@@ -1988,7 +1992,6 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (!editing && canReadShots()) card.append(shotRow());
       if (!editing && ui.shot && ui.shot.msg) card.append(h("div", { class: "notice" + (ui.shot.warn ? " warn" : "") }, ui.shot.msg));
       card.append(actPicker(f.activity, (a) => { f.activity = a; render(); }));
-      card.append(condPicker(f));
       const tg = timeGoal(f.activity), sg = stepsGoalFor(f.activity);
       card.append(h("div", { class: "grid g2" },
         h("div", { class: "field" }, h("label", { for: "f-date" }, "Date"), h("input", { id: "f-date", type: "date", value: f.date, max: addDays(t, 1), oninput: (e) => { f.date = e.target.value; } })),
@@ -2060,6 +2063,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     else {
       // ----- filters (kept only while the app is open; Reset clears them) -----
       const F = ui.flt || (ui.flt = { acts: [], stars: [], range: "all", from: addDays(t, -29), to: t, cond: "all" });
+      F.cond = "all"; // Build 62: no conditions filter (wind weighting removed)
       F.stars = []; // Build 49: star filtering lives on the Filter/Search tab only
       const active = F.acts.length || F.stars.length || F.range !== "all" || F.cond !== "all";
       const ord = (a) => { const i = ACTIVITIES.indexOf(a); return i < 0 ? 999 : i; };
@@ -2072,8 +2076,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           h("button", { type: "button", class: "fchip", "aria-pressed": String(!F.acts.length), onclick: () => { F.acts = []; ui.showDays = 30; render(); } }, "All"),
           actsHere.map(a => h("button", { type: "button", class: "fchip", style: `--ac:${acol(a)}`, "aria-pressed": String(F.acts.includes(a)), onclick: () => { F.acts = F.acts.includes(a) ? F.acts.filter(x => x !== a) : [...F.acts, a]; ui.showDays = 30; render(); } }, h("span", { class: "dot" }), a))),
         h("div", { class: "fgrid" },
-          sel("flt-date", "Dates", F.range, [["all", "All dates"], ["week", "This week"], ["month", "This month"], ["custom", "Custom range"]], v => { F.range = v; }),
-          sel("flt-cond", "Conditions", F.cond, [["all", "Any conditions"], ...CONDS.map(c => [c.k, c.k === "windy" ? `Windy ×${SET.cond.windy}` : c.k === "verywindy" ? `Very windy ×${SET.cond.verywindy}` : c.l])], v => { F.cond = v; })),
+          sel("flt-date", "Dates", F.range, [["all", "All dates"], ["week", "This week"], ["month", "This month"], ["custom", "Custom range"]], v => { F.range = v; })),
         F.range === "custom" ? h("div", { class: "fgrid" },
           h("div", { class: "field" }, h("label", { for: "flt-from" }, "From"), h("input", { id: "flt-from", type: "date", value: F.from, max: t, onchange: (e) => { if (isYmd(e.target.value)) { F.from = e.target.value; render(); } } })),
           h("div", { class: "field" }, h("label", { for: "flt-to" }, "To"), h("input", { id: "flt-to", type: "date", value: F.to, max: t, onchange: (e) => { if (isYmd(e.target.value)) { F.to = e.target.value; render(); } } }))) : null);
@@ -2309,7 +2312,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes)" : "Target"), h("input", { id: "g-tgt", type: "number", inputmode: f.metric === "hours" || f.metric === "sessions" || f.metric === "steps" ? "numeric" : "decimal", min: "0", step: f.metric === "sessions" || f.metric === "hours" || f.metric === "steps" ? "1" : "0.5", placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? (f.period === "day" ? "e.g. 30" : "e.g. 300") : f.metric === "steps" ? (f.period === "day" ? "e.g. 10000" : f.period === "week" ? "e.g. 70000" : "e.g. 300000") : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
             f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null)),
         f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m." + (f.period === "day" ? " A daily time target shows on the Today card under your distance target. Reaching either one counts the day." : "")) : null,
-        f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight × conditions. Set the weights on the Settings tab.") : null,
+        f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight. Set the weights on the Settings tab.") : null,
         same ? h("div", { class: "notice" }, `You already have ${goalName(same)}: ${metricFmt(same.target, same.metric)} a ${same.period}. Saving will update it to the new target, not add a second goal.`) : null,
         h("div", { class: "row" }, add), err));
       main.append(textSizeCard());
@@ -2373,12 +2376,15 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const gs = myGoals().filter(x => x.period === "day" && x.metric === "hours");
     return gs.find(x => x.activity === "All") || gs.find(x => x.activity === g.activity) || null;
   }
-  function dayHit(list, d, g, tg) { return dayVal(list, d, g) >= g.target - 1e-9 || (!!tg && dayVal(list, d, tg) >= tg.target - 1e-9); }
+  // Build 63: a daily steps target also counts the day (any one target is enough)
+  const daySteps = () => myGoals().filter(x => x.period === "day" && x.metric === "steps");
+  function dayHit(list, d, g, tg) { return dayVal(list, d, g) >= g.target - 1e-9 || (!!tg && dayVal(list, d, tg) >= tg.target - 1e-9) || daySteps().some(sg => dayVal(list, d, sg) >= sg.target - 1e-9); }
   function targetStreaks(list, g, t) {
     const per = new Map();
     const gA = gActs(g, list); for (const s of list) if (s.date && (g.activity === "All" || gA.includes(s.activity))) per.set(s.date, 0);
     const tg = dayTimeGoal(g);
     if (tg) for (const s of list) if (s.date && (tg.activity === "All" || s.activity === tg.activity)) per.set(s.date, 0);
+    for (const sg of daySteps()) for (const s of list) if (s.date && (sg.activity === "All" || s.activity === sg.activity)) per.set(s.date, 0);
     for (const d of per.keys()) per.set(d, dayHit(list, d, g, tg) ? 1 : 0);
     const hit = (d) => per.get(d) === 1;
     let cur = 0, d = hit(t) ? t : addDays(t, -1);
@@ -2415,13 +2421,13 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       tBar = h("div", { class: "dbar" + (tDone ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(tv * 60)), "aria-valuemin": "0", "aria-valuemax": String(Math.round(tg.target * 60)), "aria-label": `${tdur(tv)} of ${tdur(tg.target)} time` });
       const tf = h("div", { class: "dfill" });
       for (const [a, x] of partsFor(list, sel, tg)) tf.append(h("span", { style: `width:${100 * x / tsc}%;background:${acol(a)}`, title: `${a}: ${tdur(x)}` }));
-      tBar.append(tf, h("div", { class: "dmark", style: `left:${100 * tg.target / tsc}%` }, h("span", null, (Math.round(tg.target * 60) % 60 ? tdur(tg.target) : Math.round(tg.target) + "h"))));
+      tBar.append(tf, h("div", { class: "dmark" + (tg.target / tsc >= 0.9 ? " end" : ""), style: `left:${100 * tg.target / tsc}%` }, h("span", null, (Math.round(tg.target * 60) % 60 ? tdur(tg.target) : Math.round(tg.target) + "h"))));
     }
     const addTime = () => { ui.goalForm = { activity: Array.isArray(g.activity) ? "All" : g.activity, metric: "hours", period: "day", target: "" }; location.hash = "#goals"; setTimeout(() => { const el = document.getElementById("g-tgt"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } }, 150); };
     const bar = h("div", { class: "dbar" + (kDone ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(v * 10) / 10), "aria-valuemin": "0", "aria-valuemax": String(g.target), "aria-label": `${shortVal(v, g.metric)} of ${shortVal(g.target, g.metric)}` });
     const fill = h("div", { class: "dfill" });
     for (const [a, x] of partsFor(list, sel, g)) fill.append(h("span", { style: `width:${100 * x / scale}%;background:${acol(a)}`, title: `${a}: ${shortVal(x, g.metric)}` }));
-    bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
+    bar.append(fill, h("div", { class: "dmark" + (g.target / scale >= 0.9 ? " end" : ""), style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
     const label = sel === t ? "Today" : fmtDay(sel);
     // Build 59: daily steps goals (e.g. Walk 5,000 steps) show on the Today card with their own bar, and steps show beside km
     const sgs = myGoals().filter(x => x.period === "day" && x.metric === "steps");
@@ -2431,13 +2437,13 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const sv = dayVal(list, sel, sg), ok = sv >= sg.target - 1e-9, sc = Math.max(sg.target, sv) || 1;
       const sb = h("div", { class: "dbar" + (ok ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(sv)), "aria-valuemin": "0", "aria-valuemax": String(sg.target), "aria-label": `${gName(sg)}: ${fmtSteps(sv)} of ${fmtSteps(sg.target)} steps` },
         h("div", { class: "dfill" }, h("span", { style: `width:${100 * sv / sc}%;background:${sg.activity === "All" ? "var(--accent)" : acol(sg.activity)}` })),
-        h("div", { class: "dmark", style: `left:${100 * sg.target / sc}%` }, h("span", null, fmtSteps(sg.target))));
+        h("div", { class: "dmark" + (sg.target / sc >= 0.9 ? " end" : ""), style: `left:${100 * sg.target / sc}%` }, h("span", null, fmtSteps(sg.target))));
       return [h("div", { class: "dhead", style: "margin-top:10px" },
           h("span", { class: "dbig", style: "font-size:1.625rem" }, fmtSteps(sv), h("small", null, ` of ${fmtSteps(sg.target)} steps · ${gName(sg)}`)),
           h("span", { class: "dstate" + (ok ? " ok" : "") }, ok ? (sv > sg.target ? `Done ✓ +${fmtSteps(sv - sg.target)} over` : "Done ✓") : `${fmtSteps(sg.target - sv)} steps to go`)), sb];
     }).flat();
     card.append(h("h2", null, g.activity === "All" ? label : `${label} · ${showActs.join(" + ")}`, h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)}${tg ? " or " + tdur(tg.target) : ""} a day`)),
-      ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight × conditions (wind). ", h("a", { href: "#goals" }, "See weights"))] : []),
+      ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight. ", h("a", { href: "#goals" }, "See weights"))] : []),
       h("div", { class: "dhead" },
         h("span", { class: "dbig" }, shortVal(v, g.metric).replace(" goal km", ""), h("small", null, ` of ${shortVal(g.target, g.metric)}`)),
         h("span", { class: "dstate" + (kDone ? " ok" : "") }, kDone ? `Done ✓ +${shortVal(v - g.target, g.metric)} over` : `${shortVal(g.target - v, g.metric)} to go`)),
@@ -2459,12 +2465,24 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
 
     { const pl = goalPartsLine(list, sel, sel, g); if (pl) card.append(pl); }
     // week strip
+    // Build 63: shows % of target by default (each day's best target, any one counts the day), with buttons for Goal km, Steps and Time
     const ws = weekStart(t); const days = []; for (let i = 0; i < 7; i++) days.push(addDays(ws, i));
     const vals = days.map(d => (d > t ? null : dayVal(list, d, g)));
+    const modes = [["pct", "% of target"], ["goal", g.metric === "wkm" ? "Goal km" : g.metric === "km" ? "km" : g.metric === "hours" ? "Time" : g.metric === "steps" ? "Steps" : "Target"], ...(g.metric === "steps" ? [] : [["steps", "Steps"]]), ...(g.metric === "hours" ? [] : [["time", "Time"]])];
+    const mode = modes.some(([k]) => k === ui.stripMode) ? ui.stripMode : "pct";
+    const modeSeg = h("div", { class: "seg wrap", role: "group", "aria-label": "Show this week as" }, modes.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(mode === k), onclick: () => { ui.stripMode = k; render(); } }, l)));
+    const strip = h("div", { class: "week", role: "group", "aria-label": "This week" });
+    let legend = [];
+    const pickDay = (d) => () => { ui.dayPick = d; render(); };
+    const dayName = (d) => parseYmd(d).toLocaleDateString("en-AU", { weekday: "long" });
+    const colFoot = (d) => [h("span", { class: "wlbl" }, parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3)), h("span", { class: "wdate" }, String(parseYmd(d).getDate()))];
+    const axis = (ticks, scale, tgtV, fmt, unit) => h("div", { class: "waxis", "aria-hidden": "true" }, h("span", { class: "wval" }, ""),
+      h("div", { class: "axtube" }, ticks.map(v => h("span", { class: "tick" + (v === tgtV ? " tgt" : ""), style: `bottom:${100 * v / scale}%` }, fmt(v)))),
+      h("span", { class: "wlbl" }, unit[0]), h("span", { class: "wdate" }, unit[1] || " "));
+    if (mode === "goal") {
     const pair = g.metric === "wkm"; // show actual km (by activity) beside weighted goal km (bright orange, striped)
     const actuals = days.map(d => (d > t ? null : totals(list, d, d, g.activity).km));
     const wScale = niceCeil(Math.max(50, g.target, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : [])) || 1);
-    const strip = h("div", { class: "week", role: "group", "aria-label": "This week" });
     // vertical scale: 0, the target, and the top of the scale when a day went well over
     const ticks = [0, g.target]; if (wScale > g.target * 1.35) ticks.push(wScale);
     const tickTxt = (v) => (g.metric === "hours" ? fmtDuration(v * 60) : g.metric === "sessions" ? String(Math.round(v)) : g.metric === "steps" ? fmtSteps(v) : String(+v.toFixed(1)));
@@ -2487,13 +2505,63 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       col.append(h("span", { class: "wval" }, future ? "" : hit ? "✓" : (val > 0 ? fmtKm(val) : "–")), tube, h("span", { class: "wlbl" }, parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3)), h("span", { class: "wdate" }, String(parseYmd(d).getDate())));
       strip.append(col);
     });
+      legend = pair ? [h("span", null, h("i", { class: "sw2 sact" }), "Actual km (by activity)"), h("span", null, h("i", { class: "sw2 swgt" }), "Goal km (weighted)"), h("span", null, h("i", { class: "sw2 line" }), `Target ${fmtKm(g.target)}`)]
+        : [h("span", null, h("i", { class: "sw2 line" }), `Target ${shortVal(g.target, g.metric)}`)];
+    } else if (mode === "pct") {
+      const tgts = [g, ...(tg ? [tg] : []), ...daySteps()];
+      const best = (d) => tgts.map(x => { const v = dayVal(list, d, x); return { x, v, p: x.target > 0 ? v / x.target : 0 }; }).reduce((a, b) => (b.p > a.p ? b : a));
+      const bests = days.map(d => (d > t ? null : best(d)));
+      const scale = Math.max(1, ...bests.filter(Boolean).map(b => b.p));
+      const ticks = [0, 1]; if (scale > 1.35) ticks.push(scale);
+      strip.append(axis(ticks, scale, 1, (v) => Math.round(v * 100) + "%", ["% of", "target"]));
+      days.forEach((d, i) => {
+        const b = bests[i], future = !b, hit = !future && b.p >= 1 - 1e-9;
+        const col = h("button", { type: "button", class: "wday" + (d === sel ? " sel" : "") + (hit ? " hit" : "") + (future ? " future" : ""), disabled: future,
+          "aria-label": `${dayName(d)}: ${future ? "not yet" : `${Math.round(b.p * 100)}% of the ${shortVal(b.x.target, b.x.metric)} target` + (hit ? ", target hit" : "")}`, onclick: pickDay(d) });
+        const tube = h("div", { class: "tube" });
+        if (!future && b.v > 0) {
+          const f = h("div", { class: "tfill" });
+          const parts = b.x.metric === "steps" ? [[b.x.activity, b.v]] : partsFor(list, d, b.x);
+          for (const [a, x] of parts) f.append(h("span", { title: `${a === "All" ? "All activities" : a}: ${shortVal(x, b.x.metric)}`, style: `height:${100 * (x / b.x.target) / scale}%;background:${a === "All" ? "var(--accent)" : acol(a)}` }));
+          tube.append(f);
+        }
+        tube.append(h("div", { class: "tmark", style: `bottom:${100 / scale}%` }));
+        col.append(h("span", { class: "wval" }, future ? "" : hit ? "✓" : b.p > 0 ? Math.round(b.p * 100) + "%" : "–"), tube, ...colFoot(d));
+        strip.append(col);
+      });
+      legend = [h("span", null, h("i", { class: "sw2 line" }), "100% = target hit"),
+        h("span", null, `Each bar is the day's best target: ${tgts.map(x => shortVal(x.target, x.metric) + (x.metric === "steps" && x.activity !== "All" ? " " + x.activity : "")).join(" or ")}. Any one counts the day.`)];
+    } else {
+      const isSteps = mode === "steps";
+      const mg = isSteps ? daySteps()[0] : tg;
+      const m = isSteps ? "steps" : "hours";
+      const dayParts = (d) => (mg && mg.activity !== "All" ? gActs(mg, list) : actsIn(list)).map(a => [a, metricVal(totals(list, d, d, a), m)]).filter(([, x]) => x > 0);
+      const dv = days.map(d => (d > t ? null : dayParts(d).reduce((s, [, x]) => s + x, 0)));
+      const tgtV = mg ? mg.target : null;
+      const scale = Math.max(tgtV || 0, ...dv.filter(x => x != null)) || (isSteps ? 1000 : 1);
+      const ticks = [0]; if (tgtV) ticks.push(tgtV); if (!tgtV || scale > tgtV * 1.35) ticks.push(scale);
+      const fmt = (v) => (isSteps ? (v >= 1000 ? Math.round(v / 100) / 10 + "k" : String(Math.round(v))) : fmtDuration(v * 60));
+      strip.append(axis(ticks, scale, tgtV, fmt, isSteps ? ["steps", ""] : ["time", ""]));
+      days.forEach((d, i) => {
+        const v = dv[i], future = v == null, hit = !future && !!tgtV && v >= tgtV - 1e-9;
+        const col = h("button", { type: "button", class: "wday" + (d === sel ? " sel" : "") + (hit ? " hit" : "") + (future ? " future" : ""), disabled: future,
+          "aria-label": `${dayName(d)}: ${future ? "not yet" : isSteps ? fmtSteps(v) + " steps" : fmtDuration(v * 60)}${hit ? ", target hit" : ""}`, onclick: pickDay(d) });
+        const tube = h("div", { class: "tube" });
+        if (!future && v > 0) { const f = h("div", { class: "tfill" }); for (const [a, x] of dayParts(d)) f.append(h("span", { title: `${a}: ${isSteps ? fmtSteps(x) + " steps" : fmtDuration(x * 60)}`, style: `height:${100 * x / scale}%;background:${acol(a)}` })); tube.append(f); }
+        if (tgtV) tube.append(h("div", { class: "tmark", style: `bottom:${100 * tgtV / scale}%` }));
+        col.append(h("span", { class: "wval" }, future ? "" : hit ? "✓" : v > 0 ? fmt(v) : "–"), tube, ...colFoot(d));
+        strip.append(col);
+      });
+      legend = [tgtV ? h("span", null, h("i", { class: "sw2 line" }), `Target ${isSteps ? fmtSteps(tgtV) + " steps" : fmtDuration(tgtV * 60)} a day${mg.activity !== "All" ? " · " + gName(mg) : ""}`)
+        : h("span", null, isSteps ? "No daily steps target yet. Set one in Settings, Your goals." : "No daily time target yet. Tap + Add a time target.")];
+    }
     const past = vals.filter(x => x != null);
     const hits = days.filter(d => d <= t && dayHit(list, d, g, tg)).length;
     const sumV = past.reduce((a, b) => a + b, 0);
     const over = past.reduce((a, b) => a + Math.max(0, b - g.target), 0);
     const wk = totals(list, ws, t, g.activity);
-    card.append(h("div", { class: "lbl", style: "margin-top:4px" }, "This week"), strip,
-      ...(pair ? [h("div", { class: "legend" }, h("span", null, h("i", { class: "sw2 sact" }), "Actual km (by activity)"), h("span", null, h("i", { class: "sw2 swgt" }), "Goal km (weighted)"), h("span", null, h("i", { class: "sw2 line" }), `Target ${fmtKm(g.target)}`))] : []),
+    card.append(h("div", { class: "lbl", style: "margin-top:4px" }, "This week"), modeSeg, strip,
+      ...(legend.length ? [h("div", { class: "legend" }, legend)] : []),
       h("div", { class: "breakdown" }, h("span", null, h("b", null, `${hits} of ${past.length} day${past.length === 1 ? "" : "s"} hit`)),
         h("span", null, `${shortVal(sumV, g.metric)}${over > 0 ? ` (+${shortVal(over, g.metric).replace(" goal km", "")} over)` : ""}`),
         h("span", null, `${fmtKm(wk.km)} km actual`), totals(list, ws, t).steps ? h("span", null, `${fmtSteps(totals(list, ws, t).steps)} steps`) : null, tg ? h("span", null, `${fmtDuration(totals(list, ws, t, tg.activity).min)} time`) : null));
@@ -2518,12 +2586,12 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const bar = h("div", { class: "dbar" + (done ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(v * 10) / 10), "aria-valuemin": "0", "aria-valuemax": String(g.target), "aria-label": `${shortVal(v, g.metric)} of ${shortVal(g.target, g.metric)} this week` });
     const fill = h("div", { class: "dfill" });
     for (const [a, x] of parts) fill.append(h("span", { style: `width:${100 * x / scale}%;background:${acol(a)}`, title: `${a}: ${shortVal(x, g.metric)}` }));
-    bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
+    bar.append(fill, h("div", { class: "dmark" + (g.target / scale >= 0.9 ? " end" : ""), style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
     const daysLeft = Math.round((parseYmd(we) - parseYmd(t)) / 864e5) + 1; // including today
     const fmtS = (d) => parseYmd(d).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
     card.append(h("h2", null, "This week goals", h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)} a week`)),
       h("p", { class: "basis", style: "margin-top:-6px" }, `${fmtS(ws)} – ${fmtS(we)}`),
-      ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight × conditions (wind). ", h("a", { href: "#goals" }, "See weights"))] : []),
+      ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight. ", h("a", { href: "#goals" }, "See weights"))] : []),
       h("div", { class: "dhead" },
         h("span", { class: "dbig" }, shortVal(v, g.metric).replace(" goal km", ""), h("small", null, ` of ${shortVal(g.target, g.metric)}`)),
         h("span", { class: "dstate" + (done ? " ok" : "") }, done ? `Done ✓ +${shortVal(v - g.target, g.metric)} over` : `${shortVal(g.target - v, g.metric)} to go · ${daysLeft <= 1 ? "last day" : daysLeft + " days left"}`)),
@@ -2685,19 +2753,18 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
 
   function weightingCard() {
-    const draft = ui.wDraft || (ui.wDraft = { weights: { ...SET.weights }, windy: SET.cond.windy, verywindy: SET.cond.verywindy, timeKm: SET.timeKm });
+    // Build 61: Windy and Very windy are no longer set here
+    const draft = ui.wDraft || (ui.wDraft = { weights: { ...SET.weights }, timeKm: SET.timeKm });
     const err = h("div", { class: "err" });
     const numIn = (id, val, step, on) => h("input", { id, type: "number", inputmode: "decimal", min: "0", max: "10", step, value: String(val), oninput: (e) => on(e.target.value) });
     const myDocW = (me && members.get(me) && members.get(me).doc && members.get(me).doc.weights) || {};
     const isSet = (a) => typeof myDocW[a] === "number" || DEFAULT_WEIGHTS[a] != null;
     const card = h("div", { class: "card" }, h("h2", null, "Goal km weighting"),
-      h("p", { class: "small muted", style: "margin:0" }, "Goal km = km × activity weight × conditions. Running is 1.0. Real km are never changed: weighting only counts toward goals set in goal km."),
+      h("p", { class: "small muted", style: "margin:0" }, "Goal km = km × activity weight. Running is 1.0. Real km are never changed: weighting only counts toward goals set in goal km."),
       h("div", { class: "wgrid" }, ACTIVITIES.map((a, i) => h("div", { class: "field" }, h("label", { for: "w-" + i }, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:6px` }), a + " per km"),
         numIn("w-" + i, draft.weights[a] ?? 1, "0.1", (v) => { draft.weights[a] = parseFloat(v); }),
         isSet(a) ? null : h("span", { class: "hint" }, "Not set yet: counts as 1.0")))),
       h("div", { class: "wgrid" },
-        h("div", { class: "field" }, h("label", { for: "w-windy" }, "Windy ×"), numIn("w-windy", draft.windy, "0.1", (v) => { draft.windy = parseFloat(v); })),
-        h("div", { class: "field" }, h("label", { for: "w-vwindy" }, "Very windy ×"), numIn("w-vwindy", draft.verywindy, "0.1", (v) => { draft.verywindy = parseFloat(v); })),
         h("div", { class: "field" }, h("label", { for: "w-time" }, "No distance: per 30 min"), numIn("w-time", draft.timeKm, "0.5", (v) => { draft.timeKm = parseFloat(v); }))),
       h("p", { class: "hint", style: "margin:0" }, "\"No distance\" covers sessions logged with time only, like gym, at that many goal km per 30 minutes."));
     const save = h("button", { class: "btn primary", type: "button" }, "Save weighting");
@@ -2705,14 +2772,13 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       for (const a of ACTIVITIES) if (draft.weights[a] == null) draft.weights[a] = SET.weights[a] ?? 1;
       const bad = ACTIVITIES.find(a => !(draft.weights[a] >= 0 && draft.weights[a] <= 10));
       if (bad) { err.textContent = `${bad} weight should be between 0 and 10.`; return; }
-      if (!(draft.windy >= 0.1 && draft.windy <= 5) || !(draft.verywindy >= 0.1 && draft.verywindy <= 5)) { err.textContent = "Wind multipliers should be between 0.1 and 5."; return; }
       if (!(draft.timeKm >= 0 && draft.timeKm <= 50)) { err.textContent = "Time-only value should be between 0 and 50."; return; }
       save.disabled = true;
-      try { await saveSettings({ weights: { ...draft.weights }, cond: { windy: draft.windy, verywindy: draft.verywindy }, timeKm: draft.timeKm }); ui.wDraft = null; save.textContent = "Saved ✓"; setTimeout(render, 800); }
+      try { await saveSettings({ weights: { ...draft.weights }, timeKm: draft.timeKm }); ui.wDraft = null; save.textContent = "Saved ✓"; setTimeout(render, 800); }
       catch (e) { save.disabled = false; err.textContent = "Couldn't save the weighting."; writeFailed(e); }
     });
     card.append(h("div", { class: "row" }, save,
-      h("button", { class: "btn", type: "button", onclick: () => { ui.wDraft = { weights: { ...DEFAULT_WEIGHTS }, windy: DEFAULT_COND.windy, verywindy: DEFAULT_COND.verywindy, timeKm: DEFAULT_TIMEKM }; render(); } }, "Reset to defaults")), err);
+      h("button", { class: "btn", type: "button", onclick: () => { ui.wDraft = { weights: { ...DEFAULT_WEIGHTS }, timeKm: DEFAULT_TIMEKM }; render(); } }, "Reset to defaults")), err);
     return card;
   }
 
@@ -3300,7 +3366,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         : `Set a ${wk ? "weekly" : "monthly"} goal in distance or goal km in Settings to start`;
       rules = [
         `Distance adds up across the ${per}, so a missed day can be made up.`,
-        ...(g && g.metric === "wkm" ? ["Goal km = km × activity weight × conditions (see Settings)."] : []),
+        ...(g && g.metric === "wkm" ? ["Goal km = km × activity weight (see Settings)."] : []),
         `One badge per ${per}. Earned badges are kept if you change the goal.`];
     }
     const prevFocus = document.activeElement;
