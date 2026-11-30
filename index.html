@@ -456,7 +456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 67 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 68 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -1975,19 +1975,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     // Build 53: with a daily goal and a weekly goal, both cards show
     if (ready && dg && !isWeek(dg)) { const wg = combineGoals(targetGoals().filter(x => x.period === "week")); if (wg) main.append(weeklySummary(list, wg, t)); }
     if (ready && me) main.append(streakCard()); // Build 37: time goals and distance badges live on the Stats tab
-    const ts = dg ? goalStreaks(list, dg, t) : null;
-    const unitW = isWeek(dg) ? "week" : "day";
-    // Build 51: Key Milestones is a compact table. km and time are the same size.
-    // Build 58: Steps column added
-    const msRow = (k, tot) => h("tr", null, h("th", { scope: "row" }, k), h("td", null, fmtKm(tot.km)), h("td", null, tot.steps ? fmtSteps(tot.steps) : "–"), h("td", null, fmtDuration(tot.min)));
-    const msN = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
-    const msStreak = ts
-      ? h("p", { class: "msline" }, h("b", null, `Target streak ${msN(ts.current, unitW)}`), ` · ${ts.hitToday || !ts.current ? `Best ${ts.best}` : `Hit this ${unitW}'s target to keep it going`}`)
-      : h("p", { class: "msline" }, h("b", null, `Streak ${msN(st.current, "day")}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
-    main.append(h("div", { class: "card" }, h("h2", null, "Key Milestones"),
-      h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Steps"), h("th", { scope: "col" }, "Time"))),
-        h("tbody", null, msRow("Today", tt), msRow("This week", tw), msRow("This month", tm))),
-      msStreak));
+    // Build 68: Key Milestones moved to the History tab (keyMilestonesCard)
 
     if (canWrite && me) {
       if (!ui.form) ui.form = newForm();
@@ -2063,9 +2051,31 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     }
   }
 
+  // Build 68: Key Milestones moved from the Today tab to the top of the History tab
+  function keyMilestonesCard(list) {
+    const t = today();
+    const tt = totals(list, t, t), tw = totals(list, ...periodRange("week", t)), tm = totals(list, ...periodRange("month", t));
+    const st = streaks(list.map(s => s.date), t);
+    const dg = dailyGoal();
+    const ts = dg ? goalStreaks(list, dg, t) : null;
+    const unitW = isWeek(dg) ? "week" : "day";
+    // Build 51: Key Milestones is a compact table. km and time are the same size.
+    // Build 58: Steps column added
+    const msRow = (k, tot) => h("tr", null, h("th", { scope: "row" }, k), h("td", null, fmtKm(tot.km)), h("td", null, tot.steps ? fmtSteps(tot.steps) : "–"), h("td", null, fmtDuration(tot.min)));
+    const msN = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
+    const msStreak = ts
+      ? h("p", { class: "msline" }, h("b", null, `Target streak ${msN(ts.current, unitW)}`), ` · ${ts.hitToday || !ts.current ? `Best ${ts.best}` : `Hit this ${unitW}'s target to keep it going`}`)
+      : h("p", { class: "msline" }, h("b", null, `Streak ${msN(st.current, "day")}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
+    return h("div", { class: "card" }, h("h2", null, "Key Milestones"),
+      h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Steps"), h("th", { scope: "col" }, "Time"))),
+        h("tbody", null, msRow("Today", tt), msRow("This week", tw), msRow("This month", tm))),
+      msStreak);
+  }
+
   // Build 65: the session list has its own History tab (the Log tab is now called Today)
   function viewHistory(main) {
     const list = [...mine().values()];
+    main.append(keyMilestonesCard(list)); // Build 68: Key Milestones sits at the top of History
     const t = today();
     const card = h("div", { class: "card" }, h("h2", null, "Your sessions", h("span", { class: "right" }, `${list.length} logged`)));
     if (!ready) card.append(h("div", { class: "empty" }, "Loading your sessions…"));
