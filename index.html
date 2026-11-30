@@ -456,7 +456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 71 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 73 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -761,14 +761,16 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   };
   // the current types plus any older type names still used by sessions in `list`
   const actsIn = (list) => { const extra = []; for (const s of list) if (s.activity && !ACTIVITIES.includes(s.activity) && !extra.includes(s.activity)) extra.push(s.activity); return [...ACTIVITIES, ...extra]; };
-  // Build 71: "Generic" from another app always comes in as Ocean paddle
+  // Build 73: "Generic" from another app always comes in as Exercise Bike (Build 71 used Ocean paddle)
   const isGeneric = (a) => String(a || "").trim().toLowerCase() === "generic";
-  const oceanType = () => ACTIVITIES.find(a => /ocean/i.test(a)) || "Ocean paddle";
+  const genericType = () => ACTIVITIES.find(a => /exercise ?bike/i.test(a)) || "Exercise Bike";
   function resolveType(raw) {
     const r = String(raw || "").trim().toLowerCase();
-    if (r === "generic") return oceanType();
+    if (r === "generic") return genericType();
     const exact = ACTIVITIES.find(a => a.toLowerCase() === r) || (r ? ACTIVITIES.find(a => r.includes(a.toLowerCase()) && a.length > 2) : null);
     if (exact) return exact;
+    // Build 72: cross trainer / elliptical from another app goes to your Cross trainer type
+    if (/cross.?train|elliptical/.test(r)) { const ct = ACTIVITIES.find(a => /cross.?train/i.test(a)); if (ct) return ct; }
     const mapped = window.ET.mapActivity(raw);
     if (mapped === "Paddle") { // pick ocean or river paddle from words in the activity name
       const want = /river|lake|creek|estuary|flat ?water/.test(r) ? /river/i : /ocean|sea\b|surf|bay|beach|coast|ski/.test(r) ? /ocean/i : null;
@@ -845,15 +847,26 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   // Build 48: once, save every existing exercise's current weighting (older builds fell back to 0.5),
   // so changing the fallback to 1.0 doesn't change any exercise you already have.
-  // Build 71: any saved session with the activity "Generic" is changed to Ocean paddle (one save per session found, then never again)
+  // Build 71/73: any saved session with the activity "Generic" is changed to Exercise Bike (one save per session found, then never again)
   function maybeFixGeneric() {
     const m = me && members.get(me);
     if (!m || !m.loaded || ui.genericFixing || ui.genericFailed || !canWrite || !db) return;
     const todo = [...m.sessions].filter(([, s]) => isGeneric(s.activity));
     if (!todo.length) return;
     ui.genericFixing = true;
-    const to = oceanType();
+    const to = genericType();
     Promise.all(todo.map(([id, s]) => saveSession(id, { ...s, activity: to }))).catch(() => { ui.genericFailed = true; }).finally(() => { ui.genericFixing = false; });
+  }
+  // Build 72: once, add a Cross trainer exercise type (in a colour not already used) if the list doesn't have one
+  function maybeAddCrossTrainer(doc) {
+    if (!doc || !doc.paddleSplit || doc.crossTrainerAdded || ui.crossTrainerAdding || !canWrite || !me || !db) return;
+    ui.crossTrainerAdding = true;
+    const next = TYPES.map(t => ({ ...t }));
+    if (!next.some(t => /cross.?train/i.test(t.name))) {
+      const used = new Set(next.map(t => t.color));
+      next.push({ name: "Cross trainer", color: PALETTE.find(c => !used.has(c) && c !== "other") || "other" });
+    }
+    saveSettings({ types: next, crossTrainerAdded: true }).catch(() => { ui.crossTrainerAdding = false; });
   }
   function maybePinWeights(doc) {
     if (!doc || doc.weightsPinned || ui.weightsPinning || !canWrite || !me || !db) return;
@@ -995,6 +1008,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     maybeSplitPaddle(myDocNow);
     maybePinWeights(myDocNow);
     maybeFixGeneric();
+    maybeAddCrossTrainer(myDocNow);
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
     ({ log: viewLog, history: viewHistory, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
@@ -1675,7 +1689,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const iD = col(/^date$/), iA = col(/^activity$/), iK = col(/^distance/), iT = col(/^time/), iC = col(/^conditions?$/), iM = col(/multiplier/),
         iS = col(/^(stars?|rating)$/), iN = col(/^notes?$/), iStp = col(/^steps$/), iSrc = col(/^source$/), iCr = col(/^created/);
       for (const r of all.slice(1)) {
-        const d = date(get(r, iD)), act = isGeneric(get(r, iA)) ? oceanType() : cleanTypeName(get(r, iA));
+        const d = date(get(r, iD)), act = isGeneric(get(r, iA)) ? genericType() : cleanTypeName(get(r, iA));
         let km = numOr(get(r, iK)); const tRaw = get(r, iT);
         let min = tRaw === "" ? null : /:/.test(tRaw) ? parseDuration(tRaw) : numOr(tRaw);
         if (km === 0) km = null; if (min === 0) min = null;
@@ -2953,7 +2967,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             r.batchDup ? h("div", { class: "dupmsg" }, "⚠ Repeats a row above") : null,
             r.fromShot && r.dateGuessed ? h("div", { class: "dup warnt" }, r.dateHint || "Check the date") : null,
             r.otherPerson ? h("div", { class: "dup warnt" }, `Shows ${r.person}`) : null),
-          h("td", { style: "text-align:left" }, h("select", { "aria-label": "Activity", onchange: (e) => { r.activity = e.target.value; const was = r.dup || r.batchDup; markDups(rows, true); if (!was && (r.dup || r.batchDup)) r.pick = false; render(); } }, ACTIVITIES.map(a => h("option", { value: a, selected: a === r.activity }, a))), r.raw && r.raw.toLowerCase() !== r.activity.toLowerCase() ? h("div", { class: "dup" }, r.raw) : null, r.app ? h("span", { class: "apptag" }, r.app) : null),
+          h("td", { style: "text-align:left" }, h("select", { "aria-label": "Activity", onchange: (e) => { r.activity = e.target.value; const was = r.dup || r.batchDup; markDups(rows, true); if (!was && (r.dup || r.batchDup)) r.pick = false; render(); } }, (ACTIVITIES.includes(r.activity) ? ACTIVITIES : [...ACTIVITIES, r.activity]).map(a => h("option", { value: a, selected: a === r.activity }, a))), r.raw && r.raw.toLowerCase() !== r.activity.toLowerCase() ? h("div", { class: "dup" }, r.raw) : null, r.app ? h("span", { class: "apptag" }, r.app) : null),
           r.fromShot ? h("td", null, h("input", { type: "number", class: "pnum", inputmode: "decimal", min: "0", step: "0.01", value: r.km != null ? String(r.km) : "", "aria-label": "Distance km",
               onchange: (e) => { const v = parseFloat(e.target.value); r.km = isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null; markDups(rows, true); render(); } }))
             : h("td", null, r.km != null ? fmtKm(r.km) : "–"),
