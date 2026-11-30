@@ -456,7 +456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 75 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 76 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -2100,6 +2100,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   function keyMilestonesCard(list) {
     const t = today();
     const tt = totals(list, t, t), tw = totals(list, ...periodRange("week", t)), tm = totals(list, ...periodRange("month", t));
+    const tpm = totals(list, ...periodRange("month", addDays(t.slice(0, 8) + "01", -1))); // Build 76: last calendar month
     const st = streaks(list.map(s => s.date), t);
     const dg = dailyGoal();
     const ts = dg ? goalStreaks(list, dg, t) : null;
@@ -2113,7 +2114,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       : h("p", { class: "msline" }, h("b", null, `Streak ${msN(st.current, "day")}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
     return h("div", { class: "card" }, h("h2", null, "Key Milestones"),
       h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Steps"), h("th", { scope: "col" }, "Time"))),
-        h("tbody", null, msRow("Today", tt), msRow("This week", tw), msRow("This month", tm))),
+        h("tbody", null, msRow("Today", tt), msRow("This week", tw), msRow("This month", tm), msRow("Last month", tpm))),
       msStreak);
   }
 
