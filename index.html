@@ -449,7 +449,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 57 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 59 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Log</a>
@@ -1969,13 +1969,14 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const ts = dg ? goalStreaks(list, dg, t) : null;
     const unitW = isWeek(dg) ? "week" : "day";
     // Build 51: Key Milestones is a compact table. km and time are the same size.
-    const msRow = (k, tot) => h("tr", null, h("th", { scope: "row" }, k), h("td", null, fmtKm(tot.km)), h("td", null, fmtDuration(tot.min)));
+    // Build 58: Steps column added
+    const msRow = (k, tot) => h("tr", null, h("th", { scope: "row" }, k), h("td", null, fmtKm(tot.km)), h("td", null, tot.steps ? fmtSteps(tot.steps) : "–"), h("td", null, fmtDuration(tot.min)));
     const msN = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
     const msStreak = ts
       ? h("p", { class: "msline" }, h("b", null, `Target streak ${msN(ts.current, unitW)}`), ` · ${ts.hitToday || !ts.current ? `Best ${ts.best}` : `Hit this ${unitW}'s target to keep it going`}`)
       : h("p", { class: "msline" }, h("b", null, `Streak ${msN(st.current, "day")}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
     main.append(h("div", { class: "card" }, h("h2", null, "Key Milestones"),
-      h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Time"))),
+      h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Steps"), h("th", { scope: "col" }, "Time"))),
         h("tbody", null, msRow("Today", tt), msRow("This week", tw), msRow("This month", tm))),
       msStreak));
 
@@ -2177,9 +2178,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const all = totals(list, from, to);
     if (!rows.length) card.append(h("div", { class: "empty" }, "Nothing logged in this period yet."));
     else card.append(h("div", { class: "tablewrap" }, h("table", { class: "t" },
-      h("thead", null, h("tr", null, h("th", null, "Activity"), h("th", null, "Sessions"), h("th", null, "Distance"), h("th", null, "Time"))),
-      h("tbody", null, rows.map(([a, x]) => h("tr", null, h("td", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:8px` }), a), h("td", null, x.sessions), h("td", null, fmtKm(x.km) + " km"), h("td", null, fmtDuration(x.min)))),
-        h("tr", { class: "total" }, h("td", null, "Total"), h("td", null, all.sessions), h("td", null, fmtKm(all.km) + " km"), h("td", null, fmtDuration(all.min)))))));
+      h("thead", null, h("tr", null, h("th", null, "Activity"), h("th", null, "Sessions"), h("th", null, "Distance"), h("th", null, "Steps"), h("th", null, "Time"))),
+      h("tbody", null, rows.map(([a, x]) => h("tr", null, h("td", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:8px` }), a), h("td", null, x.sessions), h("td", null, fmtKm(x.km) + " km"), h("td", null, x.steps ? fmtSteps(x.steps) : "–"), h("td", null, fmtDuration(x.min)))),
+        h("tr", { class: "total" }, h("td", null, "Total"), h("td", null, all.sessions), h("td", null, fmtKm(all.km) + " km"), h("td", null, all.steps ? fmtSteps(all.steps) : "–"), h("td", null, fmtDuration(all.min)))))));
     main.append(card);
 
     if (ready && me) {
@@ -2422,12 +2423,26 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     for (const [a, x] of partsFor(list, sel, g)) fill.append(h("span", { style: `width:${100 * x / scale}%;background:${acol(a)}`, title: `${a}: ${shortVal(x, g.metric)}` }));
     bar.append(fill, h("div", { class: "dmark", style: `left:${100 * g.target / scale}%` }, h("span", null, shortVal(g.target, g.metric).replace(/ (goal km|steps)$/, ""))));
     const label = sel === t ? "Today" : fmtDay(sel);
-    card.append(h("h2", null, g.activity === "All" ? label : `${label} · ${gName(g)}`, h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)}${tg ? " or " + tdur(tg.target) : ""} a day`)),
+    // Build 59: daily steps goals (e.g. Walk 5,000 steps) show on the Today card with their own bar, and steps show beside km
+    const sgs = myGoals().filter(x => x.period === "day" && x.metric === "steps");
+    const showActs = [...new Set([...(g.activity === "All" ? [] : gActs(g, list)), ...sgs.filter(x => x.activity !== "All").map(x => x.activity)])];
+    const dayAll = g.activity === "All" || sgs.some(x => x.activity === "All") ? totals(list, sel, sel) : totals(list, sel, sel, showActs);
+    const stepsEls = sgs.map(sg => {
+      const sv = dayVal(list, sel, sg), ok = sv >= sg.target - 1e-9, sc = Math.max(sg.target, sv) || 1;
+      const sb = h("div", { class: "dbar" + (ok ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(sv)), "aria-valuemin": "0", "aria-valuemax": String(sg.target), "aria-label": `${gName(sg)}: ${fmtSteps(sv)} of ${fmtSteps(sg.target)} steps` },
+        h("div", { class: "dfill" }, h("span", { style: `width:${100 * sv / sc}%;background:${sg.activity === "All" ? "var(--accent)" : acol(sg.activity)}` })),
+        h("div", { class: "dmark", style: `left:${100 * sg.target / sc}%` }, h("span", null, fmtSteps(sg.target))));
+      return [h("div", { class: "dhead", style: "margin-top:10px" },
+          h("span", { class: "dbig", style: "font-size:1.625rem" }, fmtSteps(sv), h("small", null, ` of ${fmtSteps(sg.target)} steps · ${gName(sg)}`)),
+          h("span", { class: "dstate" + (ok ? " ok" : "") }, ok ? (sv > sg.target ? `Done ✓ +${fmtSteps(sv - sg.target)} over` : "Done ✓") : `${fmtSteps(sg.target - sv)} steps to go`)), sb];
+    }).flat();
+    card.append(h("h2", null, g.activity === "All" ? label : `${label} · ${showActs.join(" + ")}`, h("span", { class: "right" }, `Target ${metricFmt(g.target, g.metric)}${tg ? " or " + tdur(tg.target) : ""} a day`)),
       ...(g.metric === "wkm" ? [h("p", { class: "basis" }, h("b", null, "Based on weighted goal km: "), "actual km × your activity weight × conditions (wind). ", h("a", { href: "#goals" }, "See weights"))] : []),
       h("div", { class: "dhead" },
         h("span", { class: "dbig" }, shortVal(v, g.metric).replace(" goal km", ""), h("small", null, ` of ${shortVal(g.target, g.metric)}`)),
         h("span", { class: "dstate" + (kDone ? " ok" : "") }, kDone ? `Done ✓ +${shortVal(v - g.target, g.metric)} over` : `${shortVal(g.target - v, g.metric)} to go`)),
       bar,
+      ...stepsEls,
       ...(tg ? [
         h("div", { class: "dhead", style: "margin-top:10px" },
           h("span", { class: "dbig", style: "font-size:1.625rem" }, tdur(tv), h("small", null, ` of ${tdur(tg.target)} time`)),
@@ -2436,8 +2451,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("p", { class: "basis", style: "margin:2px 0 0" }, h("b", null, kDone && tDone ? "Both targets reached ✓" : done ? "Day hit ✓ " : "Hit either target: "), kDone && tDone ? "" : done ? "One target is enough." : `${shortVal(g.target, g.metric)} or ${tdur(tg.target)} counts the day.`)
       ] : canWrite && me && sel === t ? [h("button", { class: "btn ghost sm", type: "button", style: "align-self:flex-start", onclick: addTime }, "+ Add a time target")] : []),
       h("div", { class: "breakdown" },
-        h("span", null, h("b", null, `${fmtKm(tot.km)} km actual`), ` · ${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`),
-        partsFor(list, sel, g).map(([a, x]) => { const at = totals(list, sel, sel, a); return h("span", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:5px;width:8px;height:8px` }), at.km ? `${a} ${fmtKm(at.km)} km → ${shortVal(x, g.metric).replace(" goal km", "")}` : `${a} ${fmtDuration(at.min)} → ${shortVal(x, g.metric).replace(" goal km", "")}`); })));
+        h("span", null, h("b", null, `${fmtKm(dayAll.km)} km actual`), ` · ${dayAll.steps ? fmtSteps(dayAll.steps) + " steps · " : ""}${fmtDuration(dayAll.min)} · ${dayAll.sessions} session${dayAll.sessions === 1 ? "" : "s"}`),
+        (g.activity === "All" ? actsIn(list) : showActs).map(a => [a, totals(list, sel, sel, a)]).filter(([, at]) => at.sessions).map(([a, at]) => {
+          const inG = gActs(g, list).includes(a), x = inG ? metricVal(at, g.metric) : 0;
+          const bits = [at.km ? fmtKm(at.km) + " km" : null, at.steps ? fmtSteps(at.steps) + " steps" : null, !at.km && !at.steps && at.min ? fmtDuration(at.min) : null].filter(Boolean).join(" · ");
+          return h("span", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:5px;width:8px;height:8px` }), `${a} ${bits}${inG && x > 0 ? " → " + shortVal(x, g.metric).replace(" goal km", "") : ""}`); })));
 
     { const pl = goalPartsLine(list, sel, sel, g); if (pl) card.append(pl); }
     // week strip
@@ -2478,7 +2496,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       ...(pair ? [h("div", { class: "legend" }, h("span", null, h("i", { class: "sw2 sact" }), "Actual km (by activity)"), h("span", null, h("i", { class: "sw2 swgt" }), "Goal km (weighted)"), h("span", null, h("i", { class: "sw2 line" }), `Target ${fmtKm(g.target)}`))] : []),
       h("div", { class: "breakdown" }, h("span", null, h("b", null, `${hits} of ${past.length} day${past.length === 1 ? "" : "s"} hit`)),
         h("span", null, `${shortVal(sumV, g.metric)}${over > 0 ? ` (+${shortVal(over, g.metric).replace(" goal km", "")} over)` : ""}`),
-        h("span", null, `${fmtKm(wk.km)} km actual`), tg ? h("span", null, `${fmtDuration(totals(list, ws, t, tg.activity).min)} time`) : null));
+        h("span", null, `${fmtKm(wk.km)} km actual`), totals(list, ws, t).steps ? h("span", null, `${fmtSteps(totals(list, ws, t).steps)} steps`) : null, tg ? h("span", null, `${fmtDuration(totals(list, ws, t, tg.activity).min)} time`) : null));
     if (sel !== t) card.append(h("button", { class: "btn ghost sm", type: "button", style: "align-self:flex-start", onclick: () => { ui.dayPick = null; render(); } }, "Back to today"));
     if (sel === t) card.append(h("div", { class: "row" }, done ? h("button", { class: "btn gold", type: "button", onclick: () => { unlockAudio(); showCelebration(kDone ? g : tg, kDone ? v : tv, list, t); } }, "🏆 See your celebration") : null, rankButton(g, v)));
     return card;
@@ -2511,7 +2529,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("span", { class: "dstate" + (done ? " ok" : "") }, done ? `Done ✓ +${shortVal(v - g.target, g.metric)} over` : `${shortVal(g.target - v, g.metric)} to go · ${daysLeft <= 1 ? "last day" : daysLeft + " days left"}`)),
       bar,
       h("div", { class: "breakdown" },
-        h("span", null, h("b", null, `${fmtKm(tot.km)} km actual`), ` · ${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`),
+        h("span", null, h("b", null, `${fmtKm(tot.km)} km actual`), ` · ${tot.steps ? fmtSteps(tot.steps) + " steps · " : ""}${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`),
         parts.map(([a, x]) => { const at = totals(list, ws, we, a); return h("span", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:5px;width:8px;height:8px` }), at.km ? `${a} ${fmtKm(at.km)} km → ${shortVal(x, g.metric).replace(" goal km", "")}` : `${a} ${fmtDuration(at.min)} → ${shortVal(x, g.metric).replace(" goal km", "")}`); })));
     // Build 52: a target for some exercises says so, and lists the other exercise logged this week
     if (g.activity !== "All") {
