@@ -456,7 +456,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 68 · 30 Nov 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 70 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -3754,17 +3754,21 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   function viewDays(main) {
     const t = today(); const info = dayLog(t);
-    const F = ui.df || (ui.df = { st: [], rs: [], sr: [], q: "", range: "", from: addDays(t, -29), to: t });
+    const F = ui.df || (ui.df = { st: [], rs: [], sr: [], ex: [], q: "", range: "", from: addDays(t, -29), to: t });
     if (!F.sr) F.sr = [];
+    if (!F.ex) F.ex = []; // Build 69: exercise type filter
     const [from, to] = dayRange(F, t, info.first);
-    const preset = (o) => () => { Object.assign(F, { st: [], rs: [], sr: [], q: "", range: "" }, o); render(); };
+    const preset = (o) => () => { Object.assign(F, { st: [], rs: [], sr: [], ex: [], q: "", range: "" }, o); render(); };
     const refocusQ = () => { const el = document.getElementById("df-q"); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } };
     const toggle = (arr, k) => (arr.includes(k) ? arr.filter(x => x !== k) : [...arr, k]);
-    const stOn = (k) => !F.st.length || F.st.includes(k); // no status picked = every status
-    const anySet = F.st.length || F.rs.length || F.sr.length || F.range || (F.q || "").trim();
+    // no status picked = every status, except when an exercise type is picked: then only exercised days (Build 70)
+    const stOn = (k) => (F.st.length ? F.st.includes(k) : !F.ex.length || k === "exercised");
+    const anySet = F.st.length || F.rs.length || F.sr.length || F.ex.length || F.range || (F.q || "").trim();
 
     if (ui.ex && ui.ex.editing && canWrite) main.append(h("div", { class: "card" }, excuseForm()));
 
+    // Build 70: exercise type is part of the filter card
+    const exTypes = actsIn(info.days.flatMap(r => r.sessions || [])).filter(a => !(TYPES.find(x => x.name === a) || {}).hidden || info.days.some(r => (r.sessions || []).some(s => s.activity === a)));
     const fc = h("div", { class: "card" }, h("h2", null, "Filter / Search", h("span", { class: "right" }, info.first ? `Since ${fmtDay(info.first)}` : "")),
       h("div", { class: "field" }, h("label", { for: "df-q" }, "Search"),
         h("div", { class: "row", style: "flex-wrap:nowrap" },
@@ -3789,6 +3793,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         [5, 4, 3, 2, 1].map(n => h("button", { type: "button", class: "chip", disabled: !stOn("exercised"), "aria-pressed": String(F.sr.includes(n)), "aria-label": `${n} stars`, onclick: () => { F.sr = toggle(F.sr, n); render(); } }, `${n}★`)),
         h("button", { type: "button", class: "chip", disabled: !stOn("exercised"), "aria-pressed": String(F.sr.includes(0)), onclick: () => { F.sr = toggle(F.sr, 0); render(); } }, "Unrated")),
         h("span", { class: "hint" }, stOn("exercised") ? (F.sr.length ? "Showing days with at least one session at the ratings picked." : "No rating picked: all ratings show.") : "Turn on Exercised to filter by rating.")),
+      h("div", { class: "field" }, h("span", { class: "lbl" }, "Exercise type"), h("div", { class: "acts", role: "group", "aria-label": "Exercise type" }, exTypes.map(a => h("button", { class: "act", type: "button", disabled: !stOn("exercised"), style: `--ac:${acol(a)};--aci:${aink(a)}`, "aria-pressed": String(F.ex.includes(a)), onclick: () => { F.ex = toggle(F.ex, a); render(); } }, h("span", { class: "dot" }), a))),
+        h("span", { class: "hint" }, !stOn("exercised") ? "Turn on Exercised to filter by exercise type." : F.ex.length ? (F.st.length ? "Exercised days show only if they have a session of the exercises picked. Totals count only those exercises." : "Showing only exercised days with a session of the exercises picked. Turn on Skipped or Excused to see those days too.") : "No exercise picked: all exercises show.")),
       h("div", { class: "field" }, h("span", { class: "lbl" }, "Dates"), h("div", { class: "seg wrap", role: "group", "aria-label": "Dates" },
         [["week", "This week"], ["month", "This month"], ["3m", "Last 3 months"], ["all", "All"], ["custom", "Custom"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(F.range === k), onclick: () => { F.range = k; render(); } }, l)))),
       F.range === "custom" ? h("div", { class: "pnav" },
@@ -3806,16 +3812,19 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const rows = inRange.filter(r => stOn(r.status)
       && (r.status !== "excused" || !F.rs.length || F.rs.includes(r.reason))
       && (r.status !== "exercised" || !F.sr.length || r.sessions.some(s => F.sr.includes(s.rating || 0)))
+      && (r.status !== "exercised" || !F.ex.length || r.sessions.some(s => F.ex.includes(s.activity)))
       && qOk(r));
 
     // summary: each status counted on its own
     const sc = h("div", { class: "card" }, h("h2", null, "Summary", h("span", { class: "right" }, `${fmtDay(from)} – ${fmtDay(to)}`)));
         if (stOn("exercised")) {
       const exd = rows.filter(r => r.status === "exercised"); const n = exd.length;
-      const rated = exd.flatMap(r => r.sessions).filter(s => s.rating);
+      const exS = exd.flatMap(r => r.sessions).filter(s => !F.ex.length || F.ex.includes(s.activity));
+      const rated = exS.filter(s => s.rating);
       const avg = rated.length ? rated.reduce((a, s) => a + s.rating, 0) / rated.length : 0;
       sc.append(h("div", { class: "sumrow" }, h("span", { class: "n" }, n), h("span", null, `exercised day${n === 1 ? "" : "s"}`),
         rated.length ? h("span", { class: "small muted" }, `Average ${avg.toFixed(1)}★ from ${rated.length} rated session${rated.length === 1 ? "" : "s"}`) : h("span", { class: "small muted" }, "No rated sessions")));
+      if (F.ex.length) sc.append(h("div", { class: "breakdown" }, F.ex.map(a => { const ss = exS.filter(s => s.activity === a); const tt = totals(ss, from, to); return h("span", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:5px` }), `${a}: ${ss.length} session${ss.length === 1 ? "" : "s"} · ${fmtKm(tt.km)} km · ${fmtDuration(tt.min)}`); })));
     }
     if (stOn("excused")) {
       const ex = rows.filter(r => r.status === "excused");
@@ -3852,8 +3861,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const listEl = h("div", { class: "dlist" });
       for (const r of [...rows].reverse().slice(0, lim)) {
         let detail = "", act = null;
-        if (r.status === "exercised") { const tot = totals(r.sessions, r.date, r.date);
-          detail = [r.sessions.map((s, i) => [i ? ", " : "", s.activity, s.rating ? h("span", { class: "rstars", style: "margin-left:4px", "aria-label": `${s.rating} of 5 stars` }, starTxt(s.rating)) : null]), ` · ${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`]; }
+        if (r.status === "exercised") { const ss = F.ex.length ? r.sessions.filter(s => F.ex.includes(s.activity)) : r.sessions; const tot = totals(ss, r.date, r.date);
+          detail = [ss.map((s, i) => [i ? ", " : "", s.activity, s.rating ? h("span", { class: "rstars", style: "margin-left:4px", "aria-label": `${s.rating} of 5 stars` }, starTxt(s.rating)) : null]), ` · ${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`]; }
         else if (r.status === "excused") { detail = reasonLabel(r.reason); if (canWrite) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, true); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "Edit"); }
         else { detail = r.under ? "Under time goal" : "Nothing logged"; if (canWrite && r.date >= addDays(t, -EX_BACKFILL)) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, false); location.hash = "#log"; } }, "Excuse this day"); }
         listEl.append(h("div", { class: "drow" }, h("b", null, fmtDay(r.date)), statusPill(r),
