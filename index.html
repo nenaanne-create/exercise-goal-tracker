@@ -458,7 +458,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 77 · 2 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 78 · 3 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -480,7 +480,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parseYmd = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
-  const isYmd = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseYmd(s));
+  // Build 78: a real calendar date only (30 Feb is not)
+  const isYmd = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && ymd(parseYmd(s)) === s;
   function weekStart(s) { const d = parseYmd(s); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return ymd(d); } // Monday
   const monthStart = (s) => s.slice(0, 8) + "01";
   const yearStart = (s) => s.slice(0, 5) + "01-01";
@@ -511,7 +512,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   function pace(activity, km, min) {
     if (!km || !min || km <= 0 || min <= 0) return "";
     if (activity === "Run" || activity === "Walk") { const p = min / km; const mm = Math.floor(p), ss = Math.round((p - mm) * 60); return `${mm}:${pad(ss === 60 ? 59 : ss)} /km`; }
-    if (activity === "Swim") return `${fmtDuration((min / km) / 10).replace("m", "")}m /100m`;
+    if (activity === "Swim") { const p = min / km / 10; let mm = Math.floor(p), ss = Math.round((p - mm) * 60); if (ss === 60) { mm++; ss = 0; } return `${mm}:${pad(ss)} /100m`; } // Build 78: minutes and seconds
     return `${(km / (min / 60)).toFixed(1)} km/h`;
   }
   function mapActivity(s) {
@@ -525,7 +526,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     return "Other";
   }
   const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
-  function parseDateLoose(s, slashOrder) {
+  // Build 78: only real calendar dates come back (31/02 gives null, not a date that doesn't exist)
+  function parseDateLoose(s, slashOrder) { const d = parseDateLoose0(s, slashOrder); return d && isYmd(d) ? d : null; }
+  function parseDateLoose0(s, slashOrder) {
     if (s == null) return null; let t = String(s).trim(); if (!t) return null;
     let m;
     if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
@@ -624,6 +627,18 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     else {
       m = all.match(/\b([A-Z][a-z]{2,8}\.?\s+\d{1,2},?\s+\d{4})\b/) || all.match(/\b(\d{1,2}\s+[A-Z][a-z]{2,8}\.?,?\s+\d{4})\b/) || all.match(/\b(\d{1,2}\/\d{1,2}\/\d{2,4})\b/) || all.match(/\b(\d{4}-\d{2}-\d{2})\b/);
       if (m) date = parseDateLoose(m[1], "dmy");
+      // Build 78: "Monday, Nov 23 at 5:53 pm" has no year: use the most recent Nov 23 that isn't in the future
+      if (!date && today) {
+        const hits = [];
+        for (const x of all.matchAll(/\b([A-Za-z]{3,9})\.?[ \t]+(\d{1,2})(?:st|nd|rd|th)?\b(?!\.?,?[ \t]*\d{4})/g)) hits.push([x.index, x[1], +x[2]]);
+        for (const x of all.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?[ \t]+([A-Za-z]{3,9})\b(?!\.?,?[ \t]*\d{4})/g)) hits.push([x.index, x[2], +x[1]]);
+        for (const [, word, day] of hits.sort((p, q) => p[0] - q[0])) {
+          const mo = MONTHS[word.toLowerCase().slice(0, 4)] || MONTHS[word.toLowerCase().slice(0, 3)];
+          if (!mo || day < 1 || day > 31) continue;
+          const y = +today.slice(0, 4); let c = `${y}-${pad(mo)}-${pad(day)}`; if (c > today) c = `${y - 1}-${c.slice(5)}`;
+          if (isYmd(c)) { date = c; break; }
+        }
+      }
     }
     // activity: "Road Cycling - 9 days ago" style, else a line with an activity word
     let activity = "";
@@ -682,7 +697,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const KEY = "exercise-tracker-data-v1";
   let store = {};
   try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { store = {}; }
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { console.warn("Couldn't save to this browser", e); } };
+  // Build 78: if the browser's storage is full, the change is undone and the app says so (it used to look saved and vanish on reload)
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { throw { code: "quota_exceeded", message: "Browser storage is full" }; } };
+  const guarded = (path, change) => { const had = Object.prototype.hasOwnProperty.call(store, path), prev = had ? clone(store[path]) : undefined; change(); try { persist(); } catch (e) { if (had) store[path] = prev; else delete store[path]; throw e; } notify(); };
   const listeners = new Set();
   const notify = () => setTimeout(() => listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }), 0);
   const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -695,9 +712,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     return {
       id: path.split("/").pop(), path,
       get: async () => snapOf(path),
-      set: async (data) => { store[path] = clone(data); persist(); notify(); },
-      update: async (data) => { if (!store[path]) throw { code: "invalid_argument", message: "Document does not exist" }; merge(store[path], data); persist(); notify(); },
-      delete: async () => { delete store[path]; persist(); notify(); },
+      set: async (data) => guarded(path, () => { store[path] = clone(data); }),
+      update: async (data) => { if (!store[path]) throw { code: "invalid_argument", message: "Document does not exist" }; guarded(path, () => merge(store[path], data)); },
+      delete: async () => guarded(path, () => { delete store[path]; }),
       onSnapshot: (next) => { const fn = () => next(snapOf(path)); listeners.add(fn); setTimeout(fn, 0); return () => listeners.delete(fn); },
       collection: (sub) => colRef(path + "/" + sub),
     };
@@ -715,7 +732,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const user = { id: async () => "local", me: async () => ({ name: "" }), can: () => true, isOwner: () => true, canEdit: () => true, profiles: async () => ({}), search: async () => [] };
   window.STANDALONE = {
     exportJSON: () => JSON.stringify({ app: "exercise-tracker", version: 1, exportedAt: new Date().toISOString(), data: store }, null, 2),
-    importJSON: (text) => { const o = JSON.parse(text); if (!o || o.app !== "exercise-tracker" || typeof o.data !== "object") throw new Error("Not an Exercise Tracker backup"); store = o.data; persist(); notify(); },
+    importJSON: (text) => { const o = JSON.parse(text); if (!o || o.app !== "exercise-tracker" || typeof o.data !== "object") throw new Error("Not an Exercise Tracker backup"); const old = store; store = o.data; try { persist(); } catch (e) { store = old; throw e; } notify(); },
   };
   window.claude = { use: async (name) => (name === "db" ? db : name === "user" ? user : null) };
 })();
@@ -1270,7 +1287,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const actual = totals(list, rf, rt, g.activity);
     const streak = goalStreaks(list, g, t).current;
     const wk = isWeek(g);
-    const milestone = wk ? [4, 12, 26, 52].includes(streak) : [7, 30, 100, 365].includes(streak);
+    const milestone = wk ? [4, 12, 26, 52].includes(streak) : streak === 7; // Build 78: a daily streak tops out at a full Mon–Sun week
     const over = v - g.target;
     const prevFocus = document.activeElement;
     const openedAt = Date.now();
@@ -1288,7 +1305,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         h("div", null, h("b", null, shortVal(v, g.metric).replace(" goal km", "")), h("span", null, (g.metric === "wkm" ? "goal km " : "") + (wk ? "this week" : "today"))),
         g.metric === "wkm" ? h("div", null, h("b", null, fmtKm(actual.km)), h("span", null, "km actual")) : null,
         h("div", null, h("b", { class: "plus" }, over > 0.05 ? "+" + shortVal(over, g.metric).replace(" goal km", "") : "✓"), h("span", null, over > 0.05 ? "over target" : "right on target"))),
-      streak >= 2 ? h("div", { class: "streakb" + (milestone ? " gold" : "") }, milestone ? `🏆 ${streak}-${wk ? "week" : "day"} milestone!` : `🔥 ${streak} ${wk ? "weeks" : "days"} in a row`) : null,
+      streak >= 2 ? h("div", { class: "streakb" + (milestone ? " gold" : "") }, milestone ? (wk ? `🏆 ${streak}-week milestone!` : "🏆 Perfect week, Mon to Sun!") : `🔥 ${streak} ${wk ? "weeks" : "days"} in a row`) : null,
       ok);
     const ov = h("div", { class: "celebrate" }, box); // only the Nice! button closes it, so a stray tap can't dismiss it unseen
     document.body.append(ov);
@@ -1640,7 +1657,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
   // ---------- CSV export & import: two files, one for sessions and one for excused days ----------
   // Goals and settings stay in the JSON backup. Each CSV is recognised by its header row, not its file name.
-  const CSV_SESS_COLS = ["Date", "Activity", "Distance (km)", "Time (minutes)", "Steps", "Conditions", "Wind multiplier", "Stars", "Notes", "Source", "Created at"];
+  const CSV_SESS_COLS = ["Date", "Activity", "Distance (km)", "Time (minutes)", "Steps", "Stars", "Notes", "Source", "Created at"];
   const CSV_DAY_COLS = ["Date", "Status", "Reason", "Note", "Logged at"];
   function csvCell(v) {
     let s = v == null ? "" : String(v);
@@ -1652,8 +1669,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const csvReasons = () => (typeof ALL_REASONS !== "undefined" ? ALL_REASONS : []);
   function sessionsCSV() {
     const rows = [...mine().values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0)))
-      .map(s => [s.date, s.activity, s.km != null ? s.km : "", s.min != null ? Math.round(s.min * 10) / 10 : "", s.steps || "",
-        (CONDS.find(c => c.k === s.cond) || CONDS[0]).l, s.cond === "custom" ? s.mult : "", s.stars || s.rating || "", s.notes || "", s.source || "manual", csvTime(s.createdAt)]);
+      .map(s => [s.date, s.activity, s.km != null ? s.km : "", s.min != null ? Math.round(s.min * 10) / 10 : "", s.steps || "", s.stars || s.rating || "", s.notes || "", s.source || "manual", csvTime(s.createdAt)]);
     return csvText(CSV_SESS_COLS, rows);
   }
   function daysCSV() {
@@ -1769,14 +1785,17 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       // Some in-app browsers (e.g. the Claude Android app) ignore file pickers. If the page never loses focus, no picker opened.
       input.addEventListener("click", () => {
         // A real picker covers the page (hidden) or ends in change/cancel. If neither happens and the page is still showing, no picker opened.
-        let done = false;
+        // Build 78: a picker that opens takes focus from the page (computer, iPhone) or hides it (Android), so only warn when neither happened
+        let done = false, away = false;
         const fin = () => { done = true; };
+        const gone = () => { away = true; };
         input.addEventListener("cancel", fin, { once: true });
+        window.addEventListener("blur", gone, { once: true });
         const timer = setTimeout(() => {
-          ui.pickWatch = null;
-          if (!done && document.visibilityState === "visible") { ui.pickerBlocked = true; ui.pasteOpen = true; render(); }
-        }, 1200);
-        ui.pickWatch = () => { fin(); clearTimeout(timer); ui.pickWatch = null; };
+          ui.pickWatch = null; window.removeEventListener("blur", gone);
+          if (!done && !away && document.visibilityState === "visible" && document.hasFocus()) { ui.pickerBlocked = true; ui.pasteOpen = true; render(); }
+        }, 2000);
+        ui.pickWatch = () => { fin(); clearTimeout(timer); window.removeEventListener("blur", gone); ui.pickWatch = null; };
       });
       card.append(h("div", { class: "row" },
         h("label", { class: "btn primary filebtn" }, "Restore from backup…", input),
@@ -1989,15 +2008,6 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     return m != null && isFinite(m) ? `= ${fmtDuration(m)}` : "Use minutes, like 30 or 90";
   }
   function newForm() { return { date: today(), activity: ACTIVITIES.includes("Ride") ? "Ride" : ACTIVITIES[0], km: "", dur: "", steps: "", notes: "", cond: "calm", mult: "", rating: 0 }; }
-  function condPicker(f) {
-    const wrap = h("div", { class: "field" }, h("span", { class: "lbl" }, "Conditions"));
-    wrap.append(h("div", { class: "seg", role: "group", "aria-label": "Conditions" }, CONDS.map(c => h("button", { type: "button", "aria-pressed": String(f.cond === c.k),
-      onclick: () => { f.cond = c.k; render(); } }, c.l))));
-    if (f.cond === "custom") wrap.append(h("div", { class: "row" }, h("label", { class: "small muted", for: "f-mult" }, "Multiplier ×"),
-      h("input", { id: "f-mult", type: "number", inputmode: "decimal", min: "0.1", max: "5", step: "0.1", placeholder: "1.6", value: f.mult, style: "width:90px;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:6px 8px", oninput: (e) => { f.mult = e.target.value; } }),
-      h("span", { class: "hint" }, "Below 1 counts less (e.g. tailwind)")));
-    return wrap;
-  }
 
   // bring the Add / Edit session card into view (below the This week card), so you can change the details
   function scrollToForm() {
@@ -2012,9 +2022,6 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   function viewLog(main) {
     const list = [...mine().values()];
     const t = today();
-    const tt = totals(list, t, t), tw = totals(list, ...periodRange("week", t)), tm = totals(list, ...periodRange("month", t));
-    const st = streaks(list.map(s => s.date), t);
-    const tile = (k, tot, extra) => h("div", { class: "tile" }, h("span", { class: "k" }, k), h("span", { class: "v" }, fmtKm(tot.km), h("small", null, "km")), h("span", { class: "s" }, `${fmtDuration(tot.min)} · ${tot.sessions} session${tot.sessions === 1 ? "" : "s"}`), extra);
     const dg = dailyGoal();
     if (ready) main.append(dailySummary(list, dg, t));
     // Build 53: with a daily goal and a weekly goal, both cards show
@@ -2030,6 +2037,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (!editing && canReadShots()) card.append(shotRow());
       if (!editing && ui.shot && ui.shot.msg) card.append(h("div", { class: "notice" + (ui.shot.warn ? " warn" : "") }, ui.shot.msg));
       card.append(actPicker(f.activity, (a) => { f.activity = a; render(); }));
+      if (!editing) { // Build 78: the excused-day button lives here, as in the claude.ai copy
+        if (ui.exSaved) { card.append(h("div", { class: "notice" }, `${fmtDay(ui.exSaved)} saved as excused. Your streak keeps going.`)); ui.exSaved = null; }
+        card.append(ui.ex && !ui.ex.editing ? excuseForm()
+          : h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => { openExcuse(t, false); render(); } }, "Couldn't exercise? Log an excused day")));
+      }
       const tg = timeGoal(f.activity), sg = stepsGoalFor(f.activity);
       card.append(h("div", { class: "grid g2" },
         h("div", { class: "field" }, h("label", { for: "f-date" }, "Date"), h("input", { id: "f-date", type: "date", value: f.date, max: addDays(t, 1), oninput: (e) => { f.date = e.target.value; } })),
@@ -2461,10 +2473,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     for (const sg of daySteps()) for (const s of list) if (s.date && (sg.activity === "All" || s.activity === sg.activity)) per.set(s.date, 0);
     for (const d of per.keys()) per.set(d, dayHit(list, d, g, tg) ? 1 : 0);
     const hit = (d) => per.get(d) === 1;
+    const ws = weekStart(t); // Build 78: Mon–Sun, resets every Monday (same as the claude.ai copy)
     let cur = 0, d = hit(t) ? t : addDays(t, -1);
-    while (hit(d)) { cur++; d = addDays(d, -1); }
+    while (d >= ws && hit(d)) { cur++; d = addDays(d, -1); }
     let best = 0, run = 0, prev = null;
-    for (const day of [...per.keys()].filter(hit).sort()) { run = prev && addDays(prev, 1) === day ? run + 1 : 1; best = Math.max(best, run); prev = day; }
+    for (const day of [...per.keys()].filter(hit).sort()) { run = prev && addDays(prev, 1) === day && weekStart(prev) === weekStart(day) ? run + 1 : 1; best = Math.max(best, run); prev = day; }
     return { current: cur, best, hitToday: hit(t) };
   }
   function partsFor(list, d, g) {
@@ -2760,7 +2773,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         if (TYPES.length <= 1) { err.textContent = "Keep at least one activity type."; return; }
         if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = n ? `Delete? ${n} session${n === 1 ? "" : "s"} kept` : "Confirm delete"; return; }
         del.disabled = true;
-        try { await save(TYPES.filter(x => x.name !== t.name)); if (ui.form && ui.form.activity === t.name) ui.form.activity = ACTIVITIES.find(a => a !== t.name); }
+        try { await save(TYPES.filter(x => x.name !== t.name), { goals: withStepsGoal(withKmGoal(myGoals(), t.name, 0), t.name, 0) }); if (ui.form && ui.form.activity === t.name) ui.form.activity = ACTIVITIES.find(a => a !== t.name); }
         catch (e) { del.disabled = false; err.textContent = "Couldn't delete that type."; writeFailed(e); }
       });
       const shared = TYPES.filter(x => x.color === t.color).length > 1;
@@ -3007,8 +3020,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           r.fromShot ? h("td", null, h("input", { type: "number", class: "pnum", inputmode: "decimal", min: "0", step: "0.01", value: r.km != null ? String(r.km) : "", "aria-label": "Distance km",
               onchange: (e) => { const v = parseFloat(e.target.value); r.km = isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null; markDups(rows, true); render(); } }))
             : h("td", null, r.km != null ? fmtKm(r.km) : "–"),
-          r.fromShot ? h("td", null, h("input", { type: "text", class: "pnum", inputmode: "decimal", value: r.min != null ? minutesToForm(r.min) : "", placeholder: "1.25", "aria-label": "Time (hours.minutes or minutes)",
-              onchange: (e) => { const v = parseDuration(e.target.value); r.min = v != null && isFinite(v) && v > 0 ? v : null; markDups(rows, true); render(); } }), h("div", { class: "dup" }, r.min != null ? fmtDuration(r.min) : ""))
+          r.fromShot ? h("td", null, h("input", { type: "text", class: "pnum", inputmode: "decimal", value: r.min != null ? minutesToForm(r.min) : "", placeholder: "e.g. 90", "aria-label": "Time in minutes",
+              onchange: (e) => { const v = parseFormMin(e.target.value); r.min = v != null && isFinite(v) && v > 0 ? v : null; markDups(rows, true); render(); } }), h("div", { class: "dup" }, r.min != null ? fmtDuration(r.min) : ""))
             : h("td", null, r.min != null ? fmtDuration(r.min) : "–")))))));
       if (rows.length > 500) pc.append(h("div", { class: "notice" }, `Showing the first 500 of ${rows.length}. All selected rows will be imported.`));
       const err = h("div", { class: "err" });
@@ -3326,15 +3339,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     for (let i = 1; i <= STREAK_GOAL; i++) dots.append(h("span", { class: i <= p ? "on" + (p === STREAK_GOAL ? " gold" : "") : i === p + 1 ? "next" : "" }, i <= p ? "✓" : String(i)));
     card.append(h("div", { class: "s7head" }, h("span", { class: "s7num", "aria-label": `${p} of 7 days` }, p, h("small", null, "of 7 days")), dots),
       h("p", { class: "s7msg" + (msg.paused ? " paused" : ""), role: "status" }, msg.t));
-    if (ui.exSaved) { card.append(h("div", { class: "notice" }, `${fmtDay(ui.exSaved)} saved as excused. Your streak keeps going.`)); ui.exSaved = null; }
     card.append(weekStrip(weekRows(weekStart(t), info, t), "This week, Monday to Sunday"),
       h("p", { class: "hint", style: "margin:0" }, "Streak runs Mon to Sun for every day you have logged any exercise and resets every Monday."),
       h("div", { class: "legend" }, h("span", null, "✓ Exercised"), h("span", null, "⏸ Excused (counts)"), h("span", null, "✕ Skipped (nothing logged)"), h("span", null, "· Today, not logged yet")));
     if (canWrite && me) {
-      if (ui.ex && !ui.ex.editing) card.append(excuseForm());
-      else card.append(h("div", { class: "row" },
-        h("button", { class: "btn", type: "button", onclick: () => { openExcuse(t, false); render(); } }, "Couldn't exercise? Log an excused day"),
-        h("a", { href: "#stats", class: "small", onclick: () => { ui.scrollStreaks = true; } }, "See all streaks")));
+      card.append(h("div", { class: "row" }, h("a", { href: "#stats", class: "small", onclick: () => { ui.scrollStreaks = true; } }, "See all streaks")));
     }
     return card;
   }
