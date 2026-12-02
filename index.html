@@ -164,6 +164,8 @@ table.t tr.me td { background: var(--soft); }
 /* Build 51: Key Milestones table */
 table.t.ms tbody th { text-align: left; font-weight: 600; font-size: 1rem; padding: 8px; border-bottom: 1px solid var(--line); text-transform: none; letter-spacing: 0; color: var(--ink); }
 table.t.ms tbody td { font: 700 1.375rem/1.1 var(--f-display); }
+/* Build 77: the dates each Key Milestones row covers, under the period name */
+table.t.ms tbody th .msdate { display: block; font-weight: 400; font-size: 0.875rem; color: var(--muted); margin-top: 2px; }
 table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bottom: 0; }
 .msline { margin: 0; font-size: 1rem; border-top: 1px solid var(--line); padding-top: 10px; }
 .tablewrap { overflow-x: auto; }
@@ -456,7 +458,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 76 · 1 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 77 · 2 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -2107,14 +2109,20 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const unitW = isWeek(dg) ? "week" : "day";
     // Build 51: Key Milestones is a compact table. km and time are the same size.
     // Build 58: Steps column added
-    const msRow = (k, tot) => h("tr", null, h("th", { scope: "row" }, k), h("td", null, fmtKm(tot.km)), h("td", null, tot.steps ? fmtSteps(tot.steps) : "–"), h("td", null, fmtDuration(tot.min)));
+    // Build 77: each row shows the dates it covers, so a week that crosses into a new month makes sense
+    const msD = (d, o) => parseYmd(d).toLocaleDateString("en-AU", o);
+    const msRange = ([a, b]) => a.slice(0, 7) === b.slice(0, 7)
+      ? `${msD(a, { day: "numeric" })}–${msD(b, { day: "numeric", month: "short" })}`
+      : `${msD(a, { day: "numeric", month: "short" })} – ${msD(b, { day: "numeric", month: "short" })}`;
+    const pmRange = periodRange("month", addDays(t.slice(0, 8) + "01", -1));
+    const msRow = (k, dates, tot) => h("tr", null, h("th", { scope: "row" }, k, h("span", { class: "msdate" }, dates)), h("td", null, fmtKm(tot.km)), h("td", null, tot.steps ? fmtSteps(tot.steps) : "–"), h("td", null, fmtDuration(tot.min)));
     const msN = (n, u) => `${n} ${n === 1 ? u : u + "s"}`;
     const msStreak = ts
       ? h("p", { class: "msline" }, h("b", null, `Target streak ${msN(ts.current, unitW)}`), ` · ${ts.hitToday || !ts.current ? `Best ${ts.best}` : `Hit this ${unitW}'s target to keep it going`}`)
       : h("p", { class: "msline" }, h("b", null, `Streak ${msN(st.current, "day")}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
     return h("div", { class: "card" }, h("h2", null, "Key Milestones"),
       h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Steps"), h("th", { scope: "col" }, "Time"))),
-        h("tbody", null, msRow("Today", tt), msRow("This week", tw), msRow("This month", tm), msRow("Last month", tpm))),
+        h("tbody", null, msRow("Today", msD(t, { weekday: "short", day: "numeric", month: "short" }), tt), msRow("This week", msRange(periodRange("week", t)), tw), msRow("This month", msRange(periodRange("month", t)), tm), msRow("Last month", msRange(pmRange), tpm))),
       msStreak);
   }
 
