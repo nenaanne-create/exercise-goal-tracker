@@ -140,8 +140,9 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 24px; display: flex;
 .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fchip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; font-weight: 600; font-size: 0.8125rem; display: inline-flex; align-items: center; gap: 6px; }
 .fchip .dot { width: 9px; height: 9px; }
-.fchip[aria-pressed="true"] { background: var(--ac, var(--accent)); border-color: var(--ac, var(--accent)); color: #fff; }
-.fchip[aria-pressed="true"] .dot { background: #fff; }
+/* Build 79: a picked chip uses black or white text, whichever reads better on its colour */
+.fchip[aria-pressed="true"] { background: var(--ac, var(--accent)); border-color: var(--ac, var(--accent)); color: var(--aci, var(--accent-ink)) !important; }
+.fchip[aria-pressed="true"] .dot { background: var(--aci, var(--accent-ink)); }
 .fgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .fgrid .field select, .fgrid .field input { width: 100%; min-width: 0; }
 @media (max-width: 480px) { .fgrid { grid-template-columns: 1fr 1fr; } }
@@ -458,7 +459,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Exercise Tracker</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 78 · 3 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 79 · 4 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -2160,7 +2161,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const fbar = h("div", { class: "fbar" },
         h("div", { class: "fchips", role: "group", "aria-label": "Filter by exercise" },
           h("button", { type: "button", class: "fchip", "aria-pressed": String(!F.acts.length), onclick: () => { F.acts = []; ui.showDays = 30; render(); } }, "All"),
-          actsHere.map(a => h("button", { type: "button", class: "fchip", style: `--ac:${acol(a)}`, "aria-pressed": String(F.acts.includes(a)), onclick: () => { F.acts = F.acts.includes(a) ? F.acts.filter(x => x !== a) : [...F.acts, a]; ui.showDays = 30; render(); } }, h("span", { class: "dot" }), a))),
+          actsHere.map(a => h("button", { type: "button", class: "fchip", style: `--ac:${acol(a)};--aci:${aink(a)}`, "aria-pressed": String(F.acts.includes(a)), onclick: () => { F.acts = F.acts.includes(a) ? F.acts.filter(x => x !== a) : [...F.acts, a]; ui.showDays = 30; render(); } }, h("span", { class: "dot" }), a))),
         h("div", { class: "fgrid" },
           sel("flt-date", "Dates", F.range, [["all", "All dates"], ["week", "This week"], ["month", "This month"], ["custom", "Custom range"]], v => { F.range = v; })),
         F.range === "custom" ? h("div", { class: "fgrid" },
