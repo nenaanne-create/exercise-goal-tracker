@@ -1,6 +1,6 @@
-# Exercise Goal Tracker
+# SetGo Track
 
-Daily exercise log with weighted goal km, streaks, charts and CSV/GPX import.
+Set it. Go for it. Track it. Daily exercise log with weighted goal km, streaks, charts and CSV/GPX import.
 Data is saved in each person's own browser on their device.
 
 Live app: https://nenaanne-create.github.io/exercise-goal-tracker/

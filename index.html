@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercise Tracker</title>
+<title>SetGo Track</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -457,9 +457,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
 <header class="top">
   <div class="topin">
     <div>
-      <h1>Exercise Tracker</h1>
+      <h1>SetGo Track</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 79 · 4 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 80 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -733,7 +733,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const user = { id: async () => "local", me: async () => ({ name: "" }), can: () => true, isOwner: () => true, canEdit: () => true, profiles: async () => ({}), search: async () => [] };
   window.STANDALONE = {
     exportJSON: () => JSON.stringify({ app: "exercise-tracker", version: 1, exportedAt: new Date().toISOString(), data: store }, null, 2),
-    importJSON: (text) => { const o = JSON.parse(text); if (!o || o.app !== "exercise-tracker" || typeof o.data !== "object") throw new Error("Not an Exercise Tracker backup"); const old = store; store = o.data; try { persist(); } catch (e) { store = old; throw e; } notify(); },
+    importJSON: (text) => { const o = JSON.parse(text); if (!o || o.app !== "exercise-tracker" || typeof o.data !== "object") throw new Error("Not a SetGo Track backup"); const old = store; store = o.data; try { persist(); } catch (e) { store = old; throw e; } notify(); },
   };
   window.claude = { use: async (name) => (name === "db" ? db : name === "user" ? user : null) };
 })();
@@ -1338,7 +1338,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     // background
     const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0b6e8a"); bg.addColorStop(1, "#0a3d52"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
     // header
-    x.fillStyle = "#ffffff"; font(700, 46, DISP); x.textBaseline = "alphabetic"; x.fillText("EXERCISE TRACKER", 64, 92);
+    x.fillStyle = "#ffffff"; font(700, 46, DISP); x.textBaseline = "alphabetic"; x.fillText("SETGO TRACK", 64, 92);
     font(600, 30); x.fillStyle = "rgba(255,255,255,.85)";
     const fmtD = (d, y) => parseYmd(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: y ? "numeric" : undefined });
     x.fillText(P.isWeek ? `${P.label} · ${fmtD(P.from)} – ${fmtD(P.to, true)}` : P.label, 64, 138);
@@ -1595,12 +1595,12 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     let data = preset || null;
     if (!data && !/^\s*[\[{]/.test(String(text).replace(/^\uFEFF/, ""))) {
       const c = readAppCSV(text);
-      if (!c) { backupFail(`${fileName} isn't an Exercise Tracker backup or CSV export.`); return; }
+      if (!c) { backupFail(`${fileName} isn't a SetGo Track backup or CSV export.`); return; }
       data = csvBackup([c]);
     }
     if (!data) try { data = JSON.parse(String(text).trim().replace(/^﻿/, "")); } catch { backupFail(`${fileName} isn't a valid backup (it couldn't be read as JSON).`); return; }
     if (data && data.app === "exercise-tracker" && data.data && typeof data.data === "object") data = fromStoreDump(data);
-    if (!data || data.app !== BACKUP_APP || !Array.isArray(data.sessions)) { backupFail(`${fileName} isn't an Exercise Tracker backup.`); return; }
+    if (!data || data.app !== BACKUP_APP || !Array.isArray(data.sessions)) { backupFail(`${fileName} isn't a SetGo Track backup.`); return; }
     if (typeof data.version === "number" && data.version > BACKUP_VER) { backupFail("This backup was made by a newer version of the app."); return; }
     const sessions = data.sessions.slice(0, 20000).map(s => cleanSession(s)).filter(s => s.date);
     // drop repeats inside the file, then flag ones already in the app
@@ -1698,8 +1698,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     }
     render();
   }
-  const downloadSessionsCSV = (btn) => saveTextFile(`exercise-tracker-sessions-${today()}.csv`, sessionsCSV(), "text/csv", btn);
-  const downloadDaysCSV = (btn) => saveTextFile(`exercise-tracker-excused-days-${today()}.csv`, daysCSV(), "text/csv", btn);
+  const downloadSessionsCSV = (btn) => saveTextFile(`setgo-track-sessions-${today()}.csv`, sessionsCSV(), "text/csv", btn);
+  const downloadDaysCSV = (btn) => saveTextFile(`setgo-track-excused-days-${today()}.csv`, daysCSV(), "text/csv", btn);
   /* Read one of this app's CSV exports. Returns null if the header row isn't one of ours, else
      {kind: "sessions"|"days", sessions: [...], days: [...], bad: rows that couldn't be read}. */
   function readAppCSV(text) {
