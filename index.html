@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SetGo Track</title>
+<title>Sweat Ledger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -406,7 +406,7 @@ button.bdg .i { font-size: 0.875rem; opacity: .75; }
 @media (max-width: 520px) { .drow { grid-template-columns: auto minmax(0, 1fr); } .drow > :nth-child(3) { grid-column: 1 / -1; } .drow > :nth-child(4) { grid-column: 1 / -1; justify-self: start; } }
 .insight { background: color-mix(in srgb, var(--a-amber) 16%, var(--surface)); border-radius: 8px; padding: 9px 12px; font-size: 0.8125rem; }
 .build { font-size: 0.8125rem; }
-/* Build 81: SetGo Track logo, top left of the header */
+/* Build 81: Sweat Ledger logo, top left of the header */
 .applogo { width: 52px; height: 52px; flex: none; display: block; }
 .applogo + div { flex: 1 1 220px; min-width: 0; }
 .danger-zone { border-top: 4px solid var(--bad); }
@@ -461,9 +461,9 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   <div class="topin">
     <svg class="applogo" viewBox="0 0 512 512" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#0F3D3E"/><polygon points="64,150 176,118 176,410 64,442" fill="#EAF3EE"/><polygon points="176,118 304,150 304,442 176,410" fill="#CFE3DA"/><polygon points="304,150 448,118 448,410 304,442" fill="#EAF3EE"/><rect x="148" y="232" width="78" height="62" rx="10" fill="#A9D3A0"/><circle cx="170" cy="254" r="9" fill="#7FB874"/><circle cx="200" cy="272" r="11" fill="#7FB874"/><path d="M448 312 C404 322 388 372 338 400 C318 412 312 428 308 442" fill="none" stroke="#8EC5E8" stroke-width="16" stroke-linecap="round"/><path d="M64 290 L448 262 M188 128 L184 416 M332 148 L336 430 M64 168 L176 160" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M64 212 L448 184 M64 372 L448 344 M128 134 L128 428 M260 142 L254 424 M398 132 L400 410" fill="none" stroke="#A9C7BA" stroke-width="15"/><path d="M64 212 L448 184 M64 372 L448 344 M128 134 L128 428 M260 142 L254 424 M398 132 L400 410" fill="none" stroke="#FFFFFF" stroke-width="9"/><path d="M128 420 L128 367 L255 358 L257 276 L372 268" stroke-linejoin="round" fill="none" stroke="#E4572E" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 22"/><circle cx="128" cy="420" r="16" fill="#E4572E" stroke="#FFFFFF" stroke-width="6"/><ellipse cx="376" cy="286" rx="46" ry="10" fill="#0F3D3E" opacity="0.18"/><g stroke="#0F3D3E" stroke-width="6" stroke-linejoin="round"><path d="M330 140 H304 C304 186 320 204 344 208" fill="none" stroke="#F2B33D" stroke-width="12" stroke-linecap="round"/><path d="M422 140 H448 C448 186 432 204 408 208" fill="none" stroke="#F2B33D" stroke-width="12" stroke-linecap="round"/><path d="M326 116 H426 V160 C426 204 404 230 376 234 C348 230 326 204 326 160 Z" fill="#F2B33D"/><rect x="366" y="234" width="20" height="22" fill="#F2B33D"/><rect x="340" y="256" width="72" height="24" rx="6" fill="#F2B33D"/></g><path d="M376 140 L383 156 L400 157 L387 168 L391 185 L376 176 L361 185 L365 168 L352 157 L369 156 Z" fill="#FFF4D6"/></svg>
     <div>
-      <h1>SetGo Track</h1>
+      <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 81 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 82 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
@@ -737,7 +737,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   const user = { id: async () => "local", me: async () => ({ name: "" }), can: () => true, isOwner: () => true, canEdit: () => true, profiles: async () => ({}), search: async () => [] };
   window.STANDALONE = {
     exportJSON: () => JSON.stringify({ app: "exercise-tracker", version: 1, exportedAt: new Date().toISOString(), data: store }, null, 2),
-    importJSON: (text) => { const o = JSON.parse(text); if (!o || o.app !== "exercise-tracker" || typeof o.data !== "object") throw new Error("Not a SetGo Track backup"); const old = store; store = o.data; try { persist(); } catch (e) { store = old; throw e; } notify(); },
+    importJSON: (text) => { const o = JSON.parse(text); if (!o || o.app !== "exercise-tracker" || typeof o.data !== "object") throw new Error("Not a Sweat Ledger backup"); const old = store; store = o.data; try { persist(); } catch (e) { store = old; throw e; } notify(); },
   };
   window.claude = { use: async (name) => (name === "db" ? db : name === "user" ? user : null) };
 })();
@@ -1342,7 +1342,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     // background
     const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0b6e8a"); bg.addColorStop(1, "#0a3d52"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
     // header
-    x.fillStyle = "#ffffff"; font(700, 46, DISP); x.textBaseline = "alphabetic"; x.fillText("SETGO TRACK", 64, 92);
+    x.fillStyle = "#ffffff"; font(700, 46, DISP); x.textBaseline = "alphabetic"; x.fillText("SWEAT LEDGER", 64, 92);
     font(600, 30); x.fillStyle = "rgba(255,255,255,.85)";
     const fmtD = (d, y) => parseYmd(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: y ? "numeric" : undefined });
     x.fillText(P.isWeek ? `${P.label} · ${fmtD(P.from)} – ${fmtD(P.to, true)}` : P.label, 64, 138);
@@ -1599,12 +1599,12 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     let data = preset || null;
     if (!data && !/^\s*[\[{]/.test(String(text).replace(/^\uFEFF/, ""))) {
       const c = readAppCSV(text);
-      if (!c) { backupFail(`${fileName} isn't a SetGo Track backup or CSV export.`); return; }
+      if (!c) { backupFail(`${fileName} isn't a Sweat Ledger backup or CSV export.`); return; }
       data = csvBackup([c]);
     }
     if (!data) try { data = JSON.parse(String(text).trim().replace(/^﻿/, "")); } catch { backupFail(`${fileName} isn't a valid backup (it couldn't be read as JSON).`); return; }
     if (data && data.app === "exercise-tracker" && data.data && typeof data.data === "object") data = fromStoreDump(data);
-    if (!data || data.app !== BACKUP_APP || !Array.isArray(data.sessions)) { backupFail(`${fileName} isn't a SetGo Track backup.`); return; }
+    if (!data || data.app !== BACKUP_APP || !Array.isArray(data.sessions)) { backupFail(`${fileName} isn't a Sweat Ledger backup.`); return; }
     if (typeof data.version === "number" && data.version > BACKUP_VER) { backupFail("This backup was made by a newer version of the app."); return; }
     const sessions = data.sessions.slice(0, 20000).map(s => cleanSession(s)).filter(s => s.date);
     // drop repeats inside the file, then flag ones already in the app
@@ -1702,8 +1702,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     }
     render();
   }
-  const downloadSessionsCSV = (btn) => saveTextFile(`setgo-track-sessions-${today()}.csv`, sessionsCSV(), "text/csv", btn);
-  const downloadDaysCSV = (btn) => saveTextFile(`setgo-track-excused-days-${today()}.csv`, daysCSV(), "text/csv", btn);
+  const downloadSessionsCSV = (btn) => saveTextFile(`sweat-ledger-sessions-${today()}.csv`, sessionsCSV(), "text/csv", btn);
+  const downloadDaysCSV = (btn) => saveTextFile(`sweat-ledger-excused-days-${today()}.csv`, daysCSV(), "text/csv", btn);
   /* Read one of this app's CSV exports. Returns null if the header row isn't one of ours, else
      {kind: "sessions"|"days", sessions: [...], days: [...], bad: rows that couldn't be read}. */
   function readAppCSV(text) {
