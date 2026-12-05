@@ -463,14 +463,14 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 82 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 83 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
       <a href="#history" data-view="history">History</a>
       <a href="#stats" data-view="stats">Goals/<wbr>Stats</a>
       <a href="#days" data-view="days">Filter/<wbr>Search</a>
-      <a href="#goals" data-view="goals">Settings</a>
+      <a href="#goals" data-view="goals">Setup</a>
       <a href="#import" data-view="import">Import/<wbr>Export</a>
     </nav>
   </div>
@@ -1868,7 +1868,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const shown = TYPES.filter(t => !t.hidden || t.name === cur).map(t => t.name);
     const unused = shown.filter(a => !used.has(a));
     const editing = !!ui.actEdit;
-    // removing here only hides the exercise from this list: it stays in Settings, where it can be shown again
+    // removing here only hides the exercise from this list: it stays in Setup, where it can be shown again
     const removeTypes = async (names) => {
       const next = TYPES.map(t => names.includes(t.name) ? { ...t, hidden: true } : t);
       const vis = next.filter(t => !t.hidden);
@@ -1892,7 +1892,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     if (!editing) return wrap;
     return h("div", { class: "field" }, wrap,
       h("div", { class: "row" },
-        h("span", { class: "hint" }, unused.length ? "Tap ✕ to take an exercise you haven't used off this list. It stays in Settings, where you can show it again." : "Every activity left has sessions."),
+        h("span", { class: "hint" }, unused.length ? "Tap ✕ to take an exercise you haven't used off this list. It stays in Setup, where you can show it again." : "Every activity left has sessions."),
         unused.length > 1 && unused.length < shown.length ? h("button", { class: "btn ghost sm danger", type: "button", onclick: (e) => { const b = e.currentTarget; if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = `Confirm: remove ${unused.length}`; return; } removeTypes(unused); } }, `Remove all ${unused.length} unused`) : null));
   }
   // ----- screenshot → form -----
@@ -2403,7 +2403,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes)" : "Target"), h("input", { id: "g-tgt", type: "number", inputmode: f.metric === "hours" || f.metric === "sessions" || f.metric === "steps" ? "numeric" : "decimal", min: "0", step: f.metric === "sessions" || f.metric === "hours" || f.metric === "steps" ? "1" : "0.5", placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? (f.period === "day" ? "e.g. 30" : "e.g. 300") : f.metric === "steps" ? (f.period === "day" ? "e.g. 10000" : f.period === "week" ? "e.g. 70000" : "e.g. 300000") : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
             f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null)),
         f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m." + (f.period === "day" ? " A daily time target shows on the Today card under your distance target. Reaching either one counts the day." : "")) : null,
-        f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight. Set the weights on the Settings tab.") : null,
+        f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight. Set the weights on the Setup tab.") : null,
         same ? h("div", { class: "notice" }, `You already have ${goalName(same)}: ${metricFmt(same.target, same.metric)} a ${same.period}. Saving will update it to the new target, not add a second goal.`) : null,
         h("div", { class: "row" }, add), err));
       main.append(textSizeCard());
@@ -2497,7 +2497,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       if (canWrite && me) {
         const b = h("button", { class: "btn primary", type: "button" }, "Set 15 goal km a week");
         b.addEventListener("click", async () => { b.disabled = true; try { await saveGoals([...myGoals(), cleanGoal({ id: String(Date.now()), activity: "All", metric: "wkm", period: "week", target: 15 })]); } catch (e) { b.disabled = false; writeFailed(e); } });
-        card.append(h("div", { class: "row" }, b, h("a", { href: "#goals", class: "small" }, "Or choose your own in Settings")));
+        card.append(h("div", { class: "row" }, b, h("a", { href: "#goals", class: "small" }, "Or choose your own in Setup")));
       }
       return card;
     }
@@ -2645,7 +2645,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         strip.append(col);
       });
       legend = [tgtV ? h("span", null, h("i", { class: "sw2 line" }), `Target ${isSteps ? fmtSteps(tgtV) + " steps" : fmtDuration(tgtV * 60)} a day${mg.activity !== "All" ? " · " + gName(mg) : ""}`)
-        : h("span", null, isSteps ? "No daily steps target yet. Set one in Settings, Your goals." : "No daily time target yet. Tap + Add a time target.")];
+        : h("span", null, isSteps ? "No daily steps target yet. Set one in Setup, Your goals." : "No daily time target yet. Tap + Add a time target.")];
     }
     const past = vals.filter(x => x != null);
     const hits = days.filter(d => d <= t && dayHit(list, d, g, tg)).length;
@@ -2913,7 +2913,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       h("button", { class: "btn ghost", type: "button", onclick: showMyRank }, "🏅 Preview rank popup")), err);
     return card;
   }
-  // ---------- delete all data (bottom of the Settings tab) ----------
+  // ---------- delete all data (bottom of the Setup tab) ----------
   function deleteAllCard() {
     const D = ui.wipe || (ui.wipe = { open: false, typed: "", busy: false, done: 0, steps: 0, msg: "", note: "", noteKind: "", err: "" });
     const n = mine().size, nd = myDays().size, ng = myGoals().length;
@@ -3465,10 +3465,10 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const g = distGoal(kind), wk = kind === "week", per = wk ? "week" : "month";
       n = distEarned(kind).length; title = `${wk ? "Weekly" : "Monthly"} distance`; col = wk ? "--a-ride" : "--a-walk"; icon = "🏅";
       goal = g ? `Reach ${metricFmt(g.target, g.metric)}${g.activity === "All" ? "" : " of " + g.activity} ${wk ? "Monday to Sunday" : "in a calendar month"}`
-        : `Set a ${wk ? "weekly" : "monthly"} goal in distance or goal km in Settings to start`;
+        : `Set a ${wk ? "weekly" : "monthly"} goal in distance or goal km in Setup to start`;
       rules = [
         `Distance adds up across the ${per}, so a missed day can be made up.`,
-        ...(g && g.metric === "wkm" ? ["Goal km = km × activity weight (see Settings)."] : []),
+        ...(g && g.metric === "wkm" ? ["Goal km = km × activity weight (see Setup)."] : []),
         `One badge per ${per}. Earned badges are kept if you change the goal.`];
     }
     const prevFocus = document.activeElement;
@@ -3496,7 +3496,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       const row = h("div", { class: "goal" }, h("div", { class: "top" }, h("b", null, `${name} distance`),
         h("button", { class: "bdg" + (n ? "" : " none"), type: "button", "aria-haspopup": "dialog", "aria-label": `${n ? `${n} ${name.toLowerCase()} distance badge${n === 1 ? "" : "s"}` : `No ${name.toLowerCase()} distance badge yet`}. Show how to earn it`, onclick: () => showBadgeRule(kind) },
           n ? `🏅 Badge ×${n}` : "No badge yet", h("span", { class: "i", "aria-hidden": "true" }, "ⓘ"))));
-      if (!g) row.append(h("p", { class: "small muted", style: "margin:0" }, `Set a ${name.toLowerCase()} goal measured in distance or goal km to earn this badge. `, h("a", { href: "#goals" }, "Go to Settings")));
+      if (!g) row.append(h("p", { class: "small muted", style: "margin:0" }, `Set a ${name.toLowerCase()} goal measured in distance or goal km to earn this badge. `, h("a", { href: "#goals" }, "Go to Setup")));
       else {
         const [a, b] = periodRange(kind, t);
         const v = metricVal(totals(list, a, b, g.activity), g.metric);
@@ -3658,7 +3658,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3));
         }))));
     }
-    card.append(h("p", { class: "hint", style: "margin:0" }, "Every session that day (or that week, for a weekly goal) adds up. Steps goals don't change your Log targets or your rank. Change or remove them in Settings, Your goals."));
+    card.append(h("p", { class: "hint", style: "margin:0" }, "Every session that day (or that week, for a weekly goal) adds up. Steps goals don't change your Log targets or your rank. Change or remove them in Setup, Your goals."));
     return card;
   }
   function quickDur(f) {
@@ -3744,7 +3744,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
           ti.tier ? `🏅 ${TIME_TIERS[ti.tier - 1]}h lifetime badge` : "", nextTier ? `${ti.tier ? " · " : ""}${fmtDuration(nextTier * 60 - ti.totalMin)} to the ${nextTier}h badge` : " · every lifetime badge earned")));
     }
     card.append(h("div", { class: "legend" }, h("span", null, "✓ Goal met"), h("span", null, "⏸ Excused (counts)"), h("span", null, "✕ Missed"), h("span", null, "· Today, not met yet")),
-      h("p", { class: "hint", style: "margin:0" }, "Every session of an exercise that day (or that week, for a weekly goal) adds up toward its goal. For a weekly goal, ✓ marks days with a session. Set time goals in Settings, Activity types, Goal."));
+      h("p", { class: "hint", style: "margin:0" }, "Every session of an exercise that day (or that week, for a weekly goal) adds up toward its goal. For a weekly goal, ✓ marks days with a session. Set time goals in Setup, Activity types, Goal."));
     return card;
   }
   // badge popups: weekly Time Keeper and lifetime hours; a short toast when a daily time goal is met
