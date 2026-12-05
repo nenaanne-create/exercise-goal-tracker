@@ -464,10 +464,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 85 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 86 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
+      <a href="#add" data-view="add">Add</a>
       <a href="#history" data-view="history">History</a>
       <a href="#stats" data-view="stats">Goals/<wbr>Stats</a>
       <a href="#days" data-view="days">Filter/<wbr>Search</a>
@@ -1072,7 +1073,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     maybeAddCrossTrainer(myDocNow);
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
-    ({ log: viewLog, history: viewHistory, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
+    ({ log: viewLog, add: viewAdd, history: viewHistory, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
     if (view === "log") { const rem = backupReminder(); if (rem) { const fc = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); if (fc) fc.after(rem); else main.prepend(rem); } }
     resolveNames();
     if (!maybeBadge() && !maybeDistBadge() && !maybeTimeBadge()) maybeCelebrate();
@@ -2023,7 +2024,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       ui.form = { ...f, app: r.app || "", date: r.date, activity: r.activity, km: r.km != null ? String(r.km) : f.km, dur: r.min != null ? minutesToForm(r.min) : f.dur, notes: r.notes && !f.notes ? r.notes : f.notes, cond: "calm", mult: "" };
       const read = [r.raw || r.activity, r.km != null ? `${r.km} km` : null, r.durText || (r.min != null ? fmtDuration(r.min) : null)].filter(Boolean).join(", ");
       ui.shot = { msg: `Read: ${read || "workout"}. ${r.dateNote}${r.otherPerson ? ` The screenshot shows ${r.person}: only save it if this session is yours.` : ""} Check everything, then tap Add session.`, warn: r.otherPerson };
-      if (location.hash !== "#log" && location.hash !== "") location.hash = "#log";
+      if (location.hash !== "#add") location.hash = "#add";
       render(); scrollToForm(); // show the whole Add a session card, ready to check and save
     } catch (e) {
       if (e && e.code === "cancelled") ui.shot = null;
@@ -2048,17 +2049,20 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       setTimeout(() => { const now = document.getElementById("add-session"); if (now && Math.abs(now.getBoundingClientRect().top - 70) > 40) window.scrollTo(0, now.getBoundingClientRect().top + window.scrollY - 70); }, 700); // fallback if smooth scrolling didn't run
     }, 60);
   }
-  function viewLog(main) {
+  // Build 86: Add a session (and Log an excused day) has its own Add tab (matches the Claude copy)
+  function viewAdd(main) { viewLog(main, true); }
+  function viewLog(main, addOnly) {
     const list = [...mine().values()];
     const t = today();
     const dg = dailyGoal();
-    if (ready) main.append(dailySummary(list, dg, t));
+    if (!addOnly && ready) main.append(dailySummary(list, dg, t));
     // Build 53: with a daily goal and a weekly goal, both cards show
-    if (ready && dg && !isWeek(dg)) { const wg = combineGoals(targetGoals().filter(x => x.period === "week")); if (wg) main.append(weeklySummary(list, wg, t)); }
-    const s7Card = ready && me ? streakCard() : null; if (s7Card) main.append(s7Card); // Build 37: time goals and distance badges live on the Stats tab
+    if (!addOnly && ready && dg && !isWeek(dg)) { const wg = combineGoals(targetGoals().filter(x => x.period === "week")); if (wg) main.append(weeklySummary(list, wg, t)); }
+    const s7Card = !addOnly && ready && me ? streakCard() : null; if (s7Card) main.append(s7Card); // Build 37: time goals and distance badges live on the Stats tab
     // Build 68: Key Milestones moved to the History tab (keyMilestonesCard)
 
-    if (canWrite && me) {
+    if (addOnly && !(canWrite && me)) main.append(h("div", { class: "card" }, h("h2", null, "Add a session"), h("div", { class: "empty" }, ready ? "View only: you can't add sessions here." : "Loading…")));
+    if (addOnly && canWrite && me) {
       if (!ui.form) ui.form = newForm();
       const f = ui.form; const editing = !!ui.editId;
       const err = h("div", { class: "err" });
@@ -2173,7 +2177,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const t = today();
     const card = h("div", { class: "card" }, h("h2", null, "Your sessions", h("span", { class: "right" }, `${list.length} logged`)));
     if (!ready) card.append(h("div", { class: "empty" }, "Loading your sessions…"));
-    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one on the Today tab, or bring in your MapMy history from the Import tab."));
+    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one on the Add tab, or bring in your MapMy history from the Import tab."));
     else {
       // ----- filters (kept only while the app is open; Reset clears them) -----
       const F = ui.flt || (ui.flt = { acts: [], stars: [], range: "all", from: addDays(t, -29), to: t, cond: "all" });
@@ -2228,7 +2232,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
             wbody.append(h("div", { class: "day" },
               h("div", { class: "dayhead" }, h("b", null, fmtDay(d)), h("span", { class: "tot" }, `${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`)),
               items.map(([id, s]) => h("button", { class: "entry", type: "button", style: `--ac:${acol(s.activity)}`, disabled: !canWrite, "aria-label": `Edit ${s.activity} on ${fmtDay(d)}`,
-                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), steps: s.steps != null ? String(s.steps) : "", notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; view = "log"; location.hash = "#log"; render(); scrollToForm(); } },
+                onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), steps: s.steps != null ? String(s.steps) : "", notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", rating: s.rating || 0 }; view = "add"; location.hash = "#add"; render(); scrollToForm(); } },
                 h("span", { class: "dot" }),
                 h("span", { style: "min-width:0" }, h("div", { class: "name" }, s.activity, s.app ? h("span", { class: "apptag" }, s.app) : null, condLabel(s) ? h("span", { class: "cond" }, condLabel(s)) : null), s.rating ? h("div", { class: "srate", "aria-label": `Rated ${s.rating} out of 5` }, starsText(s.rating)) : null, s.notes ? h("div", { class: "note" }, s.notes) : null),
                 h("span", { class: "nums" }, h("div", null, s.km != null ? `${fmtKm(s.km)} km` : "", s.km != null && s.min != null ? " · " : "", s.min != null ? fmtDuration(s.min) : "", s.steps ? (s.km != null || s.min != null ? " · " : "") + fmtSteps(s.steps) + " steps" : ""), h("div", { class: "p" }, pace(s.activity, s.km, s.min)))))));
@@ -3902,7 +3906,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
         if (r.status === "exercised") { const ss = F.ex.length ? r.sessions.filter(s => F.ex.includes(s.activity)) : r.sessions; const tot = totals(ss, r.date, r.date);
           detail = [ss.map((s, i) => [i ? ", " : "", s.activity, s.rating ? h("span", { class: "rstars", style: "margin-left:4px", "aria-label": `${s.rating} of 5 stars` }, starTxt(s.rating)) : null]), ` · ${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`]; }
         else if (r.status === "excused") { detail = reasonLabel(r.reason); if (canWrite) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, true); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "Edit"); }
-        else { detail = r.under ? "Under time goal" : "Nothing logged"; if (canWrite && r.date >= addDays(t, -EX_BACKFILL)) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, false); location.hash = "#log"; } }, "Excuse this day"); }
+        else { detail = r.under ? "Under time goal" : "Nothing logged"; if (canWrite && r.date >= addDays(t, -EX_BACKFILL)) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, false); location.hash = "#add"; } }, "Excuse this day"); }
         listEl.append(h("div", { class: "drow" }, h("b", null, fmtDay(r.date)), statusPill(r),
           h("span", null, detail, r.note ? h("div", { class: "note" }, r.note) : null), act || h("span")));
       }
@@ -3913,7 +3917,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
 
   // ---------- routing & start ----------
-  const VIEWS = ["log", "history", "stats", "days", "goals", "import"];
+  const VIEWS = ["log", "add", "history", "stats", "days", "goals", "import"];
   function fromHash() { const v = location.hash.replace("#", "") === "settings" ? "goals" : location.hash.replace("#", ""); return VIEWS.includes(v) ? v : "log"; }
   window.addEventListener("hashchange", () => { const v = fromHash(); if (v !== view) { view = v; render(); window.scrollTo(0, 0); } });
   view = fromHash();
