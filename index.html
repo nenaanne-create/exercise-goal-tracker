@@ -464,11 +464,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 86 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 87 · 6 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
-      <a href="#add" data-view="add">Add</a>
+      <a href="#add" data-view="add">Log</a>
       <a href="#history" data-view="history">History</a>
       <a href="#stats" data-view="stats">Goals/<wbr>Stats</a>
       <a href="#days" data-view="days">Filter/<wbr>Search</a>
@@ -2049,7 +2049,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
       setTimeout(() => { const now = document.getElementById("add-session"); if (now && Math.abs(now.getBoundingClientRect().top - 70) > 40) window.scrollTo(0, now.getBoundingClientRect().top + window.scrollY - 70); }, 700); // fallback if smooth scrolling didn't run
     }, 60);
   }
-  // Build 86: Add a session (and Log an excused day) has its own Add tab (matches the Claude copy)
+  // Build 86: Add a session (and Log an excused day) has its own tab. Build 87: that tab is labelled "Log" (matches the Claude copy)
   function viewAdd(main) { viewLog(main, true); }
   function viewLog(main, addOnly) {
     const list = [...mine().values()];
@@ -2177,7 +2177,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     const t = today();
     const card = h("div", { class: "card" }, h("h2", null, "Your sessions", h("span", { class: "right" }, `${list.length} logged`)));
     if (!ready) card.append(h("div", { class: "empty" }, "Loading your sessions…"));
-    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one on the Add tab, or bring in your MapMy history from the Import tab."));
+    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one on the Log tab, or bring in your MapMy history from the Import tab."));
     else {
       // ----- filters (kept only while the app is open; Reset clears them) -----
       const F = ui.flt || (ui.flt = { acts: [], stars: [], range: "all", from: addDays(t, -29), to: t, cond: "all" });
