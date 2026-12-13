@@ -480,12 +480,11 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 88 · 7 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 89 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Today</a>
       <a href="#add" data-view="add">Log</a>
-      <a href="#history" data-view="history">History</a>
       <a href="#stats" data-view="stats">Goals/<wbr>Stats</a>
       <a href="#days" data-view="days">Filter/<wbr>Search</a>
       <a href="#goals" data-view="goals">Setup</a>
@@ -1089,7 +1088,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     maybeAddCrossTrainer(myDocNow);
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
-    ({ log: viewLog, add: viewAdd, history: viewHistory, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
+    ({ log: viewLog, add: viewAdd, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
     if (view === "log") { const rem = backupReminder(); if (rem) { const fc = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); if (fc) fc.after(rem); else main.prepend(rem); } }
     resolveNames();
     if (!maybeBadge() && !maybeDistBadge() && !maybeTimeBadge()) maybeCelebrate();
@@ -2075,7 +2074,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     // Build 53: with a daily goal and a weekly goal, both cards show
     if (!addOnly && ready && dg && !isWeek(dg)) { const wg = combineGoals(targetGoals().filter(x => x.period === "week")); if (wg) main.append(weeklySummary(list, wg, t)); }
     const s7Card = !addOnly && ready && me ? streakCard() : null; if (s7Card) main.append(s7Card); // Build 37: time goals and distance badges live on the Stats tab
-    // Build 68: Key Milestones moved to the History tab (keyMilestonesCard)
+    // Build 68: Key Milestones moved to the History tab (keyMilestonesCard). Build 89: History cards are at the bottom of Today
 
     if (addOnly && !(canWrite && me)) main.append(h("div", { class: "card" }, h("h2", null, "Add a session"), h("div", { class: "empty" }, ready ? "View only: you can't add sessions here." : "Loading…")));
     if (addOnly && canWrite && me) {
@@ -2156,6 +2155,8 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
     }
     // Build 67: the 7 Day Streak is always the first card on the Today tab (matches the Claude copy)
     if (s7Card) main.prepend(s7Card);
+    // Build 89: the History tab's cards (Key Milestones, Your sessions) now sit at the bottom of the Today tab
+    if (!addOnly) viewHistory(main);
   }
 
   // Build 68: Key Milestones moved from the Today tab to the top of the History tab
@@ -3933,7 +3934,7 @@ nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b
   }
 
   // ---------- routing & start ----------
-  const VIEWS = ["log", "add", "history", "stats", "days", "goals", "import"];
+  const VIEWS = ["log", "add", "stats", "days", "goals", "import"];
   function fromHash() { const v = location.hash.replace("#", "") === "settings" ? "goals" : location.hash.replace("#", ""); return VIEWS.includes(v) ? v : "log"; }
   window.addEventListener("hashchange", () => { const v = fromHash(); if (v !== view) { view = v; render(); window.scrollTo(0, 0); } });
   view = fromHash();
