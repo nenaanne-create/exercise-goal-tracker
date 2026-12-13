@@ -472,7 +472,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 98 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 99 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -1893,42 +1893,64 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     main.append(card);
 
     if (canWrite && me) {
-      const f = ui.goalForm || (ui.goalForm = { activity: "All", metric: "wkm", period: "week", target: "", days: [] });
+      const f = ui.goalForm || (ui.goalForm = { activity: "All", metric: "wkm", period: "week", target: "", dayTarget: "", days: [] });
       if (!Array.isArray(f.days)) f.days = [];
+      if (f.dayTarget == null) f.dayTarget = "";
       f.period = "week"; // Build 85: every new goal is a weekly target (Mon–Sun); exercise days pick which days count
+      // Build 99: Set a goal also takes a Target a day, next to Target a week. Fill in either or both; each saves its own goal.
       const err = h("div", { class: "err" });
-      const sameKind = (x) => x.activity === f.activity && x.metric === f.metric && x.period === f.period;
-      const same = goals.find(sameKind);
-      const add = h("button", { class: "btn primary", type: "button" }, same ? "Update goal" : "Add goal");
+      const kindOf = (per) => (x) => x.activity === f.activity && x.metric === f.metric && x.period === per;
+      const sameKind = kindOf("week");
+      const same = goals.find(sameKind), sameDay = goals.find(kindOf("day"));
+      const hasW = String(f.target).trim() !== "", hasD = String(f.dayTarget).trim() !== "";
+      const add = h("button", { class: "btn primary", type: "button" }, (hasW && same) || (hasD && sameDay) ? "Update goal" : "Add goal");
+      const readTarget = (raw) => {
+        let n = parseFloat(raw);
+        if (!isFinite(n) || n <= 0) return { e: "Enter a target above zero." };
+        if (f.metric === "sessions" || f.metric === "steps") n = Math.max(1, Math.round(n));
+        if (f.metric === "hours") { n = Math.round(n); if (n < 1) return { e: "Enter at least 1 minute." }; n = n / 60; }
+        return { n };
+      };
       add.addEventListener("click", async () => {
-        let target = parseFloat(f.target);
-        if (!isFinite(target) || target <= 0) { err.textContent = "Enter a target above zero."; return; }
-        if (f.metric === "sessions" || f.metric === "steps") target = Math.max(1, Math.round(target));
-        if (f.metric === "hours") { target = Math.round(target); if (target < 1) { err.textContent = "Enter at least 1 minute."; return; } target = target / 60; }
+        const wantW = String(f.target).trim() !== "", wantD = String(f.dayTarget).trim() !== "";
+        if (!wantW && !wantD) { err.textContent = "Enter a target a week, a target a day, or both."; return; }
+        const parts = [];
+        if (wantW) { const r = readTarget(f.target); if (r.e) { err.textContent = "Target a week: " + r.e; return; } parts.push({ period: "week", target: r.n }); }
+        if (wantD) { const r = readTarget(f.dayTarget); if (r.e) { err.textContent = "Target a day: " + r.e; return; } parts.push({ period: "day", target: r.n }); }
         if (!f.days.length) { err.textContent = "Pick at least one exercise day."; return; }
-        const old = goals.find(sameKind);
-        if (!old && goals.length >= 30) { err.textContent = "That's the most goals you can have. Remove one first."; return; }
+        let next = goals; const msgs = []; let stamp = Date.now();
+        for (const pt of parts) {
+          const sk = kindOf(pt.period), old = next.find(sk);
+          if (!old && next.length >= 30) { err.textContent = "That's the most goals you can have. Remove one first."; return; }
+          // Same activity + period + measure replaces the old goal (and any older duplicates), so there's only ever one.
+          next = old ? next.filter(x => !sk(x) || x.id === old.id).map(x => x.id === old.id ? { ...x, target: pt.target, days: f.days } : x)
+            : [...next, cleanGoal({ id: String(stamp++), activity: f.activity, metric: f.metric, period: pt.period, target: pt.target, days: f.days })];
+          msgs.push(old ? `Updated: ${goalName(old)} ${metricFmt(old.target, old.metric)} → ${metricFmt(pt.target, old.metric)} a ${pt.period}.` : `Added: ${goalName(f)} ${metricFmt(pt.target, f.metric)} a ${pt.period}.`);
+        }
         add.disabled = true;
-        // Same activity + period + measure replaces the old goal (and any older duplicates), so there's only ever one.
-        const next = old ? goals.filter(x => !sameKind(x) || x.id === old.id).map(x => x.id === old.id ? { ...x, target, days: f.days } : x)
-          : [...goals, cleanGoal({ id: String(Date.now()), activity: f.activity, metric: f.metric, period: f.period, target, days: f.days })];
         try {
           await saveGoals(next);
-          ui.goalMsg = { at: Date.now(), text: old ? `Updated: ${goalName(old)} ${metricFmt(old.target, old.metric)} → ${metricFmt(target, old.metric)} a ${old.period}.` : `Added: ${goalName(f)} ${metricFmt(target, f.metric)} a ${f.period}.` };
+          ui.goalMsg = { at: Date.now(), text: msgs.join(" ") };
           ui.goalForm = null; ui.goalEdit = null; render();
         }
         catch (e) { add.disabled = false; err.textContent = "Couldn't save the goal."; writeFailed(e); }
       });
+      const tgtMode = f.metric === "hours" || f.metric === "sessions" || f.metric === "steps" ? "numeric" : "decimal";
+      const tgtStep = f.metric === "sessions" || f.metric === "hours" || f.metric === "steps" ? "1" : "0.5";
       main.append(h("div", { class: "card" }, h("h2", null, "Set a goal"),
         h("div", { class: "grid g2" },
           h("div", { class: "field" }, h("label", { for: "g-act" }, "Activity"), h("select", { id: "g-act", onchange: (e) => { f.activity = e.target.value; render(); } }, ["All", ...ACTIVITIES].map(a => h("option", { value: a, selected: a === f.activity }, a === "All" ? "All activities" : a)))),
           h("div", { class: "field" }, h("label", { for: "g-met" }, "Measure"), h("select", { id: "g-met", onchange: (e) => { f.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["steps", "Steps"]].map(([k, l]) => h("option", { value: k, selected: k === f.metric }, l)))),
-          h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes a week)" : "Target a week"), h("input", { id: "g-tgt", type: "number", inputmode: f.metric === "hours" || f.metric === "sessions" || f.metric === "steps" ? "numeric" : "decimal", min: "0", step: f.metric === "sessions" || f.metric === "hours" || f.metric === "steps" ? "1" : "0.5", placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? (f.period === "day" ? "e.g. 30" : "e.g. 300") : f.metric === "steps" ? (f.period === "day" ? "e.g. 10000" : f.period === "week" ? "e.g. 70000" : "e.g. 300000") : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
-            f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null)),
+          h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes a week)" : "Target a week"), h("input", { id: "g-tgt", type: "number", inputmode: tgtMode, min: "0", step: tgtStep, placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? "e.g. 300" : f.metric === "steps" ? "e.g. 70000" : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
+            f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null),
+          h("div", { class: "field" }, h("label", { for: "g-dtgt" }, f.metric === "hours" ? "Target (minutes a day)" : "Target a day"), h("input", { id: "g-dtgt", type: "number", inputmode: tgtMode, min: "0", step: tgtStep, placeholder: f.metric === "wkm" ? "e.g. 3" : f.metric === "km" ? "e.g. 15" : f.metric === "hours" ? "e.g. 30" : f.metric === "steps" ? "e.g. 10000" : "e.g. 1", value: f.dayTarget, oninput: (e) => { f.dayTarget = e.target.value; const x = document.getElementById("g-dtgt-hint"); if (x) x.textContent = minsHint(f.dayTarget); } }),
+            f.metric === "hours" ? h("span", { class: "hint", id: "g-dtgt-hint" }, minsHint(f.dayTarget)) : null)),
+        h("p", { class: "hint", style: "margin:0" }, "Fill in a target a week, a target a day, or both. Each one is saved as its own goal for the same exercise days."),
         dayPicker("g-days", f),
-        f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m." + (f.period === "day" ? " A daily time target shows on the Today card under your distance target. Reaching either one counts the day." : "")) : null,
+        f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m. A daily time target shows on the Results card under your distance target. Reaching either one counts the day.") : null,
         f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight. Set the weights in Goal km weighting below.") : null,
-        same ? h("div", { class: "notice" }, `You already have ${goalName(same)}: ${metricFmt(same.target, same.metric)} a ${same.period}. Saving will update it to the new target, not add a second goal.`) : null,
+        same && hasW ? h("div", { class: "notice" }, `You already have ${goalName(same)}: ${metricFmt(same.target, same.metric)} a week. Saving will update it to the new target, not add a second goal.`) : null,
+        sameDay && hasD ? h("div", { class: "notice" }, `You already have ${goalName(sameDay)}: ${metricFmt(sameDay.target, sameDay.metric)} a day. Saving will update it to the new target, not add a second goal.`) : null,
         h("div", { class: "row" }, add), err));
       main.append(textSizeCard());
       main.append(celebrationCard());
