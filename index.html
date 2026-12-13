@@ -472,7 +472,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 91 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 92 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Results</a>
@@ -1650,6 +1650,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   function viewHistory(main) {
     const list = [...mine().values()];
     main.append(keyMilestonesCard(list)); // Build 68: Key Milestones sits at the top of History
+    main.append(totalsCard(list)); // Build 92: Totals by activity moved from Goals/Stats to Results, just above Your sessions
     const openAllWeeks = () => { ui.openWeeks = new Set(list.map(s => weekStart(s.date))); };
     const card = h("div", { class: "card" }, h("h2", null, "Your sessions", h("span", { class: "right" }, `${list.length} logged`)));
     if (!ready) card.append(h("div", { class: "empty" }, "Loading your sessions…"));
@@ -1723,8 +1724,9 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     main.append(card);
   }
 
-  function viewStats(main) {
-    const list = [...mine().values()]; const t = today();
+  // Build 92: Totals by activity card, shown on the Results tab
+  function totalsCard(list) {
+    const t = today();
     const S = ui.stats || (ui.stats = { mode: "week", anchor: t, from: addDays(t, -6), to: t });
     if (S.anchor > t) S.anchor = t;
     let from, to;
@@ -1775,7 +1777,11 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       h("thead", null, h("tr", null, h("th", null, "Activity"), h("th", null, "Sessions"), h("th", null, "Distance"), h("th", null, "Steps"), h("th", null, "Time"))),
       h("tbody", null, rows.map(([a, x]) => h("tr", null, h("td", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:8px` }), a), h("td", null, x.sessions), h("td", null, fmtKm(x.km) + " km"), h("td", null, x.steps ? fmtSteps(x.steps) : "–"), h("td", null, fmtDuration(x.min)))),
         h("tr", { class: "total" }, h("td", null, "Total"), h("td", null, all.sessions), h("td", null, fmtKm(all.km) + " km"), h("td", null, all.steps ? fmtSteps(all.steps) : "–"), h("td", null, fmtDuration(all.min)))))));
-    main.append(card);
+    return card;
+  }
+
+  function viewStats(main) {
+    const list = [...mine().values()]; const t = today();
     if (ready && me) {
       main.append(...[timeGoalsCard(), stepsGoalsCard(), distBadgeCard(), streakHistory()].filter(Boolean));
       if (ui.scrollStreaks) { ui.scrollStreaks = false; setTimeout(() => { const el = document.getElementById("streaks"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); }
