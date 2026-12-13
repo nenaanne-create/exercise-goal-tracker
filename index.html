@@ -472,12 +472,12 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 96 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 98 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
       <a href="#log" data-view="log">Results</a>
-      <a href="#stats" data-view="stats">Goals/<wbr>Stats</a>
+      <a href="#stats" data-view="stats">Trends</a><!-- Build 98: Goals/Stats tab renamed Trends -->
       <a href="#days" data-view="days">Filter/<wbr>Search</a>
       <a href="#goals" data-view="goals">Setup</a>
       <a href="#import" data-view="import">Import/<wbr>Export</a>
@@ -1635,6 +1635,10 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       ? `${msD(a, { day: "numeric" })}–${msD(b, { day: "numeric", month: "short" })}`
       : `${msD(a, { day: "numeric", month: "short" })} – ${msD(b, { day: "numeric", month: "short" })}`;
     const pmRange = periodRange("month", addDays(t.slice(0, 8) + "01", -1));
+    // Build 97: Last 6 months and Last 12 months run up to today (e.g. 15 Jun 2026 – 14 Dec 2026)
+    const monthsBack = (n) => { const d = parseYmd(t), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() - n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return addDays(ymd(d), 1); };
+    const r6 = [monthsBack(6), t], r12 = [monthsBack(12), t];
+    const yrRange = ([a, b]) => `${msD(a, { day: "numeric", month: "short", year: "numeric" })} – ${msD(b, { day: "numeric", month: "short", year: "numeric" })}`;
     const msRow = (k, dates, tot) => h("tr", null, h("th", { scope: "row" }, k, h("span", { class: "msdate" }, dates)), h("td", null, fmtKm(tot.km)), h("td", null, tot.steps ? fmtSteps(tot.steps) : "–"), h("td", null, fmtDuration(tot.min)));
     const msDays = (n) => `${n} ${n === 1 ? "day" : "days"}`;
     const msStreak = ts
@@ -1642,7 +1646,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       : h("p", { class: "msline" }, h("b", null, `Streak ${msDays(st.current)}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
     return h("div", { class: "card" }, h("h2", null, "Key Milestones"),
       h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Steps"), h("th", { scope: "col" }, "Time"))),
-        h("tbody", null, msRow("Today", msD(t, { weekday: "short", day: "numeric", month: "short" }), tt), msRow("This week", msRange(periodRange("week", t)), tw), msRow("This month", msRange(periodRange("month", t)), tm), msRow("Last month", msRange(pmRange), tpm))),
+        h("tbody", null, msRow("Today", msD(t, { weekday: "short", day: "numeric", month: "short" }), tt), msRow("This week", msRange(periodRange("week", t)), tw), msRow("This month", msRange(periodRange("month", t)), tm), msRow("Last month", msRange(pmRange), tpm), msRow("Last 6 months", yrRange(r6), totals(list, ...r6)), msRow("Last 12 months", yrRange(r12), totals(list, ...r12)))),
       msStreak);
   }
 
