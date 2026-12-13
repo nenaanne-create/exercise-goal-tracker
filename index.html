@@ -472,7 +472,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 95 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 96 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -827,7 +827,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   let sampleFn = null, shotTypes = null; // screenshot reading via Claude
   const members = new Map();     // uid -> { doc: {...}, sessions: Map(id -> session), unsub }
   const names = new Map();
-  let view = "log";
+  let view = "add"; // Build 96: the app opens on the Log tab
   const ui = { editId: null, form: null, showWeeks: 8, openWeeks: null, chartMode: "week", chartMetric: "km", importRows: [], importWarnings: [], importing: false, slashOrder: "mdy", goalForm: null };
   let chart = null;
 
@@ -3871,7 +3871,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
 
   // ---------- routing & start ----------
   const VIEWS = ["log", "add", "stats", "days", "goals", "import"];
-  function fromHash() { const v = location.hash.replace("#", ""); if (v === "history") return "log"; return VIEWS.includes(v) ? v : "log"; }
+  function fromHash() { const v = location.hash.replace("#", ""); if (v === "history") return "log"; return VIEWS.includes(v) ? v : "add"; }
   window.addEventListener("hashchange", () => { const v = fromHash(); if (v !== view) { view = v; render(); window.scrollTo(0, 0); } });
   view = fromHash();
   render();
