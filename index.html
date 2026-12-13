@@ -472,7 +472,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 93 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 94 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#log" data-view="log">Results</a>
@@ -3489,7 +3489,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       const row = h("div", { class: "goal" }, h("div", { class: "top" }, h("b", null, `${name} distance`),
         h("button", { class: "bdg" + (n ? "" : " none"), type: "button", "aria-haspopup": "dialog", "aria-label": `${n ? `${n} ${name.toLowerCase()} distance badge${n === 1 ? "" : "s"}` : `No ${name.toLowerCase()} distance badge yet`}. Show how to earn it`, onclick: () => showBadgeRule(kind) },
           n ? `🏅 Badge ×${n}` : "No badge yet", h("span", { class: "i", "aria-hidden": "true" }, "ⓘ"))));
-      if (!g) row.append(h("p", { class: "small muted", style: "margin:0" }, `Set a ${name.toLowerCase()} goal measured in distance or goal km to earn this badge. `, h("a", { href: "#goals" }, "Go to Setup")));
+      // Build 94: Go to Setup uses the same primary button as the Results tab
+      if (!g) row.append(h("p", { class: "small muted", style: "margin:0" }, `Set a ${name.toLowerCase()} goal measured in distance or goal km to earn this badge.`), h("div", { class: "row" }, h("a", { href: "#goals", class: "btn primary" }, "Go to Setup")));
       else {
         const [a, b] = periodRange(kind, t);
         const v = metricVal(totals(list, a, b, g.activity), g.metric);
