@@ -472,7 +472,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 100 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 101 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -1838,19 +1838,11 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (ui.goalMsg && Date.now() - ui.goalMsg.at < 8000) card.append(h("div", { class: "notice ok", role: "status" }, ui.goalMsg.text));
     if (!goals.length) card.append(h("div", { class: "empty" }, "No goals yet. Set one below, like 100 km of riding a week."));
     for (const g of goals) {
-      const [from, to] = periodRange(g.period, t);
-      const v = metricVal(totals(list, from, to, g.activity), g.metric);
-      const pct = Math.min(100, Math.round(100 * v / g.target));
-      const daysLeft = Math.round((parseYmd(to) - parseYmd(t)) / 864e5);
-      const done = v >= g.target;
-      const left = g.target - v;
-      const gEl = h("div", { class: "goal" + (done ? " done" : ""), style: `--ac:${g.activity === "All" ? "var(--accent)" : acol(g.activity)}` },
+      const gEl = h("div", { class: "goal", style: `--ac:${g.activity === "All" ? "var(--accent)" : acol(g.activity)}` },
         h("div", { class: "top" }, h("b", null, `${g.activity === "All" ? "All activities" : g.activity}: ${metricFmt(g.target, g.metric)} a ${g.period}`, g.metric === "wkm" ? h("span", { class: "wtag" }, "weighted") : null),
-          h("span", { class: "num" }, done ? "Done ✓" : `${metricFmt(v, g.metric)} of ${metricFmt(g.target, g.metric)}`)),
-        g.metric === "wkm" ? weightedBar(list, from, to, g, pct) : h("div", { class: "bar", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" }, h("span", { style: `width:${pct}%` })),
-        g.metric === "wkm" ? weightedBreakdown(list, from, to, g) : null,
-        h("div", { class: "small muted" }, g.days.length ? `Exercise days: ${daysTxt(g.days)}` : "No exercise days picked yet. Tap Edit to pick them for Streak Days."),
-        h("div", { class: "row small muted" }, done ? `${pct}% · ahead by ${metricFmt(v - g.target, g.metric)}` : `${metricFmt(left, g.metric)} to go · ${g.period === "day" ? "today" : daysLeft === 0 ? "last day" : daysLeft + " day" + (daysLeft === 1 ? "" : "s") + " left"}`,
+          null),
+        // Build 101: Setup shows only the goal details (target, exercise days, Edit/Remove); progress bars and km to go live on Results and Trends
+        h("div", { class: "row small muted" }, h("span", null, g.days.length ? `Exercise days: ${daysTxt(g.days)}` : "No exercise days picked yet. Tap Edit to pick them for Streak Days."),
           canWrite ? h("button", { class: "btn ghost sm", type: "button", style: "margin-left:auto", onclick: () => { ui.goalEdit = { id: g.id, activity: g.activity, metric: g.metric, period: g.period, target: String(g.metric === "hours" ? Math.round(g.target * 60) : g.target), days: [...g.days] }; render(); } }, "Edit") : null,
           canWrite ? h("button", { class: "btn ghost sm", type: "button", onclick: async (e) => { e.target.disabled = true; try { await saveGoals(goals.filter(x => x.id !== g.id)); } catch (er) { writeFailed(er); } } }, "Remove") : null));
       card.append(gEl);
