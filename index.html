@@ -478,7 +478,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 103 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 104 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -3356,6 +3356,18 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         h("span", { style: `width:${pct}%` })),
       h("div", { class: "gline" }, line));
   }
+  // Build 104: the day pills show that day's amount for the goal (km, minutes or steps), as on the Trends tab's Steps goals card
+  const dayShort = (v, m) => (m === "steps" ? (v >= 10000 ? Math.round(v / 1000) + "k" : v >= 1000 ? (Math.round(v / 100) / 10) + "k" : String(Math.round(v))) : m === "hours" ? Math.round(v * 60) + "m" : m === "km" || m === "wkm" ? fmtKm(v) : "");
+  function planStrip(g, rows, list, label) {
+    return h("div", { class: "recent", role: "list", "aria-label": label }, rows.map(r => {
+      const v = r.status === "exercised" ? dayVal(list, r.date, g) : 0, amt = v > 0 ? dayShort(v, g.metric) : "";
+      const day = parseYmd(r.date).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3);
+      if (!amt) return h("div", { class: "rday", role: "listitem" }, statusPill(r, true), day);
+      const txt = `${STATUS_TXT.exercised}: ${metricFmt(v, g.metric)}`;
+      return h("div", { class: "rday", role: "listitem" },
+        h("span", { class: "pill st-exercised", title: txt, "aria-label": `${parseYmd(r.date).toLocaleDateString("en-AU", { weekday: "long" })}: ${txt}` }, `✓ ${amt}`), day);
+    }));
+  }
   function streakCard() {
     const t = today(), gs = planGoals();
     const card = h("div", { class: "card s7" }, h("h2", null, "Streak Days", h("span", { class: "right" }, "Mon to Sun")));
@@ -3365,7 +3377,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       if (canWrite && me) card.append(h("div", { class: "row" }, h("a", { href: "#goals", class: "btn primary" }, "Set a goal in Setup")));
       return card;
     }
-    const ctx = planCtx(t);
+    const ctx = planCtx(t), list = [...mine().values()];
     for (const g of gs) {
       const p = planInfo(g, ctx), n = planBadges(g, p).length, left = p.need - p.got;
       const msg = p.hitNow ? "🏆 Every planned day done this week!"
@@ -3378,7 +3390,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         h("div", { class: "s7head" }, h("span", { class: "s7num", "aria-label": `${p.got} of ${p.need} planned days` }, p.got, h("small", null, `of ${p.need} planned day${p.need === 1 ? "" : "s"}`))),
         goalStatus(g, t),
         h("p", { class: "s7msg", role: "status" }, msg),
-        weekStrip(p.now, `${goalName(g)} this week, Monday to Sunday`)));
+        planStrip(g, p.now, list, `${goalName(g)} this week, Monday to Sunday`)));
     }
     card.append(h("div", { class: "legend" }, h("span", null, "✓ Exercised"), h("span", null, "⏸ Excused (counts)"), h("span", null, "✕ Missed"), h("span", null, "– Not a planned day"), h("span", null, "· Today, not logged yet")));
     return card;
