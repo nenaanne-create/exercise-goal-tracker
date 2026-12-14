@@ -317,6 +317,12 @@ tr.duprow.ticked .dupmsg { color: var(--bad); }
 .s7dots span.next { border-style: solid; border-color: var(--a-run); color: var(--a-run); }
 .s7msg { font-weight: 600; font-size: 1rem; margin: 0; }
 .s7msg.paused { color: var(--accent); }
+/* Build 103: goal status (target, progress bar, to go / ahead) on each Streak Days item, as on the old goal card */
+.gstat { display: flex; flex-direction: column; gap: 6px; }
+.gstat .top .num { font-size: 1rem; }
+.gstat .bar { height: 14px; border-radius: 7px; }
+.gstat .bar > span { border-radius: 7px; }
+.gstat .gline { font-size: 0.9375rem; }
 .bdg { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 0.8125rem var(--f-body); text-transform: none; letter-spacing: 0; padding: 4px 10px; border-radius: 999px; background: linear-gradient(135deg, #fff3b0, #f5c542 55%, #d9a514); color: #5a3d00; }
 .bdg.none { background: var(--soft); color: var(--muted); }
 button.bdg { border: 0; cursor: pointer; min-height: 32px; }
@@ -472,7 +478,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 101 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 103 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -3333,6 +3339,23 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const old = sb && Array.isArray(sb[g.id]) ? sb[g.id].filter(isYmd) : [];
     return [...new Set([...old, ...p.earned])].sort();
   }
+  // Build 103: the goal's own status (as on the old goal card): target, progress bar, km to go or ahead by
+  function goalStatus(g, t) {
+    const list = [...mine().values()], wk = g.period === "week";
+    const [from, to] = g.period === "month" ? periodRange("month", t) : goalRange(g, t);
+    const v = metricVal(totals(list, from, to, g.activity), g.metric);
+    const done = v >= g.target - 1e-9, pct = g.target > 0 ? Math.min(100, Math.round(100 * v / g.target)) : 0;
+    const sv = (x) => shortVal(x, g.metric);
+    const daysLeft = Math.round((parseYmd(to) - parseYmd(t)) / 864e5) + 1;
+    const when = g.period === "day" ? "today" : daysLeft <= 1 ? "last day" : `${daysLeft} days left`;
+    const line = done ? `100% · ahead by ${sv(v - g.target)}` : `${sv(g.target - v)} to go · ${when}`;
+    return h("div", { class: "gstat" + (done ? " done" : "") },
+      h("div", { class: "top" }, h("span", null, `Target ${metricFmt(g.target, g.metric)} a ${g.period}`),
+        h("span", { class: "num", style: done ? "color:var(--good);font-weight:600" : null }, done ? "Done ✓" : `${sv(v)} of ${sv(g.target)}`)),
+      h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": `${goalName(g)}: ${sv(v)} of ${sv(g.target)} ${wk ? "this week" : g.period === "day" ? "today" : "this month"}` },
+        h("span", { style: `width:${pct}%` })),
+      h("div", { class: "gline" }, line));
+  }
   function streakCard() {
     const t = today(), gs = planGoals();
     const card = h("div", { class: "card s7" }, h("h2", null, "Streak Days", h("span", { class: "right" }, "Mon to Sun")));
@@ -3353,6 +3376,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
           h("button", { class: "bdg" + (n ? "" : " none"), type: "button", "aria-haspopup": "dialog", "aria-label": `${n ? `${n} Streak Days badge${n === 1 ? "" : "s"}` : "No Streak Days badge yet"} for ${goalName(g)}. Show how to earn it`, onclick: () => showBadgeRule("streak", g) },
             n ? `🏆 Badge ×${n}` : "No badge yet", h("span", { class: "i", "aria-hidden": "true" }, "ⓘ"))),
         h("div", { class: "s7head" }, h("span", { class: "s7num", "aria-label": `${p.got} of ${p.need} planned days` }, p.got, h("small", null, `of ${p.need} planned day${p.need === 1 ? "" : "s"}`))),
+        goalStatus(g, t),
         h("p", { class: "s7msg", role: "status" }, msg),
         weekStrip(p.now, `${goalName(g)} this week, Monday to Sunday`)));
     }
