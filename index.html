@@ -472,7 +472,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 99 · 14 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 100 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -1562,7 +1562,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         h("div", { class: "field" }, h("label", { for: "f-date" }, "Date"), h("input", { id: "f-date", type: "date", value: f.date, max: addDays(t, 1), oninput: (e) => { f.date = e.target.value; } })),
         h("div", { class: "field" }, h("label", { for: "f-km" }, "Distance (km)"), h("input", { id: "f-km", type: "number", inputmode: "decimal", min: "0", step: "0.01", placeholder: "e.g. 24.5", value: f.km, oninput: (e) => { f.km = e.target.value; } }),
           kmGoalFor(f.activity) ? h("span", { class: "hint" }, `${kmGoalPer(f.activity) === "week" ? "Weekly" : "Daily"} goal ${+kmGoalFor(f.activity).toFixed(2)} km · ${fmtKm(kmOn(f.activity, f.date, ui.editId, kmGoalPer(f.activity)))} km already logged ${kmGoalPer(f.activity) === "week" ? "that week" : f.date === t ? "today" : "that day"}`) : null),
-        h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "e.g. 30 or 90", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), tg ? quickDur(f) : null,
+        h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "e.g. 30 or 90", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), quickDur(f), /* Build 100: quick time buttons show for every exercise, time goal or not */
           tg ? h("span", { class: "hint" }, timePer(f.activity) === "week" ? `Weekly goal ${fmtDuration(tg)} · ${fmtDuration(timeOnWeek(f.activity, f.date, ui.editId))} already logged that week` : `Daily goal ${fmtDuration(tg)} · ${fmtDuration(timeOn(f.activity, f.date, ui.editId))} already logged ${f.date === t ? "today" : "that day"}`) : null),
         h("div", { class: "field" }, h("label", { for: "f-steps" }, "Steps"), h("input", { id: "f-steps", type: "number", inputmode: "numeric", min: "0", step: "1", placeholder: "e.g. 8000", value: f.steps || "", oninput: (e) => { f.steps = e.target.value; } }),
           sg ? h("span", { class: "hint" }, `${stepsGoalPer(f.activity) === "week" ? "Weekly" : "Daily"} goal ${fmtSteps(sg)} steps · ${fmtSteps(stepsOn(f.activity, f.date, ui.editId, stepsGoalPer(f.activity)))} already logged ${stepsGoalPer(f.activity) === "week" ? "that week" : f.date === t ? "today" : "that day"}`) : null),
