@@ -465,6 +465,38 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   table.imp td:nth-child(5) { grid-area: time; text-align: right; white-space: nowrap; }
   table.imp td[data-unit]::after { content: " " attr(data-unit); font-weight: 400; }
 }
+/* Build 105: a more condensed Log tab and session list. Nothing is hidden and no extra taps: fields sit side by side, the session list is one line per session, and spacing is tighter. */
+#session-form { padding: 12px; gap: 8px; }
+#session-form .grid { gap: 8px 10px; }
+#session-form .field { gap: 3px; }
+#session-form .hint { font-size: 0.875rem; }
+#session-form > .row .hint { flex: 1 1 180px; }
+/* Rating: label and stars on one line */
+#session-form .field:has(.stars) { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; }
+#session-form .field:has(.stars) > .row { display: contents; }
+#session-form .field:has(.stars) > .row > .hint { flex: 1 1 160px; }
+#session-form .star { min-height: 36px; min-width: 36px; padding: 0 2px; font-size: 1.75rem; }
+/* Time: full width, with the quick time buttons beside the box */
+#session-form .grid > .field:has(#f-dur) { grid-column: 1 / -1; order: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 3px; align-items: center; }
+#session-form .grid > .field:has(#f-dur) > * { grid-column: 1 / -1; }
+#session-form .grid > .field:has(#f-dur) > input { grid-column: 1; grid-row: 2; }
+#session-form .grid > .field:has(#f-dur) > .chips { grid-column: 2; grid-row: 2; flex-wrap: nowrap; gap: 4px; }
+#session-form .grid > .field:has(#f-dur) .chip { padding: 6px 9px; }
+/* Steps and Notes share the last row */
+#session-form .grid > .field:has(#f-steps), #session-form .grid > .field:has(#f-notes) { order: 2; }
+/* Session list: one line per session (exercise, stars and note on the left, numbers and pace on the right) */
+.weekbody { gap: 6px; }
+.day { gap: 4px; padding-top: 6px; }
+.entry { padding: 5px 10px; gap: 8px; }
+.entry > span:not(.dot):not(.nums) { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.entry .name { white-space: nowrap; flex: none; }
+.entry .note { flex: 1 1 0; min-width: 0; font-size: 0.875rem; }
+.entry .nums { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.entry .nums .p:not(:empty)::before { content: "· "; }
+@media (max-width: 480px) {
+  .entry .rstars { margin-left: 4px; letter-spacing: 0; }
+  .entry .nums .p { display: none; }
+}
 </style>
 <script>
 /* Text size (Normal / Large / Extra large), saved on this device. Runs before the page draws. */
@@ -478,7 +510,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 104 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 105 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
