@@ -510,7 +510,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 105 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 106 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -1654,6 +1654,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (dailyCard && dg) { const wg = combineGoals(targetGoals().filter(x => x.period === "week")); if (wg) dailyCard.after(weeklySummary(list, wg, t)); }
     // Build 67: the 7 Day Streak is always the first card on the Today tab
     if (s7Card) main.prepend(s7Card);
+    // Build 106: Key Milestones is the first card on the Results tab, above Streak Days
+    if (!addOnly) main.prepend(keyMilestonesCard(list));
     // Build 89: the History tab's cards (Key Milestones, Your sessions) now sit at the bottom of the Today tab
     if (!addOnly) viewHistory(main);
   }
@@ -1691,7 +1693,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   // Build 65: the session list has its own History tab (the Log tab is now called Today)
   function viewHistory(main) {
     const list = [...mine().values()];
-    main.append(keyMilestonesCard(list)); // Build 68: Key Milestones sits at the top of History
+    // Build 106: Key Milestones moved to the top of the Results tab (see viewLog)
     main.append(totalsCard(list)); // Build 92: Totals by activity moved from Goals/Stats to Results, just above Your sessions
     const openAllWeeks = () => { ui.openWeeks = new Set(list.map(s => weekStart(s.date))); };
     const card = h("div", { class: "card" }, h("h2", null, "Your sessions", h("span", { class: "right" }, `${list.length} logged`)));
