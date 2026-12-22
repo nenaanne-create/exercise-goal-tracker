@@ -510,7 +510,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 106 · 15 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 107 · 22 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -615,7 +615,11 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (all.length < 2) return { rows: [], warnings: ["The file has no workout rows."] };
     const head = all[0].map(h => h.trim().toLowerCase());
     const find = (...res) => { for (const re of res) { const i = head.findIndex(h => re.test(h)); if (i >= 0) return i; } return -1; };
-    const iDate = find(/^workout date/, /^date$/, /start.*(date|time)/, /date/);
+    // Build 107: always the date the workout was done. A submitted / uploaded date is only used if the file has no other date, with a warning.
+    const NOT_DONE = /submit|upload|posted|publish|created|added|modified|updated|sync|import|export/;
+    const findDone = (...res) => { for (const re of res) { const i = head.findIndex(h => re.test(h) && !NOT_DONE.test(h)); if (i >= 0) return i; } return -1; };
+    let iDate = findDone(/^workout date/, /(workout|activity).*date|date.*(workout|activity)/, /^date$/, /start.*(date|time)/, /date/);
+    if (iDate < 0) { iDate = find(/date/); if (iDate >= 0) warnings.push(`This file has no workout date, so "${all[0][iDate].trim()}" was used. Check the dates before importing.`); }
     const iAct = find(/activity type/, /^activity/, /^type$/, /sport/);
     const iDist = find(/^distance/, /distance/);
     const iSec = find(/time \(seconds\)/, /duration \(s/, /seconds/);
@@ -672,7 +676,12 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
      Handles MapMy-style stat blocks (numbers row, labels row) and "Label value" layouts. */
   function parseShotText(txt, today) {
     const lines = String(txt || "").split(/\r?\n/).map(l => l.replace(/[|_]/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
-    const all = lines.join("\n");
+    const whole = lines.join("\n");
+    // Build 107: read the date from the workout date line, not a submitted / uploaded / posted one (its date can be on the next line)
+    const NOT_DONE = /\b(submitted|uploaded|posted|published|shared|synced|created|updated)\b/i, DATEISH = /\d|today|yesterday/i;
+    const doneLines = lines.filter((l, i) => !NOT_DONE.test(l) && !(i > 0 && NOT_DONE.test(lines[i - 1]) && !DATEISH.test(lines[i - 1])));
+    const wi = doneLines.findIndex(l => /\b(workout|activity)\s+date\b/i.test(l));
+    let all = (wi >= 0 ? [...doneLines.slice(wi), ...doneLines.slice(0, wi)] : doneLines).join("\n");
     let m, days_ago = null, date = null;
     if ((m = all.match(/(\d{1,3})\s*d(?:ays?)?\s*ago/i))) days_ago = +m[1];
     else if ((m = all.match(/(\d{1,2})\s*w(?:eeks?)?\s*ago/i))) days_ago = +m[1] * 7;
@@ -694,6 +703,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         }
       }
     }
+    all = whole;
     // activity: "Road Cycling - 9 days ago" style, else a line with an activity word
     let activity = "";
     m = all.match(/([A-Za-z][A-Za-z ]{2,40}?)\s*[-–—•·]\s*(?:\d+\s*(?:days?|weeks?|hours?|hrs?|minutes?|mins?)\s*ago|yesterday|today|just now)/i);
@@ -1441,6 +1451,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     '{"activity":"activity type as shown, e.g. Road Cycling","distance":20.54,"distance_unit":"km","duration_text":"54:29","duration_seconds":3269,"date_text":"the date line exactly as shown, e.g. Monday, Nov 23 at 5:53 pm","date":"YYYY-MM-DD or null","month":11,"day":23,"days_ago":9,"person":"name shown or null","location":"place shown or null","is_workout":true}',
     "Rules: distance_unit is km, mi or m. duration_seconds is the total moving or workout time; in these apps 54:29 under a DURATION label means 54 minutes 29 seconds, and 1:02:10 means 1 hour 2 minutes 10 seconds.",
     "date_text: copy any date or time line you see (often just under the title), word for word. date: only if a full date including the year is visible. month and day: the month (1-12) and day of month whenever a date is shown, even without a year (e.g. 'Monday, Nov 23' gives month 11, day 23). days_ago: only if it says something like '9 days ago', 'Today' (0) or 'Yesterday' (1); otherwise null.",
+    "If more than one date is shown, every date field (date_text, date, month, day, days_ago) must be for the day the workout was done (workout date, activity date or start time), never the date it was submitted, uploaded, posted, shared or synced.", // Build 107
     "If the image is not a workout, reply {\"is_workout\":false}. Use null for anything not visible.",
   ].join("\n");
   /* Ask Claude to read one screenshot. Resolves to null for "not a workout", else
