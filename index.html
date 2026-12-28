@@ -510,7 +510,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 107 · 22 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 108 · 28 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -2743,8 +2743,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (typeof data.version === "number" && data.version > BACKUP_VER) { backupFail("This backup was made by a newer version of the app."); return; }
     const sessions = data.sessions.slice(0, 20000).map(s => cleanSession(s)).filter(s => s.date);
     // drop repeats inside the file, then flag ones already in the app
-    const uniq = []; for (const s of sessions) if (!uniq.some(u => sameSession(u, s))) uniq.push(s);
-    const fresh = uniq.filter(s => !isDup(s));
+    const uniq = []; for (const s of sessions) if (!uniq.some(u => sameSession({ ...u, exact: true }, s))) uniq.push(s);
+    const fresh = uniq.filter(s => !isDup({ ...s, exact: true }));
     const days = (Array.isArray(data.days) ? data.days.slice(0, 5000) : []).map(cleanDay).filter(d => d.date);
     const freshDays = days.filter(d => !myDays().has(d.date));
     const settings = data.settings && typeof data.settings === "object" ? data.settings : {};
@@ -3140,8 +3140,13 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
   // Same session = same date and activity, distance within 0.1 km (or both blank),
   // and time within 2 minutes when both have a time.
+  // Build 108: CSV rows and backups carry full figures, so they only match when distance and time are the same too.
   function sameSession(a, b) {
     if (a.date !== b.date || a.activity !== b.activity) return false;
+    if (a.exact || b.exact) {
+      const eq = (x, y) => Math.abs((x || 0) - (y || 0)) < 0.0005;
+      return eq(a.km, b.km) && eq(a.min, b.min) && (!a.steps || !b.steps || a.steps === b.steps);
+    }
     if ((a.km == null) !== (b.km == null)) return false;
     if (a.km != null && Math.abs(a.km - b.km) > 0.1) return false;
     if (a.min != null && b.min != null && Math.abs(a.min - b.min) > 2) return false;
@@ -3183,7 +3188,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       } else {
         const res = parseWorkoutCSV(text, ui.slashOrder);
         res.warnings.forEach(w => ui.importWarnings.push(`${file.name}: ${w}`));
-        out.push(...res.rows);
+        out.push(...res.rows.map(r => ({ ...r, exact: true })));
       }
     }
     out.sort((a, b) => (a.date < b.date ? 1 : -1));
