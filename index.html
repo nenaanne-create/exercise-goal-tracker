@@ -91,10 +91,6 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 24px; display: flex;
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .grid { display: grid; gap: 10px; }
 .g2 { grid-template-columns: 1fr 1fr; }
-.g4 { grid-template-columns: repeat(4, 1fr); }
-.g3 { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 420px) { .g3 { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .g4 { grid-template-columns: 1fr 1fr; } }
 
 .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 8px 14px; font-weight: 600; }
 .btn:hover { border-color: var(--muted); }
@@ -122,12 +118,6 @@ main { max-width: 760px; margin: 0 auto; padding: 14px 16px 24px; display: flex;
 .seg button { border: 0; background: var(--surface); padding: 6px 12px; font-weight: 600; font-size: 0.8125rem; border-right: 1px solid var(--line); }
 .seg button:last-child { border-right: 0; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-
-.tile { background: var(--soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tile .k { font-size: 0.8125rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-.tile .v { font: 700 1.625rem/1.05 var(--f-display); font-variant-numeric: tabular-nums; }
-.tile .v small { font: 600 0.875rem var(--f-body); color: var(--muted); margin-left: 2px; }
-.tile .s { font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .day { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .day:first-child { border-top: 0; padding-top: 0; }
@@ -157,14 +147,10 @@ table.t th { text-align: right; font-size: 0.8125rem; font-weight: 600; color: v
 table.t th:first-child, table.t td:first-child { text-align: left; }
 table.t td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); }
 table.t tr.total td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--line); }
-table.t tr.me td { background: var(--soft); }
 .tablewrap { overflow-x: auto; }
 
 .bar { height: 10px; background: var(--soft); border-radius: 5px; overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--ac, var(--accent)); border-radius: 5px; }
-.bar.stack { display: flex; }
-.bar.stack > span { border-radius: 0; flex: none; }
-.bar.stack > span:first-child { border-radius: 5px 0 0 5px; }
 .dhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .dbig { font: 700 2.125rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .dbig small { font: 600 0.875rem var(--f-body); color: var(--muted); }
@@ -217,17 +203,15 @@ table.t tr.me td { background: var(--soft); }
 .pnav .pjump + .pjump { margin-left: 0; }
 .act.edit { border-style: dashed; color: var(--muted); background: transparent; font-weight: 500; }
 .types { display: flex; flex-direction: column; }
-.trow2 { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.trow2 { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
 .trow2:first-child { border-top: 0; }
 .trow2.hid b { color: var(--muted); }
 .trow2.hid .cbtn { opacity: .45; }
 .addtype { background: var(--soft); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.tact { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+.tact { display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; }
 .tact .mv { min-width: 34px; padding-left: 8px; padding-right: 8px; font-size: 1rem; }
 .tact .mv:disabled { opacity: .3; }
-@media (max-width: 480px) { .trow2 { grid-template-columns: auto 1fr auto; } .trow2 > :nth-child(4) { display: none; } }
 /* Build 32: the activity list never runs off the side of a phone. Buttons get their own full-width row. */
-.trow2 { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
 .trow2 > b { min-width: 0; overflow-wrap: anywhere; }
 .trow2 .tact { flex-wrap: wrap; }
 @media (max-width: 620px) {
@@ -274,7 +258,6 @@ tr.duprow.ticked .dupmsg { color: var(--bad); }
 .basis b { color: var(--good); font-weight: 600; }
 .wtag { margin-left: 8px; font-size: 0.8125rem; font-weight: 600; color: var(--good); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; vertical-align: 1px; }
 .notice.warn { background: color-mix(in srgb, var(--a-run) 14%, var(--surface)); color: var(--ink); }
-.cond { font-size: 0.8125rem; font-weight: 600; color: var(--accent); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; margin-left: 8px; vertical-align: 1px; }
 .breakdown { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .wgrid .field input { padding: 6px 8px; }
@@ -294,7 +277,6 @@ tr.duprow.ticked .dupmsg { color: var(--bad); }
 .preview td input[type=checkbox] { width: 18px; height: 18px; }
 .preview td select { border: 1px solid var(--line); background: var(--bg); border-radius: 5px; padding: 3px 4px; }
 .dup { color: var(--muted); font-size: 0.8125rem; }
-.rank { font: 700 1.125rem var(--f-display); color: var(--muted); width: 26px; display: inline-block; }
 .hidden { display: none !important; }
 .toast { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -20px); opacity: 0; z-index: 60; max-width: min(92vw, 520px); background: var(--good); color: #fff; font-weight: 700; font-size: 1rem; padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: opacity .2s, transform .2s; pointer-events: none; }
 .toast.bad { background: var(--bad); }
@@ -305,28 +287,48 @@ tr.duprow.ticked .dupmsg { color: var(--bad); }
 .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .filepick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
 .pastebox { width: 100%; margin-top: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 8px 10px; font-size: 1rem; resize: vertical; }
-/* 7 Day Streak + excused / skipped days */
+/* badge and goal cards, excused / skipped days */
 .s7 { border-top: 4px solid var(--a-run); }
-.s7head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.s7num { font: 700 2.75rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
-.s7num small { font: 600 0.9375rem var(--f-body); color: var(--muted); margin-left: 4px; }
-.s7dots { display: flex; gap: 6px; flex: 1 1 220px; }
-.s7dots span { flex: 1; max-width: 40px; aspect-ratio: 1; border-radius: 50%; background: var(--soft); border: 2px dashed var(--line); display: grid; place-items: center; font: 700 0.9375rem var(--f-display); color: var(--muted); }
-.s7dots span.on { background: var(--a-run); border: 2px solid var(--a-run); color: #fff; }
-.s7dots span.on.gold { background: linear-gradient(135deg, #fff3b0, #f5c542 55%, #d9a514); border-color: #d9a514; color: #5a3d00; }
-.s7dots span.next { border-style: solid; border-color: var(--a-run); color: var(--a-run); }
-.s7msg { font-weight: 600; font-size: 1rem; margin: 0; }
-.s7msg.paused { color: var(--accent); }
-/* Build 103: goal status (target, progress bar, to go / ahead) on each Streak Days item, as on the old goal card */
-.gstat { display: flex; flex-direction: column; gap: 6px; }
-.gstat .top .num { font-size: 1rem; }
-.gstat .bar { height: 14px; border-radius: 7px; }
-.gstat .bar > span { border-radius: 7px; }
-.gstat .gline { font-size: 0.9375rem; }
 .bdg { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 0.8125rem var(--f-body); text-transform: none; letter-spacing: 0; padding: 4px 10px; border-radius: 999px; background: linear-gradient(135deg, #fff3b0, #f5c542 55%, #d9a514); color: #5a3d00; }
 .bdg.none { background: var(--soft); color: var(--muted); }
 button.bdg { border: 0; cursor: pointer; min-height: 32px; }
 button.bdg .i { font-size: 0.875rem; opacity: .75; }
+/* Build 117: Streak Days table. Narrow: name, total and target sit above each exercise's seven days. Wide: one row each. */
+.wkcard { container-type: inline-size; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+table.wk, table.wk thead, table.wk tbody { display: block; width: 100%; }
+table.wk tr { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+table.wk thead tr { position: relative; padding: 4px 0; }
+table.wk th, table.wk td { padding: 0; font-weight: 500; text-align: center; min-width: 0; }
+table.wk small { display: block; font-size: 0.8125rem; font-weight: 500; }
+table.wk thead th { font-weight: 600; font-size: 0.875rem; border-radius: 6px; }
+table.wk thead th.now { background: var(--soft); }
+table.wk thead .wkn, table.wk thead .wkt, table.wk thead .wkg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+table.wk tbody .wkn { grid-column: span 3; text-align: left; order: -3; }
+table.wk tbody .wkt { grid-column: span 2; order: -2; text-align: right; }
+table.wk tbody .wkg { grid-column: span 2; order: -1; text-align: right; }
+table.wk b { font-weight: 700; font-size: 1rem; }
+table.wk b.nil { font-weight: 500; font-size: 0.875rem; }
+table.wk .wkn .dot { display: inline-block; margin-right: 6px; }
+table.wk .wkn .bdg { margin-top: 6px; }
+.wkc { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 1px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 600; position: relative; white-space: nowrap; }
+.wkc.on { background: color-mix(in srgb, var(--good) 18%, var(--surface)); border-color: transparent; }
+.wkc.exc { background: var(--soft); }
+.wkc.off { border-color: transparent; background: transparent; }
+.wkc.plan { border-style: dashed; border-color: var(--ink); }
+.wkc.today { outline: 2px solid var(--accent); outline-offset: -2px; }
+button.wkc:hover { border-color: var(--ink); }
+@container (min-width: 620px) {
+  table.wk tr { grid-template-columns: minmax(120px, 1.9fr) repeat(7, minmax(44px, 1fr)) minmax(62px, 1.1fr) minmax(84px, 1.4fr); align-items: center; }
+  table.wk thead .wkn, table.wk thead .wkt, table.wk thead .wkg { position: static; width: auto; height: auto; clip-path: none; }
+  table.wk thead .wkn { text-align: left; } table.wk thead .wkt, table.wk thead .wkg { text-align: right; }
+  table.wk tbody .wkn, table.wk tbody .wkt, table.wk tbody .wkg { grid-column: auto; order: 0; }
+  table.wk .ph { display: none; }
+}
+.wkbox { width: min(420px, 100%); max-height: 88vh; overflow: auto; align-items: stretch; justify-content: flex-start; }
+.wkbox > * { flex: none; }
+.wkbox .lbl { text-align: left; }
+.wkbox .entry.wkedit { grid-template-columns: 7.5em 1fr auto; min-height: 44px; color: var(--ink); font-size: 1rem; }
 .rulebox ul { align-self: stretch; text-align: left; margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; font-size: 0.9375rem; }
 .medal.dim { filter: grayscale(1) opacity(.55); animation: none; }
 .streakb.none { background: var(--soft); color: var(--muted); box-shadow: none; }
@@ -341,17 +343,11 @@ button.bdg .i { font-size: 0.875rem; opacity: .75; }
 .st-pending { background: var(--soft); color: var(--muted); }
 .st-future, .st-none { background: transparent; box-shadow: inset 0 0 0 1px var(--line); min-height: 1.9em; }
 .st-none { opacity: .5; }
-.st-plan-off { background: transparent; color: var(--muted); }
-.sklist { display: flex; flex-direction: column; gap: 12px; }
-.skwk { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.skwk:last-child { border-bottom: 0; padding-bottom: 0; }
-.skhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.875rem; }
-.skres { font-weight: 700; font-size: 0.8125rem; color: var(--muted); }
-.skres.won { color: #8a6100; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 7px 13px; font-weight: 600; font-size: 0.875rem; min-height: 36px; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip:disabled { opacity: .45; cursor: default; }
+.daychips .chip { touch-action: manipulation; min-height: 44px; min-width: 44px; }
 .exform { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
 .hrows { display: flex; flex-direction: column; gap: 6px; }
 .hrow { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 2.5em; gap: 8px; align-items: center; font-size: 0.8125rem; }
@@ -375,7 +371,6 @@ button.bdg .i { font-size: 0.875rem; opacity: .75; }
 /* ranks, rank popup, share picture, hidden types (from the GitHub copy) */
 .picprev { width: 100%; max-width: 360px; border-radius: 12px; box-shadow: var(--shadow); align-self: center; }
 a.btn { text-decoration: none; display: inline-block; color: inherit; }
-.nbox { padding-top: 24px; }
 .rbox { border-top: 6px solid var(--rk); padding-top: 22px; }
 .rbox .medal { animation-iteration-count: 1; }
 .rlbl { font-size: 0.8125rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
@@ -403,11 +398,6 @@ a.btn { text-decoration: none; display: inline-block; color: inherit; }
 .acts.editing .act { border-style: dashed; }
 .acts.editing .act .x { margin-left: 4px; color: var(--bad); font-weight: 700; }
 .acts.editing .act.locked { opacity: .45; }
-.trow2.hid b { color: var(--muted); }
-.trow2.hid .cbtn { opacity: .45; }
-.tact { display: inline-flex; gap: 4px; align-items: center; justify-content: flex-end; }
-.tact .mv { min-width: 34px; padding-left: 8px; padding-right: 8px; font-size: 1rem; }
-.tact .mv:disabled { opacity: .3; }
 .exform.confirm { border-color: var(--bad); }
 /* star rating */
 .stars { display: inline-flex; gap: 2px; }
@@ -420,16 +410,30 @@ html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; 
 table.t td { white-space: nowrap; }
 @media (max-width: 480px) { table.t th, table.t td { padding-left: 4px; padding-right: 4px; } table.t th { letter-spacing: 0; } }
 /* Build 26: all text is dark black. Only warnings keep their colour (errors, duplicates, skipped days, delete buttons, behind pace). */
-nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b.plus, .basis b, .wtag, .goal.done .num, .cond,
-.s7msg.paused, .st-exercised, .st-excused, .skres.won, .rpace.ok, .streakb, .streakb.gold, .s7dots span.next, .s7dots span.on, .s7dots span.on.gold,
+nav.tabs a[aria-current="page"], .dstate.ok, .wday.hit .wval, .ctitle, .cstats b.plus, .basis b, .wtag, .goal.done .num,
+.st-exercised, .st-excused, .rpace.ok, .streakb, .streakb.gold,
 .bdg, .rtitle, .rstep.on b, .rstep.on i, a:not(.btn) { color: var(--ink) !important; }
 .rtitle { text-shadow: none; }
-/* Build 51: Key Milestones table */
-table.t.ms tbody th { text-align: left; font-weight: 600; font-size: 1rem; padding: 8px; border-bottom: 1px solid var(--line); text-transform: none; letter-spacing: 0; color: var(--ink); }
-table.t.ms tbody td { font: 700 1.375rem/1.1 var(--f-display); }
-/* Build 77: the dates each Key Milestones row covers, under the period name */
-table.t.ms tbody th .msdate { display: block; font-weight: 400; font-size: 0.875rem; color: var(--muted); margin-top: 2px; }
-table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bottom: 0; }
+/* Build 122: Key Milestones by exercise. Narrow: the name, then its six periods in two rows of three. Wide: one row each. */
+.kmcard { container-type: inline-size; }
+table.kmx, table.kmx thead, table.kmx tbody { display: block; width: 100%; }
+table.kmx tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+table.kmx th, table.kmx td { padding: 0; min-width: 0; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
+table.kmx thead th { font-weight: 600; font-size: 0.875rem; }
+table.kmx small { display: block; font-size: 0.8125rem; font-weight: 500; }
+table.kmx .kmn { grid-column: 1 / -1; font-weight: 700; font-size: 1rem; }
+table.kmx thead tr { position: relative; }
+table.kmx thead .kmn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+table.kmx .kmn .dot { display: inline-block; margin-right: 6px; }
+table.kmx td b { display: block; font-weight: 700; font-size: 1rem; }
+@container (min-width: 620px) {
+  table.kmx tr { grid-template-columns: minmax(110px, 1.4fr) repeat(6, minmax(0, 1fr)); align-items: center; }
+  table.kmx thead tr { align-items: start; }
+  table.kmx .kmn { grid-column: auto; }
+  table.kmx thead .kmn { position: static; width: auto; height: auto; clip-path: none; font-size: 0.875rem; font-weight: 600; }
+  table.kmx th:not(.kmn), table.kmx td { text-align: right; }
+  table.kmx .ph { display: none; }
+}
 .msline { margin: 0; font-size: 1rem; border-top: 1px solid var(--line); padding-top: 10px; }
 /* Build 64: one text size for the supporting text on the Today and week target cards (no more 13/14/15px mix) */
 .card h2 .right, .basis, .dbig small, .dstate, .breakdown, .dmark span { font-size: 0.9375rem; }
@@ -510,12 +514,13 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 108 · 28 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 127 · 30 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
       <a href="#log" data-view="log">Results</a>
-      <a href="#stats" data-view="stats">Trends</a><!-- Build 98: Goals/Stats tab renamed Trends -->
+      <a href="#week" data-view="week">Streak Days</a><!-- Build 127: the table is on this tab only -->
+      <a href="#stats" data-view="stats">Trends</a>
       <a href="#days" data-view="days">Filter/<wbr>Search</a>
       <a href="#goals" data-view="goals">Setup</a>
       <a href="#import" data-view="import">Import/<wbr>Export</a>
@@ -549,10 +554,9 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     let m;
     if ((m = s.match(/^(\d+):(\d{1,2}):(\d{1,2})$/))) return +m[1] * 60 + +m[2] + +m[3] / 60;
     if ((m = s.match(/^(\d+):(\d{1,2})$/))) return +m[1] * 60 + +m[2];
-    // h.mm with a dot (easier on a phone keypad): 1.25 = 1h 25m, 1.2 = 1h 20m, 0.45 = 45m
-    if ((m = s.match(/^(\d*)[.,](\d{1,2})$/))) { const mm = m[2].length === 1 ? +m[2] * 10 : +m[2]; return mm > 59 ? NaN : (+m[1] || 0) * 60 + mm; }
     if ((m = s.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:\.\d+)?)\s*m(?:in(?:utes?|s)?)?)?$/)) && (m[1] || m[2])) return (+m[1] || 0) * 60 + (+m[2] || 0);
-    if (/^\d+(\.\d+)?$/.test(s)) return +s;
+    // Build 126: a plain number is minutes, as everywhere in the app (32.5 = 32.5 min; it used to be read as 32h 50m)
+    if (/^\d+([.,]\d+)?$/.test(s)) return +s.replace(",", ".");
     return NaN;
   }
   function fmtDuration(min) {
@@ -563,8 +567,9 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   const fmtKm = (km) => (km == null || !isFinite(km) ? "–" : km >= 100 ? km.toFixed(0) : km.toFixed(1));
   function pace(activity, km, min) {
     if (!km || !min || km <= 0 || min <= 0) return "";
-    if (activity === "Run" || activity === "Walk") { const p = min / km; const mm = Math.floor(p), ss = Math.round((p - mm) * 60); return `${mm}:${pad(ss === 60 ? 59 : ss)} /km`; }
-    if (activity === "Swim") { const p = min / km / 10; let mm = Math.floor(p), ss = Math.round((p - mm) * 60); if (ss === 60) { mm++; ss = 0; } return `${mm}:${pad(ss)} /100m`; } // Build 78: minutes and seconds
+    const clock = (m) => { const t = Math.round(m * 60); return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
+    if (activity === "Run" || activity === "Walk") return clock(min / km) + " /km";
+    if (activity === "Swim") return clock(min / km / 10) + " /100m";
     return `${(km / (min / 60)).toFixed(1)} km/h`;
   }
   function mapActivity(s) {
@@ -611,7 +616,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   function num(s) { if (s == null) return null; const n = parseFloat(String(s).replace(/,/g, "").trim()); return isFinite(n) ? n : null; }
   /* Workout-history CSV (MapMy and similar). Returns {rows:[{date,activity,km,min,notes,raw}], warnings:[]}. */
   function parseWorkoutCSV(text, slashOrder) {
-    const all = parseCSV(text.replace(/^﻿/, "")); const warnings = [];
+    const all = parseCSV(text.replace(/^\uFEFF/, "")); const warnings = [];
     if (all.length < 2) return { rows: [], warnings: ["The file has no workout rows."] };
     const head = all[0].map(h => h.trim().toLowerCase());
     const find = (...res) => { for (const re of res) { const i = head.findIndex(h => re.test(h)); if (i >= 0) return i; } return -1; };
@@ -747,7 +752,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const app = /map\s*my/i.test(all) ? "MapMy" : /strava/i.test(all) ? "Strava" : /garmin/i.test(all) ? "Garmin" : "";
     return { activity, km, unit, durText, min, date, days_ago, app, found: km != null || min != null };
   }
-  root.ET = { parseShotText, ACTIVITIES, ymd, parseYmd, addDays, isYmd, weekStart, monthStart, periodRange, parseDuration, fmtDuration, fmtKm, pace, mapActivity, parseDateLoose, parseCSV, parseWorkoutCSV, summariseTrack, haversine, streaks };
+  root.ET = { parseShotText, ACTIVITIES, MONTHS, ymd, parseYmd, addDays, isYmd, weekStart, periodRange, parseDuration, fmtDuration, fmtKm, pace, mapActivity, parseDateLoose, parseCSV, parseWorkoutCSV, summariseTrack, streaks };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 
@@ -828,11 +833,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
   let TYPES = DEFAULT_TYPES.map(t => ({ ...t }));
   let ACTIVITIES = TYPES.map(t => t.name);
-  // time exercises: an activity type with goalMin (minutes a day) is tracked by time, not distance
   // Build 84: time goals live in Set a goal (Time (minutes) for one exercise, a day or a week), not on the exercise
-  const timeGoalOf = (a) => myGoals().find(g => g.activity === a && g.metric === "hours" && (g.period === "day" || g.period === "week")) || null;
-  const timeGoal = (a) => { const g = timeGoalOf(a); return g ? Math.round(g.target * 60) : 0; };
-  const timePer = (a) => { const g = timeGoalOf(a); return g && g.period === "week" ? "week" : "day"; };
   const timeTypes = () => { const seen = new Set(); return myGoals().filter(g => g.metric === "hours" && g.activity !== "All" && (g.period === "day" || g.period === "week") && !seen.has(g.activity) && seen.add(g.activity))
     .map(g => ({ name: g.activity, goalMin: Math.round(g.target * 60), ...(g.period === "week" ? { goalPer: "week" } : {}) })); };
   const colorKey = (a) => { const t = TYPES.find(x => x.name === a); return t ? t.color : (BUILTIN_COLOR[a] || "other"); };
@@ -869,12 +870,10 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     return ACTIVITIES[0];
   }
   const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const MAX_MEMBERS = 40;
 
-  let db = null, user = null, me = null, canWrite = true, ready = false;
+  let db = null, me = null, myName = "", canWrite = true, ready = false;
   let sampleFn = null, shotTypes = null; // screenshot reading via Claude
-  const members = new Map();     // uid -> { doc: {...}, sessions: Map(id -> session), unsub }
-  const names = new Map();
+  const members = new Map(); // me -> { doc: settings and goals, sessions: Map(id -> session), days: Map(date -> excused day), loaded }
   let view = "add"; // Build 96: the app opens on the Log tab
   const ui = { editId: null, form: null, showWeeks: 8, openWeeks: null, chartMode: "week", chartMetric: "km", importRows: [], importWarnings: [], importing: false, slashOrder: "mdy", goalForm: null };
   let chart = null;
@@ -902,7 +901,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const km = typeof d.km === "number" && isFinite(d.km) && d.km > 0 && d.km < 5000 ? d.km : null;
     const min = typeof d.min === "number" && isFinite(d.min) && d.min > 0 && d.min < 10000 ? d.min : null;
     const steps = Number.isInteger(d.steps) && d.steps > 0 && d.steps < 1000000 ? d.steps : null; // Build 46
-    const cond = CONDS.some(c => c.k === d.cond) ? d.cond : "calm";
+    const cond = CONDS.includes(d.cond) ? d.cond : "calm";
     const mult = typeof d.mult === "number" && d.mult >= 0.1 && d.mult <= 5 ? d.mult : 1;
     return { date: isYmd(d.date) ? d.date : null, activity: cleanTypeName(d.activity) || "Other", km, min, steps, cond, mult,
       stars: Number.isInteger(d.stars) && d.stars >= 1 && d.stars <= 5 ? d.stars : null,
@@ -928,8 +927,6 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     for (const t of [ocean, river]) if (typeof w[t.name] !== "number") w[t.name] = base;
     saveSettings({ types: next, weights: w, paddleSplit: true }).catch(() => {});
   }
-  // Build 48: once, save every existing exercise's current weighting (older builds fell back to 0.5),
-  // so changing the fallback to 1.0 doesn't change any exercise you already have.
   // Build 71/74: any saved session with the activity "Generic" is changed to Ocean paddle (one save per session found, then never again)
   function maybeFixGeneric() {
     const m = me && members.get(me);
@@ -977,6 +974,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     }
     saveSettings({ goals, types: TYPES.map(({ goalMin, goalPer, ...rest }) => rest) }).catch(() => {}).finally(() => { ui.timeMoving = false; });
   }
+  // Build 48: once, save every existing exercise's current weighting (older builds fell back to 0.5),
+  // so changing the fallback to 1.0 doesn't change any exercise you already have.
   function maybePinWeights(doc) {
     if (!doc || doc.weightsPinned || ui.weightsPinning || !canWrite || !me || !db) return;
     ui.weightsPinning = true;
@@ -984,17 +983,16 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     for (const t of TYPES) if (!(typeof w[t.name] === "number" && isFinite(w[t.name]))) w[t.name] = DEFAULT_WEIGHTS[t.name] ?? 0.5;
     saveSettings({ weights: w, weightsPinned: true }).catch(() => { ui.weightsPinning = false; });
   }
-  const CONDS = [{ k: "calm", l: "Calm" }, { k: "windy", l: "Windy" }, { k: "verywindy", l: "Very windy" }, { k: "custom", l: "Custom" }];
-  const DEFAULT_COND = { windy: 1.2, verywindy: 1.4 };
+  // Build 62: no wind weighting. Older sessions keep the conditions they were saved with, but every session counts at 1.0.
+  const CONDS = ["calm", "windy", "verywindy", "custom"];
   const DEFAULT_TIMEKM = 2; // goal km per 30 min for sessions with no distance
   const clampNum = (v, lo, hi, dflt) => (typeof v === "number" && isFinite(v) && v >= lo && v <= hi ? v : dflt);
   function readSettings(doc) {
-    const w = (doc && doc.weights) || {}, c = (doc && doc.cond) || {};
+    const w = (doc && doc.weights) || {};
     const weights = {};
     // Build 48: an exercise with no weighting set counts like running (1.0) until one is set in Goal km weighting
     for (const a of new Set([...BUILTIN, ...ACTIVITIES, ...Object.keys(w).slice(0, 80)])) weights[a] = clampNum(w[a], 0, 10, DEFAULT_WEIGHTS[a] ?? 1);
-    return { weights, cond: { windy: clampNum(c.windy, 0.1, 5, DEFAULT_COND.windy), verywindy: clampNum(c.verywindy, 0.1, 5, DEFAULT_COND.verywindy) },
-      timeKm: clampNum(doc && doc.timeKm, 0, 50, DEFAULT_TIMEKM), ranks: readRanks(doc && doc.ranks) };
+    return { weights, timeKm: clampNum(doc && doc.timeKm, 0, 50, DEFAULT_TIMEKM), ranks: readRanks(doc && doc.ranks) };
   }
   // colour ranks: [light, dark, text]
   const RANK_COLORS = { grey: ["#eef0f3", "#6b7280", "#1f2937"], bronze: ["#f6c79a", "#a0522d", "#3d1e08"], silver: ["#f8fafc", "#7b8794", "#1e293b"], gold: ["#fff3b0", "#d4a017", "#4a3300"],
@@ -1019,13 +1017,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
   const rkStyle = (r) => { const [l, d, ink] = RANK_COLORS[r.color] || RANK_COLORS.grey; return `--rk:${d};--rk2:${l};--rkink:${ink}`; };
   let SET = readSettings(null);
-  // Build 62: no wind weighting. Every session counts at 1.0, including older ones logged as windy.
-  function condMult() { return 1; }
-  function weighted(s) {
-    const base = s.km != null ? s.km * (SET.weights[s.activity] ?? 1) : s.min ? (s.min / 30) * SET.timeKm : 0;
-    return base * condMult(s);
-  }
-  function condLabel() { return ""; }
+  // goal km for a session: km × activity weight, or the "No distance" rate for time only
+  function weighted(s) { return s.km != null ? s.km * (SET.weights[s.activity] ?? 1) : s.min ? (s.min / 30) * SET.timeKm : 0; }
   function cleanGoal(g) {
     g = g || {};
     return { id: typeof g.id === "string" ? g.id.slice(0, 40) : String(Math.random()).slice(2, 10),
@@ -1060,24 +1053,22 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
 
   // ---------- data ----------
   function setStatus(t) { $("status").textContent = t; }
-  function subscribeMember(uid) {
-    if (members.has(uid) || members.size >= MAX_MEMBERS) return;
-    const m = { doc: null, sessions: new Map(), days: new Map(), unsub: null };
-    members.set(uid, m);
-    if (uid === me) try {
-      m.unsubDays = db.collection(`sessions/${uid}/days`).onSnapshot((snap) => {
-        m.days = new Map(snap.docs.map(d => cleanDay(d.data())).filter(x => x.date).map(x => [x.date, x]));
-        scheduleRender();
-      }, () => {});
-    } catch {}
-    try {
-      m.unsub = db.collection(`sessions/${uid}/items`).onSnapshot((snap) => {
-        m.sessions = new Map(snap.docs.map(d => [d.id, cleanSession(d.data())]).filter(([, s]) => s.date));
-        m.loaded = true;
-        if (uid === me && !snap.metadata.fromCache) markReady();
-        scheduleRender();
-      }, () => {});
-    } catch { members.delete(uid); }
+  // Build 126: the app loads only your own data. It used to load the first 40 people's settings to find yours, so a 41st person's goals would never have loaded.
+  function subscribeMine() {
+    const m = { doc: null, sessions: new Map(), days: new Map(), loaded: false }, base = `sessions/${me}`;
+    members.set(me, m);
+    db.doc(base).onSnapshot((snap) => { if (snap.exists) m.doc = snap.data() || {}; scheduleRender(); },
+      () => setStatus("Lost the connection. Reload the page to reconnect."));
+    db.collection(`${base}/days`).onSnapshot((snap) => {
+      m.days = new Map(snap.docs.map(d => cleanDay(d.data())).filter(x => x.date).map(x => [x.date, x]));
+      scheduleRender();
+    }, () => {});
+    db.collection(`${base}/items`).onSnapshot((snap) => {
+      m.sessions = new Map(snap.docs.map(d => [d.id, cleanSession(d.data())]).filter(([, s]) => s.date));
+      m.loaded = true;
+      if (!snap.metadata.fromCache) markReady();
+      scheduleRender();
+    }, () => setStatus("Lost the connection. Reload the page to reconnect."));
   }
   let readyTimer = null;
   function markReady() { if (!ready) { ready = true; clearTimeout(readyTimer); setStatus(window.STANDALONE ? "Saved on this device" : canWrite ? "Synced" : "View only"); scheduleRender(); } }
@@ -1122,33 +1113,64 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (!ui.genericBikeFailed) maybeUndoGenericBike(myDocNow);
     const main = $("main"); main.textContent = "";
     if (!db) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, $("status").textContent))); return; }
-    ({ log: viewLog, add: viewAdd, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
+    ({ log: viewLog, week: viewWeek, add: viewAdd, stats: viewStats, days: viewDays, goals: viewGoals, import: viewImport })[view](main);
     if (view === "log") { const rem = backupReminder(); if (rem) { const fc = [...main.querySelectorAll(".card.daily")].pop() || main.querySelector(".card"); if (fc) fc.after(rem); else main.prepend(rem); } }
-    resolveNames();
     if (!maybeBadge() && !maybeDistBadge() && !maybeTimeBadge()) maybeCelebrate();
     maybeNudge();
+  }
+
+  // ----- popups -----
+  // One at a time, and every popup opens and closes here: its button, Escape or a tap outside closes it, Tab stays inside it,
+  // and focus goes back to where it was. o.focus = what gets focus, o.after = runs once closed, o.hold = ms before it can be closed.
+  let popup = null;
+  const closePopup = () => { if (popup) popup.close(); };
+  function openPopup(box, o = {}) {
+    const back = popup ? popup.back : document.activeElement, openedAt = Date.now();
+    if (popup) popup.remove();
+    const remove = () => { ov.remove(); document.removeEventListener("keydown", onKey); popup = null; };
+    const close = () => {
+      if (Date.now() - openedAt < (o.hold || 0)) return;
+      remove(); if (back && back.focus) back.focus();
+      if (o.after) o.after();
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      const b = [...box.querySelectorAll("button:not(:disabled)")], i = b.indexOf(document.activeElement); if (!b.length) return;
+      if (e.shiftKey && i <= 0) { e.preventDefault(); b[b.length - 1].focus(); } else if (!e.shiftKey && (i < 0 || i === b.length - 1)) { e.preventDefault(); b[0].focus(); }
+    };
+    const ov = h("div", { class: "celebrate", onclick: (e) => { if (e.target === ov) close(); } }, box);
+    document.body.append(ov);
+    document.addEventListener("keydown", onKey);
+    popup = { close, remove, back };
+    setTimeout(() => { const f = o.focus || box.querySelector("button"); if (f) f.focus(); }, 50);
   }
 
   // ----- rank popup: shows how far you are through your target when the app opens -----
   const NUDGE_KEY = "et-nudge-day";
   const VERB = { Ride: "riding", Paddle: "paddling", "Paddle ocean": "ocean paddling", "Paddle river": "river paddling", "Ocean paddle": "ocean paddling", "River paddle": "river paddling", Run: "running", Walk: "walking", Swim: "swimming" };
+  // Build 115: exercises logged only by time (Yoga, Cross trainer) are shown in time on the rank popup, never in km
+  const byTimeOnly = (a) => { const b = logBoxes({ activity: a }); return b.dur && !b.km; };
+  const kmToMins = (wkm) => fmtDuration(Math.round(wkm / SET.timeKm * 30));
   function nudgeSuggestions(left, g, list) {
     if (g.metric !== "wkm" && g.metric !== "km") return [];
     const used = new Map(); for (const s of list) used.set(s.activity, (used.get(s.activity) || 0) + 1);
     const cands = ACTIVITIES.filter(a => g.activity === "All" || a === g.activity)
-      .map(a => [a, g.metric === "km" ? 1 : (SET.weights[a] ?? 1)]).filter(([, w]) => w > 0)
+      .map(a => [a, g.metric === "km" ? 1 : (SET.weights[a] ?? 1)]).filter(([a, w]) => { const b = logBoxes({ activity: a }); return b.km ? w > 0 : b.dur && g.metric === "wkm" && SET.timeKm > 0; }) // steps on their own don't earn goal km
       .sort((x, y) => (used.get(y[0]) || 0) - (used.get(x[0]) || 0) || ACTIVITIES.indexOf(x[0]) - ACTIVITIES.indexOf(y[0]));
     if (g.metric === "km") return [`${fmtKm(left)} km of any activity`];
-    return cands.slice(0, 2).map(([a, w]) => { const km = left / w; return `${km >= 10 ? Math.round(km) : fmtKm(km)} km ${VERB[a] || a}`; });
+    return cands.slice(0, 2).map(([a, w]) => { if (byTimeOnly(a)) return `${kmToMins(left)} of ${a}`; const km = left / w; return `${km >= 10 ? Math.round(km) : fmtKm(km)} km ${VERB[a] || a}`; });
   }
+  let openDay = today();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible" || ui.sharing) return; // coming back from the share sheet
     ui.nudgeShown = false;        // allow the rank popup again when coming back to the app
+    if (openDay !== today()) { openDay = today(); ui.wkAt = null; ui.dayPick = null; if (ui.stats && ui.stats.mode !== "custom") ui.stats = null; } // a new day: back to this week
     scheduleRender();
   });
   function nudgeMode() { try { return localStorage.getItem("et-nudge-mode") || "open"; } catch { return "open"; } }
   function maybeNudge() {
-    if (!ready || !me || ui.nudgeShown || document.querySelector(".celebrate")) return;
+    if (!ready || !me || ui.nudgeShown || popup) return;
     const g = rankGoal(); if (!g) return;
     const t = today();
     const mode = nudgeMode();
@@ -1175,7 +1197,6 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     return svg;
   }
   function showRank(g, v, list, t) {
-    document.querySelectorAll(".celebrate").forEach(n => n.remove());
     const wk = isWeek(g);
     const [start, end] = goalRange(g, t);
     const daysLeft = Math.round((parseYmd(end) - parseYmd(t)) / 864e5) + 1; // including today
@@ -1183,38 +1204,34 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const pct = g.target > 0 ? Math.round(100 * v / g.target) : 0;
     const { cur, next } = rankFor(pct);
     const left = Math.max(0, g.target - v), done = left <= 1e-9;
-    const sv = (x) => shortVal(x, g.metric);
-    const sugg = done ? [] : nudgeSuggestions(left, g, list);
+    // a goal km target on a time-only exercise reads as time here: 10 goal km of Yoga = 2h 30m
+    const asTime = g.metric === "wkm" && typeof g.activity === "string" && g.activity !== "All" && SET.timeKm > 0 && byTimeOnly(g.activity) && !list.some(s => s.activity === g.activity && s.km != null && s.date >= start && s.date <= end);
+    const sv = (x) => asTime ? kmToMins(x) : shortVal(x, g.metric);
+    const sugg = done || asTime ? [] : nudgeSuggestions(left, g, list);
     let pace = null;
     if (wk && !done && g.metric !== "sessions") {
       const diff = v - g.target * daysGone / (daysGone + daysLeft - 1);
       pace = diff >= -0.05 ? { ok: true, text: diff > 0.5 ? `Ahead of pace by ${sv(diff)}` : "Right on pace" }
         : { ok: false, text: `${sv(-diff)} behind pace` + (daysLeft > 1 ? ` · about ${sv(left / daysLeft)} a day catches up` : "") };
     }
-    const prevFocus = document.activeElement;
-    const openedAt = Date.now();
-    const close = () => { if (Date.now() - openedAt < 1000) return; ov.remove(); document.removeEventListener("keydown", onKey); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch {} };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, done ? "Nice!" : "Let's go!");
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: closePopup }, done ? "Nice!" : "Let's go!");
     const top = SET.ranks[SET.ranks.length - 1];
-    const box = h("div", { class: "cbox nbox rbox", style: rkStyle(cur), role: "dialog", "aria-modal": "true", "aria-labelledby": "rank-title", onclick: (e) => e.stopPropagation() },
+    const box = h("div", { class: "cbox rbox", style: rkStyle(cur), role: "dialog", "aria-modal": "true", "aria-labelledby": "rank-title" },
       rankMedalSVG(cur),
       h("div", { class: "rlbl" }, `Your rank ${wk ? "this week" : "today"}`),
       h("h2", { id: "rank-title", class: "rtitle" }, cur.name),
-      h("p", { class: "cline" }, `${pct}% of your ${sv(g.target)} target`),
+      h("p", { class: "cline" }, `${pct}% of your ${sv(g.target)} ${asTime ? g.activity + " " : ""}target`),
       h("div", { class: "rladder", role: "list", "aria-label": "Ranks" }, SET.ranks.map(r => h("span", { role: "listitem", class: "rstep" + (r === cur ? " on" : pct >= r.pct ? " got" : ""), style: rkStyle(r), title: `${r.name}: ${r.pct}%` }, h("b", null, r.name), h("i", null, `${r.pct}%`)))),
       h("div", { class: "cstats" },
-        h("div", null, h("b", null, sv(v).replace(" goal km", "")), h("span", null, (g.metric === "wkm" ? "goal km " : "") + "so far")),
+        h("div", null, h("b", null, sv(v).replace(" goal km", "")), h("span", null, (g.metric === "wkm" && !asTime ? "goal km " : "") + "so far")),
         h("div", null, h("b", null, next ? sv(Math.max(0, g.target * next.pct / 100 - v)).replace(" goal km", "") : "🏆"), h("span", null, next ? `to ${next.name}` : "top rank!"))),
       pace ? h("div", { class: "rpace" + (pace.ok ? " ok" : "") }, (pace.ok ? "✓ " : "") + pace.text) : null,
       wk && !done ? h("p", { class: "npace", style: "margin:0" }, daysLeft <= 1 ? "Last day of the week" : `${daysLeft} days left this week`) : null,
+      asTime && !done ? h("p", { class: "npace", style: "margin:0" }, `${sv(left)} of ${g.activity} to reach your target`) : null,
       sugg.length ? h("div", { class: "nsugg2" }, h("span", { class: "nlbl" }, `${sv(left)} to your target. That's about`), sugg.map(x => h("div", { class: "sg" }, x))) : null,
       !next && top ? h("p", { class: "npace", style: "margin:0" }, "You've reached the highest rank. Legend!") : null,
       ok);
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    openPopup(box, { focus: ok, hold: 1000 });
     if (pct >= 100) { const [l, d] = RANK_COLORS[cur.color] || RANK_COLORS.gold; confetti([l, d, "#ffffff", d]); }
   }
   function showMyRank() {
@@ -1311,7 +1328,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function maybeCelebrate() {
-    if (!ready || !me || !canWrite || document.querySelector(".celebrate")) return;
+    if (!ready || !me || !canWrite || popup) return;
     const m = members.get(me); if (!m || !m.doc) return;
     const t = today();
     const list = [...m.sessions.values()];
@@ -1345,13 +1362,10 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const streak = wk ? weekStreaks(list, g, t).current : targetStreaks(list, g, t).current;
     const milestone = wk ? [4, 12, 26, 52].includes(streak) : streak === 7; // a full Mon–Sun week, or 4 / 12 / 26 / 52 weeks in a row
     const over = v - g.target;
-    const prevFocus = document.activeElement;
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch {} scheduleRender(); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
     const soundBtn = h("button", { class: "snd", type: "button", "aria-pressed": String(soundOn()), "aria-label": soundOn() ? "Sound on. Tap to mute celebrations" : "Sound off. Tap to turn celebration sound on",
-      onclick: (e) => { e.stopPropagation(); const on = !soundOn(); setSound(on); if (on) { unlockAudio(); playCheer(); } soundBtn.textContent = on ? "🔊" : "🔇"; soundBtn.setAttribute("aria-pressed", String(on)); soundBtn.setAttribute("aria-label", on ? "Sound on. Tap to mute celebrations" : "Sound off. Tap to turn celebration sound on"); } }, soundOn() ? "🔊" : "🔇");
-    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Nice!");
-    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "cel-title", onclick: (e) => e.stopPropagation() },
+      onclick: () => { const on = !soundOn(); setSound(on); if (on) { unlockAudio(); playCheer(); } soundBtn.textContent = on ? "🔊" : "🔇"; soundBtn.setAttribute("aria-pressed", String(on)); soundBtn.setAttribute("aria-label", on ? "Sound on. Tap to mute celebrations" : "Sound off. Tap to turn celebration sound on"); } }, soundOn() ? "🔊" : "🔇");
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: closePopup }, "Nice!");
+    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "cel-title" },
       soundBtn,
       medalSVG(top ? cssVar(`--a-${colorKey(top)}`) || "#2563eb" : "#2563eb"),
       h("h2", { id: "cel-title", class: "ctitle" }, "Goal met! 🎉"),
@@ -1362,10 +1376,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         h("div", null, h("b", { class: "plus" }, over > 0.05 ? "+" + shortVal(over, g.metric).replace(" goal km", "") : "✓"), h("span", null, over > 0.05 ? "over target" : "right on target"))),
       streak >= 2 ? h("div", { class: "streakb" + (milestone ? " gold" : "") }, milestone ? (wk ? `🏆 ${streak}-week milestone!` : "🏆 Perfect week, Mon to Sun!") : `🔥 ${streak} ${wk ? "weeks" : "days"} in a row`) : null,
       ok);
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    openPopup(box, { focus: ok, after: scheduleRender });
     confetti([...new Set([...ACTIVITIES.map(a => cssVar(`--a-${colorKey(a)}`)), "#f5c542", cssVar("--good")])].filter(Boolean));
     playCheer();
   }
@@ -1510,7 +1521,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const dtxt = typeof r.date_text === "string" ? r.date_text : "";
     if (!date && dtxt) { const full = parseDateLoose(dtxt.replace(/^[A-Za-z]+,?\s+/, "").replace(/\s+at\s+.*$/i, ""), "dmy"); if (full && /\d{4}/.test(dtxt) && full <= t) date = full; }
     if (!date && (mo == null || dy == null) && dtxt) {
-      const MO = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+      const MO = window.ET.MONTHS;
       let m = dtxt.match(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})\b/), m2 = dtxt.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\b/);
       if (m && MO[m[1].slice(0, 3).toLowerCase()]) { mo = MO[m[1].slice(0, 3).toLowerCase()]; dy = +m[2]; }
       else if (m2 && MO[m2[2].slice(0, 3).toLowerCase()]) { mo = MO[m2[2].slice(0, 3).toLowerCase()]; dy = +m2[1]; }
@@ -1527,7 +1538,6 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     else if (typeof r.days_ago === "number" && r.days_ago >= 0 && r.days_ago < 400) { date = addDays(t, -Math.round(r.days_ago)); dateGuessed = true; dateNote = `"${Math.round(r.days_ago)} days ago" → ${fmtDay(date)}. Check the date.`; }
     else { date = t; dateGuessed = true; dateNote = "No date was visible, so it's set to today. Change it if needed."; }
     const raw = typeof r.activity === "string" ? r.activity.trim().slice(0, 60) : "";
-    const myName = me ? names.get(me) : null;
     const person = typeof r.person === "string" && r.person.trim() ? r.person.trim().slice(0, 80) : null;
     const otherPerson = !!(person && myName && !person.toLowerCase().includes(myName.split(" ")[0].toLowerCase()));
     return { date, activity: resolveType(raw), km, min, notes: typeof r.location === "string" ? r.location.trim().slice(0, 200) : "", raw, durText: typeof r.duration_text === "string" ? r.duration_text.slice(0, 20) : "", dateNote, dateGuessed, person, otherPerson };
@@ -1535,8 +1545,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   function shotErrorText(e) {
     const c = e && e.code;
     if (["not_granted", "sampling_disabled", "images_unavailable", "capability_disabled", "capability_removed", "not_declared"].includes(c)) { shotTypes = null; return "Screenshot reading isn't available here."; }
-    if (c === "ocr_unavailable") return "The text reader couldn't load. Check your internet connection and try again.";
     if (c === "rate_limited") return "Claude is busy or your usage limit is reached. Try again in a little while.";
+    if (c === "ocr_unavailable") return "The text reader couldn't load. Check your internet connection and try again.";
     if (c === "image_rejected") return "That image couldn't be read. Try a PNG or JPEG screenshot.";
     if (c === "session_expired") return "Sign in to Claude again, then try once more.";
     return "Couldn't read that screenshot.";
@@ -1550,7 +1560,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       const r = await readShotData(file, ui.shotCtl.signal, (m) => { ui.shot = { busy: true, msg: m }; render(); });
       if (!r) { ui.shot = { msg: "That doesn't look like a workout screenshot. Try another image.", warn: true }; render(); return; }
       const f = ui.form || newForm();
-      ui.form = { ...f, date: r.date, activity: r.activity, km: r.km != null ? String(r.km) : f.km, dur: r.min != null ? minutesToForm(r.min) : f.dur, notes: r.notes && !f.notes ? r.notes : f.notes, cond: "calm", mult: "" };
+      ui.form = { ...f, date: r.date, activity: r.activity, km: r.km != null ? String(r.km) : f.km, dur: r.min != null ? minutesToForm(r.min) : f.dur, notes: r.notes && !f.notes ? r.notes : f.notes, seen: { activity: r.activity, km: r.km != null, dur: r.min != null } };
       const read = [r.raw || r.activity, r.km != null ? `${r.km} km` : null, r.durText || (r.min != null ? fmtDuration(r.min) : null)].filter(Boolean).join(", ");
       ui.shot = { msg: `Read: ${read || "workout"}. ${r.dateNote}${r.otherPerson ? ` The screenshot shows ${r.person}: only save it if this session is yours.` : ""} Check everything, then tap Add session.`, warn: r.otherPerson };
       render();
@@ -1572,7 +1582,29 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       el.classList.add("flash"); setTimeout(() => { const e2 = document.getElementById("session-form"); if (e2) e2.classList.remove("flash"); }, 1200);
     });
   }
-  function newForm() { return { date: today(), activity: (() => { const v = TYPES.filter(t => !t.hidden).map(t => t.name); return v.includes("Ride") ? "Ride" : v[0] || ACTIVITIES[0]; })(), km: "", dur: "", steps: "", notes: "", cond: "calm", mult: "", stars: null }; }
+  // Build 113: the Log form shows only the boxes an exercise needs. Exercises not listed here show all three.
+  // A box also shows when it already holds a value (a session being edited, a screenshot) or when that exercise has a goal it would count toward.
+  const LOG_BOXES = { "gym": "dur", /* Build 123 */ "yoga": "dur", "cross trainer": "dur", "walk": "steps" };
+  function logBoxes(f) {
+    const only = LOG_BOXES[String(f.activity).toLowerCase()];
+    if (!only) return { km: true, dur: true, steps: true };
+    const seen = f.seen && f.seen.activity === f.activity ? f.seen : {};
+    const goal = (...ms) => myGoals().some(g => g.activity === f.activity && ms.includes(g.metric));
+    return { km: !!seen.km || goal("km") || (only === "steps" && goal("wkm")), dur: only === "dur" || !!seen.dur || goal("hours"), steps: only === "steps" || !!seen.steps || goal("steps") };
+  }
+  // Build 111: one way to open a logged session for editing. back = the tab to return to after Save, Cancel or Delete
+  function editSession(id, s, back) {
+    ui.editId = id; ui.editBack = back || "";
+    ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), steps: s.steps != null ? String(s.steps) : "", notes: s.notes, stars: s.stars || null, seen: { activity: s.activity, km: s.km != null, dur: s.min != null, steps: !!s.steps } };
+    view = "add"; location.hash = "#add"; render(); scrollToForm();
+  }
+  function editDone() { // after an edit: back to the tab where it started
+    const back = ui.editBack; ui.editBack = "";
+    if (back) { view = back; location.hash = "#" + back; }
+    render();
+    if (back === "week") window.scrollTo(0, 0);
+  }
+  function newForm() { return { date: today(), autoDate: today(), activity: (() => { const v = TYPES.filter(t => !t.hidden).map(t => t.name); return v.includes("Ride") ? "Ride" : v[0] || ACTIVITIES[0]; })(), km: "", dur: "", steps: "", notes: "", stars: null }; }
 
   const starTxt = (n) => "★".repeat(n) + "☆".repeat(5 - n);
   function starPicker(f) {
@@ -1587,50 +1619,53 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const list = [...mine().values()];
     const t = today();
     const dg = dailyGoal();
-    const s7Card = !addOnly && ready && me ? streakCard() : null; if (s7Card) main.append(s7Card); // Build 37: time goals and distance badges live on the Stats tab
     const dailyCard = !addOnly && ready ? dailySummary(list, dg, t) : null;
-    // Build 68: Key Milestones moved to the History tab (keyMilestonesCard). Build 89: History cards are at the bottom of Today
-
     if (addOnly && !(canWrite && me)) main.append(h("div", { class: "card" }, h("h2", null, "Add a session"), h("div", { class: "empty" }, ready ? "View only: you can't add sessions here." : "Loading…")));
     if (addOnly && canWrite && me) {
       if (!ui.form) ui.form = newForm();
       const f = ui.form; const editing = !!ui.editId;
+      // Build 126: an untouched form left open overnight moves on to the new day (it used to keep yesterday's date)
+      if (!editing && f.autoDate && f.autoDate !== t) { if (f.date === f.autoDate && !f.km && !f.dur && !f.steps && !f.notes) f.date = t; f.autoDate = t; }
       const err = h("div", { class: "err" });
       const card = h("div", { class: "card", id: "session-form" }, h("h2", null, editing ? "Edit session" : "Add a session"));
       if (!editing && canReadShots()) card.append(shotRow());
       if (!editing && ui.shot && ui.shot.msg) card.append(h("div", { class: "notice" + (ui.shot.warn ? " warn" : "") }, ui.shot.msg));
       card.append(actPicker(f.activity, (a) => { f.activity = a; render(); }));
       if (!editing) {
-        if (ui.exSaved) { card.append(h("div", { class: "notice" }, `${fmtDay(ui.exSaved)} saved as excused. Your streak keeps going.`)); ui.exSaved = null; }
+        if (ui.exSaved && Date.now() - ui.exSaved.at < 8000) card.append(h("div", { class: "notice", role: "status" }, `${fmtDay(ui.exSaved.date)} saved as excused. Your streak keeps going.`));
         card.append(ui.ex && !ui.ex.editing ? excuseForm()
           : h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => { openExcuse(t, false); render(); } }, "Couldn't exercise? Log an excused day")));
       }
       card.append(starPicker(f));
-      const tg = timeGoal(f.activity), sg = stepsGoalFor(f.activity);
+      const sg = formGoal(f.activity, "steps"), box = logBoxes(f);
+      // under a box: that exercise's goal for the measure, and how much is already logged toward it
+      const goalHint = (metric, field, goalTxt, fmt) => { const g = formGoal(f.activity, metric); if (!g) return null; const wk = g.period === "week";
+        return h("span", { class: "hint" }, `${wk ? "Weekly" : "Daily"} goal ${goalTxt(g.target)} · ${fmt(loggedToward(f.activity, field, f.date, wk, ui.editId))} already logged ${wk ? "that week" : f.date === t ? "today" : "that day"}`); };
       card.append(h("div", { class: "grid g2" },
-        h("div", { class: "field" }, h("label", { for: "f-date" }, "Date"), h("input", { id: "f-date", type: "date", value: f.date, max: addDays(t, 1), oninput: (e) => { f.date = e.target.value; } })),
-        h("div", { class: "field" }, h("label", { for: "f-km" }, "Distance (km)"), h("input", { id: "f-km", type: "number", inputmode: "decimal", min: "0", step: "0.01", placeholder: "e.g. 24.5", value: f.km, oninput: (e) => { f.km = e.target.value; } }),
-          kmGoalFor(f.activity) ? h("span", { class: "hint" }, `${kmGoalPer(f.activity) === "week" ? "Weekly" : "Daily"} goal ${+kmGoalFor(f.activity).toFixed(2)} km · ${fmtKm(kmOn(f.activity, f.date, ui.editId, kmGoalPer(f.activity)))} km already logged ${kmGoalPer(f.activity) === "week" ? "that week" : f.date === t ? "today" : "that day"}`) : null),
-        h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "e.g. 30 or 90", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), quickDur(f), /* Build 100: quick time buttons show for every exercise, time goal or not */
-          tg ? h("span", { class: "hint" }, timePer(f.activity) === "week" ? `Weekly goal ${fmtDuration(tg)} · ${fmtDuration(timeOnWeek(f.activity, f.date, ui.editId))} already logged that week` : `Daily goal ${fmtDuration(tg)} · ${fmtDuration(timeOn(f.activity, f.date, ui.editId))} already logged ${f.date === t ? "today" : "that day"}`) : null),
-        h("div", { class: "field" }, h("label", { for: "f-steps" }, "Steps"), h("input", { id: "f-steps", type: "number", inputmode: "numeric", min: "0", step: "1", placeholder: "e.g. 8000", value: f.steps || "", oninput: (e) => { f.steps = e.target.value; } }),
-          sg ? h("span", { class: "hint" }, `${stepsGoalPer(f.activity) === "week" ? "Weekly" : "Daily"} goal ${fmtSteps(sg)} steps · ${fmtSteps(stepsOn(f.activity, f.date, ui.editId, stepsGoalPer(f.activity)))} already logged ${stepsGoalPer(f.activity) === "week" ? "that week" : f.date === t ? "today" : "that day"}`) : null),
+        h("div", { class: "field" }, h("label", { for: "f-date" }, "Date"), h("input", { id: "f-date", type: "date", value: f.date, max: t, oninput: (e) => { f.date = e.target.value; } })),
+        box.km && h("div", { class: "field" }, h("label", { for: "f-km" }, "Distance (km)"), h("input", { id: "f-km", type: "number", inputmode: "decimal", min: "0", step: "0.01", placeholder: "e.g. 24.5", value: f.km, oninput: (e) => { f.km = e.target.value; } }),
+          goalHint("km", "km", (v) => `${+v.toFixed(2)} km`, (v) => fmtKm(v) + " km")),
+        box.dur && h("div", { class: "field" }, h("label", { for: "f-dur" }, "Time"), h("input", { id: "f-dur", type: "text", inputmode: "decimal", placeholder: "e.g. 30 or 90", value: f.dur, oninput: (e) => { f.dur = e.target.value; const hint = document.getElementById("f-dur-hint"); if (hint) hint.textContent = durHint(f.dur); } }), h("span", { class: "hint", id: "f-dur-hint" }, durHint(f.dur)), quickDur(f), /* Build 100: quick time buttons show for every exercise, time goal or not */
+          goalHint("hours", "min", (v) => fmtDuration(v * 60), fmtDuration)),
+        box.steps && h("div", { class: "field" }, h("label", { for: "f-steps" }, "Steps"), h("input", { id: "f-steps", type: "number", inputmode: "numeric", min: "0", step: "1", placeholder: "e.g. 8000", value: f.steps || "", oninput: (e) => { f.steps = e.target.value; } }),
+          goalHint("steps", "steps", (v) => fmtSteps(v) + " steps", fmtSteps)),
         h("div", { class: "field" }, h("label", { for: "f-notes" }, "Notes"), h("input", { id: "f-notes", type: "text", maxlength: "500", placeholder: "Route, conditions…", value: f.notes, oninput: (e) => { f.notes = e.target.value; } }))));
       const save = h("button", { class: "btn primary", type: "button" }, editing ? "Save changes" : "Add session");
       save.addEventListener("click", async () => {
-        const km = f.km === "" ? null : parseFloat(f.km);
-        const min = parseFormMin(f.dur);
-        const steps = String(f.steps == null ? "" : f.steps).trim() === "" ? null : Number(f.steps);
+        // a box that isn't showing is never saved, even if something was typed before switching exercise
+        const km = !box.km || f.km === "" ? null : parseFloat(f.km);
+        const min = box.dur ? parseFormMin(f.dur) : null;
+        const steps = !box.steps || String(f.steps == null ? "" : f.steps).trim() === "" ? null : Number(f.steps);
         if (!isYmd(f.date)) { err.textContent = "Pick a date."; return; }
+        // Build 114: nothing can be logged for a day that hasn't happened yet
+        if (f.date > today()) { err.textContent = "That date is in the future. Pick today or an earlier day."; return; }
         if (km != null && (!isFinite(km) || km < 0)) { err.textContent = "Distance should be a number of km."; return; }
         if (min != null && !isFinite(min)) { err.textContent = "Time should be in minutes, like 30 or 90."; return; }
-        if (sg && steps == null) { err.textContent = `Add the steps. ${f.activity} has a steps goal of ${fmtSteps(sg)} a ${stepsGoalPer(f.activity)}.`; return; }
+        if (sg && steps == null) { err.textContent = `Add the steps. ${f.activity} has a steps goal of ${fmtSteps(sg.target)} a ${sg.period}.`; return; }
         if (steps != null && !(Number.isInteger(steps) && steps >= 0 && steps < 1000000)) { err.textContent = "Steps should be a whole number, like 8000."; return; }
-        if (km == null && min == null && !steps) { err.textContent = "Add a distance, a time or steps."; return; }
-        const mult = f.cond === "custom" ? parseFloat(f.mult) : 1;
-        if (f.cond === "custom" && !(mult >= 0.1 && mult <= 5)) { err.textContent = "Custom multiplier should be between 0.1 and 5."; return; }
+        if (km == null && min == null && !steps) { const need = [box.km && "a distance", box.dur && "a time", box.steps && "steps"].filter(Boolean); err.textContent = need.length === 1 ? `Add ${need[0] === "a time" ? "the time" : "the steps"}.` : `Add ${need.slice(0, -1).join(", ")} or ${need[need.length - 1]}.`; return; }
         const prev = ui.editId ? mine().get(ui.editId) : null;
-        const body = { date: f.date, activity: f.activity, km: km || null, min: min || null, steps: steps || null, cond: f.cond, mult, stars: f.stars || null, notes: f.notes.trim().slice(0, 500), source: prev ? prev.source : "manual", createdAt: prev ? prev.createdAt : Date.now() };
+        const body = { date: f.date, activity: f.activity, km: km || null, min: min || null, steps: steps || null, cond: prev ? prev.cond : "calm", mult: prev ? prev.mult : 1, stars: f.stars || null, notes: f.notes.trim().slice(0, 500), source: prev ? prev.source : "manual", createdAt: prev ? prev.createdAt : Date.now() };
         const already = findLogged(body, ui.editId);
         const sig = JSON.stringify([body.date, body.activity, body.km, body.min]);
         if (already && ui.formDupOk !== sig) {
@@ -1642,18 +1677,18 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         }
         ui.formDupOk = null;
         save.disabled = true; err.textContent = "";
-        try { await saveSession(ui.editId, body); ui.editId = null; ui.shot = null; const keep = { date: f.date, activity: f.activity }; ui.form = { ...newForm(), ...keep }; render(); }
+        try { await saveSession(ui.editId, body); ui.editId = null; ui.shot = null; const keep = { date: f.date, activity: f.activity }; ui.form = { ...newForm(), ...keep }; editDone(); }
         catch (e) { save.disabled = false; err.textContent = "Couldn't save that session."; writeFailed(e); }
       });
       const warn = h("div", { class: "notice warn hidden", role: "alert" });
       const btns = h("div", { class: "row" }, save);
       if (editing) {
-        btns.append(h("button", { class: "btn", type: "button", onclick: () => { ui.editId = null; ui.form = newForm(); render(); } }, "Cancel"));
+        btns.append(h("button", { class: "btn", type: "button", onclick: () => { ui.editId = null; ui.form = newForm(); editDone(); } }, "Cancel"));
         const del = h("button", { class: "btn danger", type: "button", style: "margin-left:auto" }, "Delete");
         del.addEventListener("click", async () => {
           if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Confirm delete"; return; }
           del.disabled = true;
-          try { await db.doc(`sessions/${me}/items/${ui.editId}`).delete(); ui.editId = null; ui.form = newForm(); render(); } catch (e) { writeFailed(e); }
+          try { await db.doc(`sessions/${me}/items/${ui.editId}`).delete(); ui.editId = null; ui.form = newForm(); editDone(); } catch (e) { writeFailed(e); }
         });
         btns.append(del);
       }
@@ -1663,20 +1698,18 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (dailyCard) main.prepend(dailyCard);
     // Build 53: with a daily goal and a weekly goal, both cards show (the weekly one no longer disappears)
     if (dailyCard && dg) { const wg = combineGoals(targetGoals().filter(x => x.period === "week")); if (wg) dailyCard.after(weeklySummary(list, wg, t)); }
-    // Build 67: the 7 Day Streak is always the first card on the Today tab
-    if (s7Card) main.prepend(s7Card);
-    // Build 106: Key Milestones is the first card on the Results tab, above Streak Days
-    if (!addOnly) main.prepend(keyMilestonesCard(list));
-    // Build 89: the History tab's cards (Key Milestones, Your sessions) now sit at the bottom of the Today tab
-    if (!addOnly) viewHistory(main);
+    // Results tab, top to bottom: Key Milestones, the target cards, then Totals by activity and Your sessions
+    if (!addOnly) {
+      const top = document.createDocumentFragment();
+      top.append(keyMilestonesCard(list));
+      main.prepend(top);
+      viewHistory(main);
+    }
   }
 
-  // Build 51: Key Milestones is a compact table. km and time are the same size. Build 58: Steps column added.
-  // Build 68: moved from the Today tab to the top of the History tab
+  // Key Milestones: first card on the Results tab. Build 122: one row per exercise, one column per period
   function keyMilestonesCard(list) {
     const t = today();
-    const tt = totals(list, t, t), tw = totals(list, ...periodRange("week", t)), tm = totals(list, ...periodRange("month", t));
-    const tpm = totals(list, ...periodRange("month", addDays(t.slice(0, 8) + "01", -1))); // Build 76: last calendar month
     const st = streaks(list.map(s => s.date), t);
     const dg = dailyGoal();
     const ts = dg ? targetStreaks(list, dg, t) : null;
@@ -1689,27 +1722,30 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     // Build 97: Last 6 months and Last 12 months run up to today (e.g. 15 Jun 2026 – 14 Dec 2026)
     const monthsBack = (n) => { const d = parseYmd(t), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() - n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return addDays(ymd(d), 1); };
     const r6 = [monthsBack(6), t], r12 = [monthsBack(12), t];
-    const yrRange = ([a, b]) => `${msD(a, { day: "numeric", month: "short", year: "numeric" })} – ${msD(b, { day: "numeric", month: "short", year: "numeric" })}`;
-    const msRow = (k, dates, tot) => h("tr", null, h("th", { scope: "row" }, k, h("span", { class: "msdate" }, dates)), h("td", null, fmtKm(tot.km)), h("td", null, tot.steps ? fmtSteps(tot.steps) : "–"), h("td", null, fmtDuration(tot.min)));
+    const since = ([a]) => `from ${msD(a, { day: "numeric", month: "short", year: "numeric" })}`;
+    // Build 122: one row per exercise, one column per period, so it's clear what was done. Each box shows only what was logged.
+    const cols = [["Today", [t, t], msD(t, { weekday: "short", day: "numeric", month: "short" })], ["This week", periodRange("week", t), msRange(periodRange("week", t))], ["This month", periodRange("month", t), msRange(periodRange("month", t))],
+      ["Last month", pmRange, msRange(pmRange)], ["6 months", r6, since(r6)], ["12 months", r12, since(r12)]];
+    const acts = actsIn(list).filter(x => list.some(s => s.activity === x && cols.some(([, [a, b]]) => s.date >= a && s.date <= b)));
+    const amounts = (x) => { const v = [x.km ? `${fmtKm(x.km)} km` : "", x.steps ? `${fmtSteps(x.steps)} steps` : "", x.min ? fmtDuration(x.min) : ""].filter(Boolean); return v.length ? v : x.sessions ? [`${x.sessions} done`] : []; };
+    const table = !acts.length ? h("div", { class: "empty" }, "Your exercises show here once you log a session.") : h("table", { class: "kmx", role: "table", "aria-label": "Key Milestones by exercise" },
+      h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, h("th", { role: "columnheader", scope: "col", class: "kmn" }, "Exercise"), cols.map(([k, , d]) => h("th", { role: "columnheader", scope: "col" }, k, h("small", null, d))))),
+      h("tbody", { role: "rowgroup" }, acts.map(a => h("tr", { role: "row", style: `--ac:${acol(a)}` }, h("th", { role: "rowheader", scope: "row", class: "kmn" }, h("span", { class: "dot" }), a),
+        cols.map(([k, rg]) => { const v = amounts(totals(list, ...rg, a)); return h("td", { role: "cell", class: v.length ? "" : "nil" }, h("small", { class: "ph", "aria-hidden": "true" }, k), v.length ? v.map(x => h("b", null, x)) : "–"); })))));
     const msDays = (n) => `${n} ${n === 1 ? "day" : "days"}`;
     const msStreak = ts
       ? h("p", { class: "msline" }, h("b", null, `Target streak ${msDays(ts.current)}`), ` · ${ts.hitToday || !ts.current ? `Best ${ts.best}` : "Hit today's target to keep it going"}`)
       : h("p", { class: "msline" }, h("b", null, `Streak ${msDays(st.current)}`), ` · ${st.loggedToday || !st.current ? `Best ${st.best}` : "Log today to keep it going"}`);
-    return h("div", { class: "card" }, h("h2", null, "Key Milestones"),
-      h("table", { class: "t ms" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Period"), h("th", { scope: "col" }, "km"), h("th", { scope: "col" }, "Steps"), h("th", { scope: "col" }, "Time"))),
-        h("tbody", null, msRow("Today", msD(t, { weekday: "short", day: "numeric", month: "short" }), tt), msRow("This week", msRange(periodRange("week", t)), tw), msRow("This month", msRange(periodRange("month", t)), tm), msRow("Last month", msRange(pmRange), tpm), msRow("Last 6 months", yrRange(r6), totals(list, ...r6)), msRow("Last 12 months", yrRange(r12), totals(list, ...r12)))),
-      msStreak);
+    return h("div", { class: "card kmcard" }, h("h2", null, "Key Milestones"), table, msStreak);
   }
 
-  // Build 65: the session list has its own History tab (the Log tab is now called Today)
+  // the bottom of the Results tab: Totals by activity, then Your sessions with its filters
   function viewHistory(main) {
     const list = [...mine().values()];
-    // Build 106: Key Milestones moved to the top of the Results tab (see viewLog)
-    main.append(totalsCard(list)); // Build 92: Totals by activity moved from Goals/Stats to Results, just above Your sessions
-    const openAllWeeks = () => { ui.openWeeks = new Set(list.map(s => weekStart(s.date))); };
+    main.append(totalsCard(list));
     const card = h("div", { class: "card" }, h("h2", null, "Your sessions", h("span", { class: "right" }, `${list.length} logged`)));
     if (!ready) card.append(h("div", { class: "empty" }, "Loading your sessions…"));
-    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one on the Log tab, or bring in your MapMy history from the Import tab."));
+    else if (!list.length) card.append(h("div", { class: "empty" }, "No sessions yet. Add one on the Log tab, or bring in your MapMy history from the Import/Export tab."));
     else {
       // Build 79: filter by exercise and dates (from the GitHub copy). Kept while the app is open; Reset clears them.
       const t = today();
@@ -1761,9 +1797,9 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
           body.append(h("div", { class: "day" },
             h("div", { class: "dayhead" }, h("b", null, fmtDay(d)), h("span", { class: "tot" }, `${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`)),
             items.map(([id, s]) => h("button", { class: "entry", type: "button", style: `--ac:${acol(s.activity)}`, disabled: !canWrite, "aria-label": `Edit ${s.activity} on ${fmtDay(d)}`,
-              onclick: () => { ui.editId = id; ui.form = { date: s.date, activity: s.activity, km: s.km != null ? String(s.km) : "", dur: minutesToForm(s.min), steps: s.steps != null ? String(s.steps) : "", notes: s.notes, cond: s.cond, mult: s.cond === "custom" ? String(s.mult) : "", stars: s.stars || null }; view = "add"; location.hash = "#add"; render(); scrollToForm(); } },
+              onclick: () => editSession(id, s) },
               h("span", { class: "dot" }),
-              h("span", { style: "min-width:0" }, h("div", { class: "name" }, s.activity, condLabel(s) ? h("span", { class: "cond" }, condLabel(s)) : null, s.stars ? h("span", { class: "rstars", "aria-label": `${s.stars} of 5 stars` }, starTxt(s.stars)) : null), s.notes ? h("div", { class: "note" }, s.notes) : null),
+              h("span", { style: "min-width:0" }, h("div", { class: "name" }, s.activity, s.stars ? h("span", { class: "rstars", "aria-label": `${s.stars} of 5 stars` }, starTxt(s.stars)) : null), s.notes ? h("div", { class: "note" }, s.notes) : null),
               h("span", { class: "nums" }, h("div", null, s.km != null ? `${fmtKm(s.km)} km` : "", s.km != null && s.min != null ? " · " : "", s.min != null ? fmtDuration(s.min) : "", s.steps ? (s.km != null || s.min != null ? " · " : "") + fmtSteps(s.steps) + " steps" : ""), h("div", { class: "p" }, pace(s.activity, s.km, s.min)))))));
         }
         card.append(h("div", { class: "wkgrp" },
@@ -1838,7 +1874,6 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   function viewStats(main) {
     const list = [...mine().values()]; const t = today();
     if (ready && me) {
-      // Build 93: the Streak Days card shows on the Results tab only (it was on Goals/Stats too)
       main.append(...[timeGoalsCard(), stepsGoalsCard(), distBadgeCard()].filter(Boolean));
     }
 
@@ -1872,29 +1907,41 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     } catch { box.replaceWith(h("div", { class: "empty" }, "The chart couldn't be drawn.")); }
   }
 
-  // Build 44: time goal targets are typed in minutes (10 = 10 min, 30 = 30 min, 60 = 1 hour) and saved as hours, so older goals still work
   // Build 84: exercise days are picked on each goal; nothing is picked to start with
   function dayPicker(id, d) {
     if (!Array.isArray(d.days)) d.days = [];
-    return h("div", { class: "field" }, h("span", { class: "lbl", id }, "Exercise days"),
-      h("div", { class: "chips", role: "group", "aria-labelledby": id }, DAY_SHORT.map((l, i) => h("button", { type: "button", class: "chip", "aria-pressed": String(d.days.includes(i)),
-        onclick: () => { d.days = d.days.includes(i) ? d.days.filter(x => x !== i) : [...d.days, i].sort((a, b) => a - b); render(); } }, l))),
-      h("span", { class: "hint" }, d.days.length ? `${daysTxt(d.days)}. Do every planned day, to earn this goal's Streak Days badge.` : "Pick at least one day. Nothing is picked to start with."));
+    // Build 119: a tap updates only that day's button, so the page isn't rebuilt between taps and quick taps on several days all count
+    const txt = () => (d.days.length ? `Picked: ${daysTxt(d.days)}. Do every planned day to earn this goal's Streak Days badge.` : "Tap every day you plan to exercise. You can pick more than one.");
+    const hint = h("span", { class: "hint", role: "status" }, txt());
+    return h("div", { class: "field" }, h("span", { class: "lbl", id }, "Exercise days (pick one or more)"),
+      h("div", { class: "chips daychips", role: "group", "aria-labelledby": id }, DAY_SHORT.map((l, i) => h("button", { type: "button", class: "chip", "aria-pressed": String(d.days.includes(i)),
+        onmousedown: (e) => e.preventDefault(), // Build 125: keeps the number keyboard open, so the page doesn't move and taps on the days don't miss
+        onclick: (e) => { d.days = d.days.includes(i) ? d.days.filter(x => x !== i) : [...d.days, i].sort((a, b) => a - b); e.currentTarget.setAttribute("aria-pressed", String(d.days.includes(i))); hint.textContent = txt(); } }, l))),
+      hint);
   }
   const minsHint = (v) => { const n = parseFloat(v); return isFinite(n) && n >= 1 ? `= ${fmtDuration(Math.round(n))}` : "Whole minutes, like 30 or 90"; };
+  // Build 44: time goal targets are typed in minutes (10 = 10 min, 60 = 1 hour) and saved as hours, so older goals still work.
+  // Returns { n: the target to save } or { e: what to fix }
+  function readTarget(raw, metric) {
+    let n = parseFloat(raw);
+    if (!isFinite(n) || n <= 0) return { e: "Enter a target above zero." };
+    if (metric === "sessions" || metric === "steps") n = Math.max(1, Math.round(n));
+    if (metric === "hours") { n = Math.round(n); if (n < 1) return { e: "Enter at least 1 minute." }; n = n / 60; }
+    return { n };
+  }
+  const openGoalEdit = (g) => { ui.goalEdit = { id: g.id, activity: g.activity, metric: g.metric, period: g.period, target: String(g.metric === "hours" ? Math.round(g.target * 60) : g.target), days: [...g.days] }; render(); };
   function viewGoals(main) {
-    const list = [...mine().values()]; const t = today(); const goals = myGoals();
+    const goals = myGoals();
 
     const card = h("div", { class: "card" }, h("h2", null, "Your goals"));
     if (ui.goalMsg && Date.now() - ui.goalMsg.at < 8000) card.append(h("div", { class: "notice ok", role: "status" }, ui.goalMsg.text));
     if (!goals.length) card.append(h("div", { class: "empty" }, "No goals yet. Set one below, like 100 km of riding a week."));
     for (const g of goals) {
       const gEl = h("div", { class: "goal", style: `--ac:${g.activity === "All" ? "var(--accent)" : acol(g.activity)}` },
-        h("div", { class: "top" }, h("b", null, `${g.activity === "All" ? "All activities" : g.activity}: ${metricFmt(g.target, g.metric)} a ${g.period}`, g.metric === "wkm" ? h("span", { class: "wtag" }, "weighted") : null),
-          null),
+        h("div", { class: "top" }, h("b", null, `${g.activity === "All" ? "All activities" : g.activity}: ${metricFmt(g.target, g.metric)} a ${g.period}`, g.metric === "wkm" ? h("span", { class: "wtag" }, "weighted") : null)),
         // Build 101: Setup shows only the goal details (target, exercise days, Edit/Remove); progress bars and km to go live on Results and Trends
         h("div", { class: "row small muted" }, h("span", null, g.days.length ? `Exercise days: ${daysTxt(g.days)}` : "No exercise days picked yet. Tap Edit to pick them for Streak Days."),
-          canWrite ? h("button", { class: "btn ghost sm", type: "button", style: "margin-left:auto", onclick: () => { ui.goalEdit = { id: g.id, activity: g.activity, metric: g.metric, period: g.period, target: String(g.metric === "hours" ? Math.round(g.target * 60) : g.target), days: [...g.days] }; render(); } }, "Edit") : null,
+          canWrite ? h("button", { class: "btn ghost sm", type: "button", style: "margin-left:auto", onclick: () => openGoalEdit(g) }, "Edit") : null,
           canWrite ? h("button", { class: "btn ghost sm", type: "button", onclick: async (e) => { e.target.disabled = true; try { await saveGoals(goals.filter(x => x.id !== g.id)); } catch (er) { writeFailed(er); } } }, "Remove") : null));
       card.append(gEl);
       if (canWrite && ui.goalEdit && ui.goalEdit.id === g.id) {
@@ -1902,24 +1949,22 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         // If the edited goal now matches another of your goals, that other one is replaced, so there's never a second copy.
         const ge = ui.goalEdit; const eErr = h("div", { class: "err" });
         const clash = goals.find(x => x.id !== g.id && x.activity === ge.activity && x.metric === ge.metric && x.period === ge.period);
-        const saveT = h("button", { class: "btn primary sm", type: "button" }, "Save changes");
+        const saveT = h("button", { class: "btn primary sm", type: "button", onmousedown: (e) => e.preventDefault() }, "Save changes");
         saveT.addEventListener("click", async () => {
-          let nt = parseFloat(ge.target);
-          if (!isFinite(nt) || nt <= 0) { eErr.textContent = "Enter a target above zero."; return; }
-          if (ge.metric === "sessions" || ge.metric === "steps") nt = Math.max(1, Math.round(nt));
-          if (ge.metric === "hours") { nt = Math.round(nt); if (nt < 1) { eErr.textContent = "Enter at least 1 minute."; return; } nt = nt / 60; }
+          const pt = readTarget(ge.target, ge.metric); if (pt.e) { eErr.textContent = pt.e; return; }
           if (!ge.days || !ge.days.length) { eErr.textContent = "Pick at least one exercise day."; return; }
-          const edited = { ...g, activity: ge.activity, metric: ge.metric, period: ge.period, target: nt, days: ge.days };
+          const edited = { ...g, activity: ge.activity, metric: ge.metric, period: ge.period, target: pt.n, days: ge.days };
           const next = goals.filter(x => !clash || x.id !== clash.id).map(x => x.id === g.id ? edited : x);
           saveT.disabled = true;
           try {
             await saveGoals(next);
-            ui.goalMsg = { at: Date.now(), text: `Updated: ${goalName(g)} ${metricFmt(g.target, g.metric)} a ${g.period} → ${goalName(edited)} ${metricFmt(nt, edited.metric)} a ${edited.period}.${clash ? " It replaced your other goal for the same thing." : ""}` };
+            ui.goalMsg = { at: Date.now(), text: `Updated: ${goalName(g)} ${metricFmt(g.target, g.metric)} a ${g.period} → ${goalName(edited)} ${metricFmt(pt.n, edited.metric)} a ${edited.period}.${clash ? " It replaced your other goal for the same thing." : ""}` };
             ui.goalEdit = null; ui.goalForm = null; render();
           } catch (er) { saveT.disabled = false; eErr.textContent = "Couldn't save the goal."; writeFailed(er); }
         });
         const unit = ge.metric === "wkm" ? "goal km" : ge.metric === "km" ? "km" : ge.metric === "hours" ? "minutes" : ge.metric === "steps" ? "steps" : "sessions";
         card.append(h("div", { class: "exform" }, h("div", { class: "lbl" }, "Edit goal"),
+          periodPick(ge),
           h("div", { class: "grid g2" },
             h("div", { class: "field" }, h("label", { for: "ge-act" }, "Activity"), h("select", { id: "ge-act", onchange: (e) => { ge.activity = e.target.value; render(); } }, [...new Set(["All", ...ACTIVITIES, ge.activity])].map(a => h("option", { value: a, selected: a === ge.activity }, a === "All" ? "All activities" : a)))),
             h("div", { class: "field" }, h("label", { for: "ge-met" }, "Measure"), h("select", { id: "ge-met", onchange: (e) => { ge.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["steps", "Steps"], ...(ge.metric === "sessions" ? [["sessions", "Sessions"]] : [])].map(([k, l]) => h("option", { value: k, selected: k === ge.metric }, l)))),
@@ -1927,8 +1972,6 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
               h("input", { id: "ge-tgt", type: "number", inputmode: "decimal", min: "0", step: ge.metric === "sessions" || ge.metric === "hours" || ge.metric === "steps" ? "1" : "0.5", value: ge.target, oninput: (e) => { ge.target = e.target.value; const x = document.getElementById("ge-tgt-hint"); if (x) x.textContent = minsHint(ge.target); } }),
               ge.metric === "hours" ? h("span", { class: "hint", id: "ge-tgt-hint" }, minsHint(ge.target)) : null)),
           dayPicker("ge-days", ge),
-          ge.period !== "week" ? h("div", { class: "notice" }, `This is a ${ge.period === "day" ? "daily" : "monthly"} target and stays that way unless you switch it. New goals are weekly. `,
-            h("button", { class: "btn sm", type: "button", onclick: () => { ge.period = "week"; render(); } }, "Switch to weekly")) : null,
           clash ? h("div", { class: "notice" }, `You already have ${goalName(clash)}: ${metricFmt(clash.target, clash.metric)} a ${clash.period}. Saving will replace it with this one, not keep both.`) : null,
           h("div", { class: "row" }, saveT, h("button", { class: "btn sm", type: "button", onclick: () => { ui.goalEdit = null; render(); } }, "Cancel")), eErr));
       }
@@ -1936,64 +1979,43 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     main.append(card);
 
     if (canWrite && me) {
-      const f = ui.goalForm || (ui.goalForm = { activity: "All", metric: "wkm", period: "week", target: "", dayTarget: "", days: [] });
+      const f = ui.goalForm || (ui.goalForm = { activity: "All", metric: "wkm", period: "day", target: "", days: [] }); // Build 124: starts on A day
       if (!Array.isArray(f.days)) f.days = [];
-      if (f.dayTarget == null) f.dayTarget = "";
-      f.period = "week"; // Build 85: every new goal is a weekly target (Mon–Sun); exercise days pick which days count
-      // Build 99: Set a goal also takes a Target a day, next to Target a week. Fill in either or both; each saves its own goal.
+      // Build 118: a goal is either for a day or for a week (one choice, one target). One goal per exercise and measure,
+      // so choosing the other one switches the goal you have instead of adding a second.
       const err = h("div", { class: "err" });
-      const kindOf = (per) => (x) => x.activity === f.activity && x.metric === f.metric && x.period === per;
-      const sameKind = kindOf("week");
-      const same = goals.find(sameKind), sameDay = goals.find(kindOf("day"));
-      const hasW = String(f.target).trim() !== "", hasD = String(f.dayTarget).trim() !== "";
-      const add = h("button", { class: "btn primary", type: "button" }, (hasW && same) || (hasD && sameDay) ? "Update goal" : "Add goal");
-      const readTarget = (raw) => {
-        let n = parseFloat(raw);
-        if (!isFinite(n) || n <= 0) return { e: "Enter a target above zero." };
-        if (f.metric === "sessions" || f.metric === "steps") n = Math.max(1, Math.round(n));
-        if (f.metric === "hours") { n = Math.round(n); if (n < 1) return { e: "Enter at least 1 minute." }; n = n / 60; }
-        return { n };
-      };
+      const sameKind = (x) => x.activity === f.activity && x.metric === f.metric && (x.period === "day" || x.period === "week");
+      const olds = goals.filter(sameKind), same = olds.find(x => x.period === f.period) || olds[0];
+      const add = h("button", { class: "btn primary", type: "button", onmousedown: (e) => e.preventDefault() }, same ? "Update goal" : "Add goal");
       add.addEventListener("click", async () => {
-        const wantW = String(f.target).trim() !== "", wantD = String(f.dayTarget).trim() !== "";
-        if (!wantW && !wantD) { err.textContent = "Enter a target a week, a target a day, or both."; return; }
-        const parts = [];
-        if (wantW) { const r = readTarget(f.target); if (r.e) { err.textContent = "Target a week: " + r.e; return; } parts.push({ period: "week", target: r.n }); }
-        if (wantD) { const r = readTarget(f.dayTarget); if (r.e) { err.textContent = "Target a day: " + r.e; return; } parts.push({ period: "day", target: r.n }); }
+        if (String(f.target).trim() === "") { err.textContent = `Enter a target a ${f.period}.`; return; }
+        const pt = readTarget(f.target, f.metric); if (pt.e) { err.textContent = pt.e; return; }
         if (!f.days.length) { err.textContent = "Pick at least one exercise day."; return; }
-        let next = goals; const msgs = []; let stamp = Date.now();
-        for (const pt of parts) {
-          const sk = kindOf(pt.period), old = next.find(sk);
-          if (!old && next.length >= 30) { err.textContent = "That's the most goals you can have. Remove one first."; return; }
-          // Same activity + period + measure replaces the old goal (and any older duplicates), so there's only ever one.
-          next = old ? next.filter(x => !sk(x) || x.id === old.id).map(x => x.id === old.id ? { ...x, target: pt.target, days: f.days } : x)
-            : [...next, cleanGoal({ id: String(stamp++), activity: f.activity, metric: f.metric, period: pt.period, target: pt.target, days: f.days })];
-          msgs.push(old ? `Updated: ${goalName(old)} ${metricFmt(old.target, old.metric)} → ${metricFmt(pt.target, old.metric)} a ${pt.period}.` : `Added: ${goalName(f)} ${metricFmt(pt.target, f.metric)} a ${pt.period}.`);
-        }
+        if (!same && goals.length >= 30) { err.textContent = "That's the most goals you can have. Remove one first."; return; }
+        const next = same ? goals.filter(x => !sameKind(x) || x.id === same.id).map(x => x.id === same.id ? { ...x, period: f.period, target: pt.n, days: f.days } : x)
+          : [...goals, cleanGoal({ id: String(Date.now()), activity: f.activity, metric: f.metric, period: f.period, target: pt.n, days: f.days })];
+        const now = `${metricFmt(pt.n, f.metric)} a ${f.period}`;
+        const msg = same ? `Updated: ${goalName(f)} ${olds.map(x => `${metricFmt(x.target, x.metric)} a ${x.period}`).join(" and ")} → ${now}.` : `Added: ${goalName(f)} ${now}.`;
         add.disabled = true;
         try {
           await saveGoals(next);
-          ui.goalMsg = { at: Date.now(), text: msgs.join(" ") };
+          ui.goalMsg = { at: Date.now(), text: msg };
           ui.goalForm = null; ui.goalEdit = null; render();
-        }
-        catch (e) { add.disabled = false; err.textContent = "Couldn't save the goal."; writeFailed(e); }
+        } catch (e) { add.disabled = false; err.textContent = "Couldn't save the goal."; writeFailed(e); }
       });
       const tgtMode = f.metric === "hours" || f.metric === "sessions" || f.metric === "steps" ? "numeric" : "decimal";
       const tgtStep = f.metric === "sessions" || f.metric === "hours" || f.metric === "steps" ? "1" : "0.5";
       main.append(h("div", { class: "card" }, h("h2", null, "Set a goal"),
+        periodPick(f),
         h("div", { class: "grid g2" },
           h("div", { class: "field" }, h("label", { for: "g-act" }, "Activity"), h("select", { id: "g-act", onchange: (e) => { f.activity = e.target.value; render(); } }, ["All", ...ACTIVITIES].map(a => h("option", { value: a, selected: a === f.activity }, a === "All" ? "All activities" : a)))),
           h("div", { class: "field" }, h("label", { for: "g-met" }, "Measure"), h("select", { id: "g-met", onchange: (e) => { f.metric = e.target.value; render(); } }, [["wkm", "Goal km (weighted)"], ["km", "Distance (km)"], ["hours", "Time (minutes)"], ["steps", "Steps"]].map(([k, l]) => h("option", { value: k, selected: k === f.metric }, l)))),
-          h("div", { class: "field" }, h("label", { for: "g-tgt" }, f.metric === "hours" ? "Target (minutes a week)" : "Target a week"), h("input", { id: "g-tgt", type: "number", inputmode: tgtMode, min: "0", step: tgtStep, placeholder: f.metric === "wkm" ? "e.g. 15" : f.metric === "km" ? "e.g. 100" : f.metric === "hours" ? "e.g. 300" : f.metric === "steps" ? "e.g. 70000" : "e.g. 4", value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
-            f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null),
-          h("div", { class: "field" }, h("label", { for: "g-dtgt" }, f.metric === "hours" ? "Target (minutes a day)" : "Target a day"), h("input", { id: "g-dtgt", type: "number", inputmode: tgtMode, min: "0", step: tgtStep, placeholder: f.metric === "wkm" ? "e.g. 3" : f.metric === "km" ? "e.g. 15" : f.metric === "hours" ? "e.g. 30" : f.metric === "steps" ? "e.g. 10000" : "e.g. 1", value: f.dayTarget, oninput: (e) => { f.dayTarget = e.target.value; const x = document.getElementById("g-dtgt-hint"); if (x) x.textContent = minsHint(f.dayTarget); } }),
-            f.metric === "hours" ? h("span", { class: "hint", id: "g-dtgt-hint" }, minsHint(f.dayTarget)) : null)),
-        h("p", { class: "hint", style: "margin:0" }, "Fill in a target a week, a target a day, or both. Each one is saved as its own goal for the same exercise days."),
+          h("div", { class: "field" }, h("label", { for: "g-tgt" }, `Target (${{ hours: "minutes", steps: "steps", km: "km", wkm: "goal km" }[f.metric] || "sessions"} a ${f.period})`), h("input", { id: "g-tgt", type: "number", inputmode: tgtMode, min: "0", step: tgtStep, placeholder: "e.g. " + ({ wkm: [3, 15], km: [15, 100], hours: [30, 150], steps: [10000, 70000] }[f.metric] || [1, 4])[f.period === "day" ? 0 : 1], value: f.target, oninput: (e) => { f.target = e.target.value; const x = document.getElementById("g-tgt-hint"); if (x) x.textContent = minsHint(f.target); } }),
+            f.metric === "hours" ? h("span", { class: "hint", id: "g-tgt-hint" }, minsHint(f.target)) : null)),
         dayPicker("g-days", f),
-        f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m. A daily time target shows on the Results card under your distance target. Reaching either one counts the day.") : null,
+        f.metric === "hours" ? h("p", { class: "hint", style: "margin:0" }, "Enter minutes: 10 = 10 min, 30 = 30 min, 60 = 1 hour, 90 = 1h 30m.") : null,
         f.metric === "wkm" ? h("p", { class: "hint", style: "margin:0" }, "Goal km are weighted: actual km × activity weight. Set the weights in Goal km weighting below.") : null,
-        same && hasW ? h("div", { class: "notice" }, `You already have ${goalName(same)}: ${metricFmt(same.target, same.metric)} a week. Saving will update it to the new target, not add a second goal.`) : null,
-        sameDay && hasD ? h("div", { class: "notice" }, `You already have ${goalName(sameDay)}: ${metricFmt(sameDay.target, sameDay.metric)} a day. Saving will update it to the new target, not add a second goal.`) : null,
+        same ? h("div", { class: "notice" }, `You already have ${goalName(same)}: ${olds.map(x => `${metricFmt(x.target, x.metric)} a ${x.period}`).join(" and ")}. Saving will change it to this goal a ${f.period}, not add a second one.`) : null,
         h("div", { class: "row" }, add), err));
       main.append(textSizeCard());
       main.append(celebrationCard());
@@ -2003,6 +2025,14 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       main.append(deleteAllCard());
       if (ui.scrollTypes) { ui.scrollTypes = false; setTimeout(() => { const el = document.getElementById("types"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); }
     }
+  }
+
+  // Build 118: Goal for a day / a week, on Set a goal and Edit goal. An older monthly goal stays monthly until one is picked.
+  function periodPick(o) {
+    return h("div", { class: "field" }, h("span", { class: "lbl" }, "Goal for"),
+      h("div", { class: "seg", role: "group", "aria-label": "Goal for" }, [["day", "A day"], ["week", "A week"], ...(o.period === "month" ? [["month", "A month"]] : [])].map(([k, l]) =>
+        h("button", { type: "button", "data-per": (o.id ? "edit-" : "new-") + k, "aria-pressed": String(o.period === k), onclick: () => { o.period = k; render(); const b = document.querySelector(`[data-per="${(o.id ? "edit-" : "new-") + k}"][aria-pressed="true"]`); if (b) b.focus({ preventScroll: true }); } }, l))),
+      h("span", { class: "hint" }, o.period === "day" ? "Reach the target on each exercise day." : o.period === "week" ? "Everything from Monday to Sunday adds up to the target." : "Everything in the calendar month adds up to the target."));
   }
 
   // ----- daily target summary -----
@@ -2023,7 +2053,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     return h("div", { class: "breakdown" }, g.parts.map(p => { const v = metricVal(totals(list, from, to, p.activity), p.metric); const ok = v >= p.target - 1e-9;
       return h("span", null, h("span", { class: "dot", style: `--ac:${acol(p.activity)};margin-right:5px;width:8px;height:8px` }), h("b", null, p.activity), ` ${shortVal(v, p.metric).replace(" goal km", "")} of ${shortVal(p.target, p.metric)}${ok ? " ✓" : ""}`); }));
   }
-  // Build 57: steps goals have their own card on the Stats tab; they never take over the Log target cards or your rank
+  // Build 57: steps goals have their own card on the Trends tab; they never take over the Results target cards or your rank
   const targetGoals = () => myGoals().filter(g => g.metric !== "steps");
   function dailyGoal() {
     const gs = targetGoals().filter(g => g.period === "day");
@@ -2155,7 +2185,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       return card;
     }
     const sel = ui.dayPick && ui.dayPick >= weekStart(t) && ui.dayPick <= t ? ui.dayPick : t;
-    const v = dayVal(list, sel, g), tot = totals(list, sel, sel, g.activity);
+    const v = dayVal(list, sel, g);
     const tg = dayTimeGoal(g), tv = tg ? dayVal(list, sel, tg) : 0, tDone = !!tg && tv >= tg.target - 1e-9;
     const kDone = v >= g.target - 1e-9, done = kDone || tDone;
     const scale = Math.max(g.target, v) || 1;
@@ -2168,7 +2198,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       for (const [a, x] of partsFor(list, sel, tg)) tf.append(h("span", { style: `width:${100 * x / tsc}%;background:${acol(a)}`, title: `${a}: ${tdur(x)}` }));
       tBar.append(tf, h("div", { class: "dmark" + (tg.target / tsc >= 0.9 ? " end" : ""), style: `left:${100 * tg.target / tsc}%` }, h("span", null, (Math.round(tg.target * 60) % 60 ? tdur(tg.target) : Math.round(tg.target) + "h"))));
     }
-    const addTime = () => { ui.goalForm = { activity: Array.isArray(g.activity) ? "All" : g.activity, metric: "hours", period: "week", target: "", days: [] }; location.hash = "#goals"; setTimeout(() => { const el = document.getElementById("g-tgt"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } }, 150); };
+    const addTime = () => { ui.goalForm = { activity: Array.isArray(g.activity) ? "All" : g.activity, metric: "hours", period: "day", target: "", days: [] }; location.hash = "#goals"; setTimeout(() => { const el = document.getElementById("g-tgt"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } }, 150); };
     const bar = h("div", { class: "dbar" + (kDone ? " hit" : ""), role: "progressbar", "aria-valuenow": String(Math.round(v * 10) / 10), "aria-valuemin": "0", "aria-valuemax": String(g.target), "aria-label": `${shortVal(v, g.metric)} of ${shortVal(g.target, g.metric)}` });
     const fill = h("div", { class: "dfill" });
     for (const [a, x] of partsFor(list, sel, g)) fill.append(h("span", { style: `width:${100 * x / scale}%;background:${acol(a)}`, title: `${a}: ${shortVal(x, g.metric)}` }));
@@ -2225,31 +2255,31 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       h("div", { class: "axtube" }, ticks.map(v => h("span", { class: "tick" + (v === tgtV ? " tgt" : ""), style: `bottom:${100 * v / scale}%` }, fmt(v)))),
       h("span", { class: "wlbl" }, unit[0]), h("span", { class: "wdate" }, unit[1] || " "));
     if (mode === "goal") {
-    const pair = g.metric === "wkm"; // show actual km (by activity) beside weighted goal km (bright orange, striped)
-    const actuals = days.map(d => (d > t ? null : totals(list, d, d, g.activity).km));
-    const wScale = Math.max(g.target, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : [])) || 1;
-    // vertical scale: 0, the target, and the top of the scale when a day went well over
-    const ticks = [0, g.target]; if (wScale > g.target * 1.35) ticks.push(wScale);
-    const tickTxt = (v) => (g.metric === "hours" ? fmtDuration(v * 60) : g.metric === "sessions" ? String(Math.round(v)) : g.metric === "steps" ? fmtSteps(v) : String(+v.toFixed(1)));
-    const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : g.metric === "steps" ? ["steps", ""] : ["sess.", ""];
-    const axTube = h("div", { class: "axtube" }, ticks.map(v => h("span", { class: "tick" + (v === g.target ? " tgt" : ""), style: `bottom:${100 * v / wScale}%` }, tickTxt(v))));
-    strip.append(h("div", { class: "waxis", "aria-hidden": "true" }, h("span", { class: "wval" }, ""), axTube, h("span", { class: "wlbl" }, unit[0]), h("span", { class: "wdate" }, unit[1] || "\u00a0")));
-    days.forEach((d, i) => {
-      const val = vals[i]; const future = val == null; const hit = !future && dayHit(list, d, g, tg);
-      const col = h("button", { type: "button", class: "wday" + (d === sel ? " sel" : "") + (hit ? " hit" : "") + (future ? " future" : ""), disabled: future,
-        "aria-label": `${parseYmd(d).toLocaleDateString("en-AU", { weekday: "long" })}: ${future ? "not yet" : shortVal(val, g.metric) + (pair ? `, ${fmtKm(actuals[i])} km actual` : "") + (tg ? `, ${tdur(dayVal(list, d, tg))} time` : "") + (hit ? ", target hit" : "")}`, onclick: () => { ui.dayPick = d; render(); } });
-      const tube = h("div", { class: "tube" + (pair ? " pair" : "") });
-      if (!future && pair) {
-        const actBar = h("div", { class: "pbar pact", title: `${fmtKm(actuals[i])} km actual`, style: `height:${100 * actuals[i] / wScale}%` });
-        const acts = gActs(g, list).map(a => [a, totals(list, d, d, a).km]).filter(([, km]) => km > 0);
-        for (const [a, km] of acts) actBar.append(h("span", { title: `${a}: ${fmtKm(km)} km`, style: `height:${100 * km / (actuals[i] || 1)}%;background:${acol(a)}` }));
-        tube.append(actBar,
-          h("div", { class: "pbar pwgt", title: `${fmtKm(val)} goal km`, style: `height:${100 * val / wScale}%` }));
-      } else if (!future) { const f = h("div", { class: "tfill" }); for (const [a, x] of partsFor(list, d, g)) f.append(h("span", { style: `height:${100 * x / wScale}%;background:${acol(a)}` })); tube.append(f); }
-      tube.append(h("div", { class: "tmark", style: `bottom:${100 * g.target / wScale}%` }));
-      col.append(h("span", { class: "wval" }, future ? "" : hit ? "✓" : (val > 0 ? fmtKm(val) : "–")), tube, h("span", { class: "wlbl" }, parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3)), h("span", { class: "wdate" }, String(parseYmd(d).getDate())));
-      strip.append(col);
-    });
+      const pair = g.metric === "wkm"; // show actual km (by activity) beside weighted goal km (bright orange, striped)
+      const actuals = days.map(d => (d > t ? null : totals(list, d, d, g.activity).km));
+      const wScale = Math.max(g.target, ...vals.filter(x => x != null), ...(pair ? actuals.filter(x => x != null) : [])) || 1;
+      // vertical scale: 0, the target, and the top of the scale when a day went well over
+      const ticks = [0, g.target]; if (wScale > g.target * 1.35) ticks.push(wScale);
+      const tickTxt = (v) => (g.metric === "hours" ? fmtDuration(v * 60) : g.metric === "sessions" ? String(Math.round(v)) : g.metric === "steps" ? fmtSteps(v) : String(+v.toFixed(1)));
+      const unit = g.metric === "wkm" ? ["goal", "km"] : g.metric === "km" ? ["km", ""] : g.metric === "hours" ? ["time", ""] : g.metric === "steps" ? ["steps", ""] : ["sess.", ""];
+      const axTube = h("div", { class: "axtube" }, ticks.map(v => h("span", { class: "tick" + (v === g.target ? " tgt" : ""), style: `bottom:${100 * v / wScale}%` }, tickTxt(v))));
+      strip.append(h("div", { class: "waxis", "aria-hidden": "true" }, h("span", { class: "wval" }, ""), axTube, h("span", { class: "wlbl" }, unit[0]), h("span", { class: "wdate" }, unit[1] || "\u00a0")));
+      days.forEach((d, i) => {
+        const val = vals[i]; const future = val == null; const hit = !future && dayHit(list, d, g, tg);
+        const col = h("button", { type: "button", class: "wday" + (d === sel ? " sel" : "") + (hit ? " hit" : "") + (future ? " future" : ""), disabled: future,
+          "aria-label": `${parseYmd(d).toLocaleDateString("en-AU", { weekday: "long" })}: ${future ? "not yet" : shortVal(val, g.metric) + (pair ? `, ${fmtKm(actuals[i])} km actual` : "") + (tg ? `, ${tdur(dayVal(list, d, tg))} time` : "") + (hit ? ", target hit" : "")}`, onclick: () => { ui.dayPick = d; render(); } });
+        const tube = h("div", { class: "tube" + (pair ? " pair" : "") });
+        if (!future && pair) {
+          const actBar = h("div", { class: "pbar pact", title: `${fmtKm(actuals[i])} km actual`, style: `height:${100 * actuals[i] / wScale}%` });
+          const acts = gActs(g, list).map(a => [a, totals(list, d, d, a).km]).filter(([, km]) => km > 0);
+          for (const [a, km] of acts) actBar.append(h("span", { title: `${a}: ${fmtKm(km)} km`, style: `height:${100 * km / (actuals[i] || 1)}%;background:${acol(a)}` }));
+          tube.append(actBar,
+            h("div", { class: "pbar pwgt", title: `${fmtKm(val)} goal km`, style: `height:${100 * val / wScale}%` }));
+        } else if (!future) { const f = h("div", { class: "tfill" }); for (const [a, x] of partsFor(list, d, g)) f.append(h("span", { style: `height:${100 * x / wScale}%;background:${acol(a)}` })); tube.append(f); }
+        tube.append(h("div", { class: "tmark", style: `bottom:${100 * g.target / wScale}%` }));
+        col.append(h("span", { class: "wval" }, future ? "" : hit ? "✓" : (val > 0 ? fmtKm(val) : "–")), tube, h("span", { class: "wlbl" }, parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3)), h("span", { class: "wdate" }, String(parseYmd(d).getDate())));
+        strip.append(col);
+      });
       legend = pair ? [h("span", null, h("i", { class: "sw2 sact" }), "Actual km (by activity)"), h("span", null, h("i", { class: "sw2 swgt" }), "Goal km (weighted)"), h("span", null, h("i", { class: "sw2 line" }), `Target ${fmtKm(g.target)}`)]
         : [h("span", null, h("i", { class: "sw2 line" }), `Target ${shortVal(g.target, g.metric)}`)];
     } else if (mode === "pct") {
@@ -2316,29 +2346,6 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     return card;
   }
 
-  function weightedParts(list, from, to, g) {
-    const acts = g.activity === "All" ? actsIn(list) : [g.activity];
-    return acts.map(a => [a, totals(list, from, to, a)]).filter(([, x]) => x.sessions && x.wkm > 0);
-  }
-  function weightedBar(list, from, to, g, pct) {
-    const parts = weightedParts(list, from, to, g);
-    const bar = h("div", { class: "bar stack", role: "progressbar", "aria-valuenow": String(pct), "aria-valuemin": "0", "aria-valuemax": "100" });
-    let used = 0;
-    for (const [a, x] of parts) {
-      const w = Math.max(0, Math.min(100 - used, 100 * x.wkm / g.target));
-      if (w <= 0) break;
-      used += w;
-      bar.append(h("span", { style: `width:${w}%;background:${acol(a)}`, title: `${a}: ${fmtKm(x.wkm)} goal km` }));
-    }
-    if (bar.lastChild) bar.lastChild.style.borderRadius = used >= 99.5 ? (bar.children.length === 1 ? "5px" : "0 5px 5px 0") : (bar.children.length === 1 ? "5px 0 0 5px" : "0");
-    return bar;
-  }
-  function weightedBreakdown(list, from, to, g) {
-    const parts = weightedParts(list, from, to, g);
-    if (!parts.length) return h("div", { class: "breakdown" }, "Nothing logged yet this " + g.period + ".");
-    return h("div", { class: "breakdown" }, parts.map(([a, x]) => h("span", null, h("span", { class: "dot", style: `--ac:${acol(a)};margin-right:5px;width:8px;height:8px` }),
-      x.km ? `${a} ${fmtKm(x.km)} km → ${fmtKm(x.wkm)}` : `${a} ${fmtDuration(x.min)} → ${fmtKm(x.wkm)}`)));
-  }
   function typesCard() {
     const list = [...mine().values()];
     const counts = new Map(); for (const s of list) counts.set(s.activity, (counts.get(s.activity) || 0) + 1);
@@ -2358,9 +2365,9 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       const del = h("button", { class: "btn ghost sm danger", type: "button", "aria-label": `Delete ${t.name}` }, "Delete");
       del.addEventListener("click", async () => {
         if (TYPES.length <= 1) { err.textContent = "Keep at least one activity type."; return; }
-        if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = n ? `Delete? ${n} session${n === 1 ? "" : "s"} kept` : "Confirm delete"; return; }
+        if (!del.classList.contains("armed")) { del.classList.add("armed"); const ng = myGoals().filter(g => g.activity === t.name).length, bits = [n && `${n} session${n === 1 ? "" : "s"} kept`, ng && `${ng} goal${ng === 1 ? "" : "s"} removed`].filter(Boolean); del.textContent = bits.length ? `Delete? ${bits.join(", ")}` : "Confirm delete"; return; }
         del.disabled = true;
-        try { await save(TYPES.filter(x => x.name !== t.name), { goals: myGoals().filter(g => !isKmGoal(g, t.name) && !isStepsGoal(g, t.name)) }); if (ui.form && ui.form.activity === t.name) ui.form.activity = ACTIVITIES.find(a => a !== t.name); }
+        try { await save(TYPES.filter(x => x.name !== t.name), { goals: myGoals().filter(g => g.activity !== t.name) }); if (ui.form && ui.form.activity === t.name) ui.form.activity = ACTIVITIES.find(a => a !== t.name); }
         catch (e) { del.disabled = false; err.textContent = "Couldn't delete that type."; writeFailed(e); }
       });
       const shared = TYPES.filter(x => x.color === t.color).length > 1;
@@ -2409,7 +2416,6 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
 
   function weightingCard() {
-    // Build 61: Windy and Very windy are no longer set here
     const draft = ui.wDraft || (ui.wDraft = { weights: { ...SET.weights }, timeKm: SET.timeKm });
     const err = h("div", { class: "err" });
     const numIn = (id, val, step, on) => h("input", { id, type: "number", inputmode: "decimal", min: "0", max: "10", step, value: String(val), oninput: (e) => on(e.target.value) });
@@ -2479,7 +2485,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     return card;
   }
 
-  // ---------- share a picture (Stats tab) ----------
+  // ---------- share a picture (Trends tab) ----------
   const PIC_COLORS = { ride: "#0072b2", paddle: "#56b4e9", river: "#9b6fd0", run: "#e69f00", walk: "#7a4a1e", swim: "#f0e442", gym: "#cc79a7", other: "#9e9e9e", olive: "#000000", navy: "#1a237e", wine: "#882255", raspberry: "#ef0663", aqua: "#a6e3e9", apricot: "#ffcc99" };
   const picCol = (a) => PIC_COLORS[colorKey(a)] || "#9e9e9e";
   function picPeriod(kind, t) {
@@ -2496,7 +2502,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
     const x = c.getContext("2d"); if (!x) throw new Error("no canvas");
     const DISP = "'Barlow Condensed', 'Arial Narrow', sans-serif", BODY = "'Barlow', 'Segoe UI', system-ui, sans-serif";
-    const INK = "#000000", MUTED = "#000000", SOFT = "#e3ecef", GOOD = "#1a5fb4";
+    const INK = "#000000", MUTED = "#000000", SOFT = "#e3ecef";
     const font = (w, px, fam) => { x.font = `${w} ${px}px ${fam || BODY}`; };
     const rr = (X, Y, w, hh, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + hh, r); x.arcTo(X + w, Y + hh, X, Y + hh, r); x.arcTo(X, Y + hh, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0b6e8a"); bg.addColorStop(1, "#0a3d52"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -2599,7 +2605,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       return "none";
     } finally { setTimeout(() => { ui.sharing = false; }, 1500); }
   }
-  // Share picture button on the Log tab: makes this week's picture and shares it straight away
+  // Share picture button on the Results tab: makes this week's picture and shares it straight away
   async function quickShare(btn, kind) {
     if (!btn || btn.disabled) return;
     const label = btn.textContent; btn.disabled = true; btn.textContent = "Making picture…";
@@ -2613,23 +2619,18 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     else if (r === "none") showPicture(blob, name);
   }
   function showPicture(blob, name) {
-    document.querySelectorAll(".celebrate").forEach(n => n.remove());
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
     const msg = h("p", { class: "small muted", style: "margin:0" }, "Press and hold the picture to save or share it.");
     const img = h("img", { alt: "Picture summary of your exercise this week", class: "picprev" });
     const fr = new FileReader(); fr.onload = () => { img.src = fr.result; }; fr.readAsDataURL(blob);
     const share = h("button", { class: "btn primary", type: "button" }, "Share or save");
-    share.addEventListener("click", async () => { const r = await shareBlob(blob, name); if (r === "shared" || r === "saved") { if (r === "saved") toast("✓ Picture saved"); close(); } else if (r === "none") msg.textContent = "Sharing isn't available here. Press and hold the picture to save it to your photos."; });
-    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-label": "Share picture", style: "width:min(420px,100%);max-height:92vh;overflow:auto", onclick: (e) => e.stopPropagation() },
-      img, msg, h("div", { class: "row", style: "justify-content:center" }, share, h("button", { class: "btn", type: "button", onclick: close }, "Close")));
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov); document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { share.focus(); } catch {} }, 50);
+    share.addEventListener("click", async () => { const r = await shareBlob(blob, name); if (r === "shared" || r === "saved") { if (r === "saved") toast("✓ Picture saved"); closePopup(); } else if (r === "none") msg.textContent = "Sharing isn't available here. Press and hold the picture to save it to your photos."; });
+    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-label": "Share picture", style: "width:min(420px,100%);max-height:92vh;overflow:auto" },
+      img, msg, h("div", { class: "row", style: "justify-content:center" }, share, h("button", { class: "btn", type: "button", onclick: closePopup }, "Close")));
+    openPopup(box, { focus: share });
   }
 
   // ---------- backup reminder (Build 35) ----------
-  // On the Log tab when the last backup is over a week old, or none has been made. "Remind me in 3 days" is per device.
+  // On the Results tab when the last backup is over a week old, or none has been made. "Remind me in 3 days" is per device.
   const BACKUP_EVERY = 7, BACKUP_SNOOZE = 3, SNOOZE_KEY = "et-backup-snooze";
   function lastBackupAt() { const m = me && members.get(me); const v = m && m.doc && m.doc.lastBackupAt; return typeof v === "number" && v > 0 ? v : 0; }
   function noteBackup() { if (me && db && canWrite) saveSettings({ lastBackupAt: Date.now() }).catch(() => {}); }
@@ -2664,19 +2665,19 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   function lastBackupLine() {
     const last = lastBackupAt();
     return h("p", { class: "small muted", style: "margin:0" }, last
-      ? `Last backup: ${new Date(last).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })} (${agoTxt(last)}). The Log tab reminds you when it's more than ${BACKUP_EVERY} days old.`
-      : `No backup saved yet. The Log tab reminds you after ${BACKUP_EVERY} days.`);
+      ? `Last backup: ${new Date(last).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })} (${agoTxt(last)}). The Results tab reminds you when it's more than ${BACKUP_EVERY} days old.`
+      : `No backup saved yet. The Results tab reminds you after ${BACKUP_EVERY} days.`);
   }
 
   // ---------- backup & restore (JSON) ----------
   const BACKUP_APP = "exercise-tracker-backup", BACKUP_VER = 1;
-  const SETTING_KEYS = ["goals", "types", "weights", "cond", "timeKm", "planBadges", "distBadges", "timeBadges", "celebrated", "celebratedWeek", "ranks"];
+  const SETTING_KEYS = ["goals", "types", "weights", "timeKm", "planBadges", "distBadges", "timeBadges", "celebrated", "celebratedWeek", "ranks"];
   function buildBackup() {
     const m = me && members.get(me); const doc = (m && m.doc) || {};
     const settings = {}; for (const k of SETTING_KEYS) if (doc[k] !== undefined) settings[k] = doc[k];
     const sessions = [...mine().values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0)));
     const days = [...myDays().values()].sort((a, b) => (a.date < b.date ? -1 : 1));
-    return { app: BACKUP_APP, version: BACKUP_VER, exportedAt: new Date().toISOString(), name: names.get(me) || "", settings, sessions, days };
+    return { app: BACKUP_APP, version: BACKUP_VER, exportedAt: new Date().toISOString(), name: myName, settings, sessions, days };
   }
   const myDataLoaded = () => ready || !!(me && members.get(me) && members.get(me).loaded);
   async function waitForMyData(ms) {
@@ -2733,19 +2734,21 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       if (!(await waitForMyData(15000))) { backupFail("Your current data hasn't loaded yet, so the app can't check for duplicates. Check your connection, then choose the backup file again."); return; }
     }
     let data = preset || null;
-    if (!data && !/^\s*[\[{]/.test(String(text).replace(/^﻿/, ""))) {
+    if (!data && !/^\s*[\[{]/.test(String(text).replace(/^\uFEFF/, ""))) {
       const c = readAppCSV(text);
       if (!c) { backupFail(`${fileName} isn't a Sweat Ledger backup or CSV export.`); return; }
       data = csvBackup([c]);
     }
-    if (!data) try { data = JSON.parse(String(text).trim().replace(/^﻿/, "")); } catch { backupFail(`${fileName} isn't a valid backup (it couldn't be read as JSON).`); return; }
+    if (!data) try { data = JSON.parse(String(text).trim().replace(/^\uFEFF/, "")); } catch { backupFail(`${fileName} isn't a valid backup (it couldn't be read as JSON).`); return; }
     if (!data || data.app !== BACKUP_APP || !Array.isArray(data.sessions)) { backupFail(`${fileName} isn't a Sweat Ledger backup.`); return; }
     if (typeof data.version === "number" && data.version > BACKUP_VER) { backupFail("This backup was made by a newer version of the app."); return; }
-    const sessions = data.sessions.slice(0, 20000).map(s => cleanSession(s)).filter(s => s.date);
+    const read = data.sessions.slice(0, 20000).map(s => cleanSession(s)).filter(s => s.date);
+    const sessions = read.filter(s => s.date <= today()); // Build 114: future dates are left out
     // drop repeats inside the file, then flag ones already in the app
     const uniq = []; for (const s of sessions) if (!uniq.some(u => sameSession({ ...u, exact: true }, s))) uniq.push(s);
     const fresh = uniq.filter(s => !isDup({ ...s, exact: true }));
-    const days = (Array.isArray(data.days) ? data.days.slice(0, 5000) : []).map(cleanDay).filter(d => d.date);
+    const days = (Array.isArray(data.days) ? data.days.slice(0, 5000) : []).map(cleanDay).filter(d => d.date && d.date <= today());
+    const late = read.length - sessions.length, lateTxt = late ? `Left out ${late} session${late === 1 ? "" : "s"} dated in the future.` : "";
     const freshDays = days.filter(d => !myDays().has(d.date));
     const settings = data.settings && typeof data.settings === "object" ? data.settings : {};
     const hasSettings = SETTING_KEYS.some(k => settings[k] !== undefined);
@@ -2753,11 +2756,12 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       days: freshDays, daysSkipped: days.length - freshDays.length, settings, hasSettings, useSettings: hasSettings, busy: false };
     const R0 = ui.restore;
     if (!R0.sessions.length && !R0.days.length) {
-      backupNote(`Backup checked: everything in it (${R0.total} session${R0.total === 1 ? "" : "s"}) is already in your tracker. Nothing needs restoring.`, "ok");
+      backupNote(`Backup checked: everything in it (${R0.total} session${R0.total === 1 ? "" : "s"}) is already in your tracker. Nothing needs restoring.${lateTxt ? " " + lateTxt : ""}`, "ok");
       toast("✓ Backup checked: your tracker already has everything in it");
       if (!R0.hasSettings) ui.restore = null;
     } else toast(`Backup read: ${R0.sessions.length} new session${R0.sessions.length === 1 ? "" : "s"} found. Check and tap Restore.`);
-    render(); showBackupCard(); return;
+    if (lateTxt && ui.restore) backupNote(lateTxt);
+    render(); showBackupCard();
   }
   async function retryWrite(fn) {
     let tries = 0;
@@ -2774,6 +2778,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         for (const k of SETTING_KEYS) if (R.settings[k] !== undefined) patch[k] = R.settings[k];
         if (Array.isArray(patch.goals)) patch.goals = patch.goals.slice(0, 30).map(cleanGoal);
         if (Object.keys(patch).length) await retryWrite(() => db.doc(`sessions/${me}`).update(patch));
+        // Build 126: half-finished edits in Setup are dropped, so saving one can't put the old weighting, ranks or goals back
+        Object.assign(ui, { wDraft: null, rkDraft: null, typeForm: null, goalForm: null, goalEdit: null });
       }
       const col = db.collection(`sessions/${me}/items`);
       for (const s of R.sessions) {
@@ -2804,17 +2810,16 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; // stops Excel treating text as a formula
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
-  const csvText = (cols, rows) => "﻿" + [cols, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const csvText = (cols, rows) => "\uFEFF" + [cols, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
   const csvTime = (ms) => (typeof ms === "number" && ms > 0 ? new Date(ms).toISOString() : "");
-  const csvReasons = () => (typeof ALL_REASONS !== "undefined" ? ALL_REASONS : []);
   function sessionsCSV() {
     const rows = [...mine().values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0)))
-      .map(s => [s.date, s.activity, s.km != null ? s.km : "", s.min != null ? Math.round(s.min * 10) / 10 : "", s.steps || "", s.stars || s.rating || "", s.notes || "", s.source || "manual", csvTime(s.createdAt)]);
+      .map(s => [s.date, s.activity, s.km != null ? s.km : "", s.min != null ? Math.round(s.min * 10) / 10 : "", s.steps || "", s.stars || "", s.notes || "", s.source || "manual", csvTime(s.createdAt)]);
     return csvText(CSV_SESS_COLS, rows);
   }
   function daysCSV() {
     const rows = [...myDays().values()].sort((a, b) => (a.date < b.date ? -1 : 1))
-      .map(d => [d.date, "Excused", (csvReasons().find(r => r.k === d.reason) || { l: d.reason || "Other" }).l, d.note || "", csvTime(d.loggedAt)]);
+      .map(d => [d.date, "Excused", reasonLabel(d.reason), d.note || "", csvTime(d.loggedAt)]);
     return csvText(CSV_DAY_COLS, rows);
   }
   async function saveTextFile(name, text, type, btn) {
@@ -2842,7 +2847,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   /* Read one of this app's CSV exports. Returns null if the header row isn't one of ours, else
      {kind: "sessions"|"days", sessions: [...], days: [...], bad: rows that couldn't be read}. */
   function readAppCSV(text) {
-    const all = window.ET.parseCSV(String(text).replace(/^﻿/, ""));
+    const all = window.ET.parseCSV(String(text).replace(/^\uFEFF/, ""));
     if (!all.length) return null;
     const head = all[0].map(x => x.trim().toLowerCase());
     const has = (re) => head.some(x => re.test(x));
@@ -2878,7 +2883,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         const d = date(get(r, iD)), st = get(r, iSt).toLowerCase();
         if (!d || (st && st !== "excused")) { out.bad++; continue; }
         const rr = get(r, iR).toLowerCase();
-        const reason = (csvReasons().find(x => x.k === rr || x.l.toLowerCase() === rr || x.l.toLowerCase().split(/\s*\/\s*/).includes(rr)) || { k: "other" }).k;
+        const reason = (ALL_REASONS.find(x => x.k === rr || x.l.toLowerCase() === rr || x.l.toLowerCase().split(/\s*\/\s*/).includes(rr)) || { k: "other" }).k;
         out.days.push({ date: d, reason, note: unq(get(r, iN)).slice(0, 300), loggedAt: when(get(r, iL)) || Date.now() });
       }
     }
@@ -2940,7 +2945,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       card.append(h("div", { class: "row" },
         h("label", { class: "btn primary filebtn" }, "Restore from backup…", input),
         h("button", { class: "btn", type: "button", onclick: () => { ui.pasteOpen = !ui.pasteOpen; render(); } }, ui.pasteOpen ? "Hide paste box" : "Paste backup text")));
-      if (ui.pickerBlocked && canWrite) card.append(h("div", { class: "notice" },
+      if (ui.pickerBlocked) card.append(h("div", { class: "notice" },
         h("b", null, "This app can't open your files here. "), "Open the tracker in your phone's web browser (Chrome) and tap Restore from backup there, or copy the backup text and paste it in the box below.",
           h("div", { class: "row", style: "margin-top:8px" }, h("a", { class: "btn primary", href: "https://claude.ai/artifact/1z55wRhyGCFCRJhGD2qFjV#import", target: "_blank", rel: "noopener" }, "Open in Chrome"))));
       if (ui.pasteOpen) {
@@ -3029,7 +3034,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       await retryWrite(() => db.doc(`sessions/${me}`).set(fresh));
       const m = members.get(me); if (m) { m.doc = fresh; m.sessions = new Map(); m.days = new Map(); }
       Object.assign(ui, { editId: null, form: null, ex: null, exSaved: null, restore: null, importRows: [], importWarnings: [], lastFiles: null, goalForm: null, goalEdit: null, goalMsg: null,
-        typeForm: null, wDraft: null, rkDraft: null, actEdit: null, pic: null, colorFor: null, shot: null, dayPick: null, openWeeks: null, celebratedLocal: null, celebratedWeekLocal: null, flt: null, badgeShown: null, distShown: null, timeSaved: null, planSaved: null });
+        typeForm: null, wDraft: null, rkDraft: null, actEdit: null, pic: null, colorFor: null, shot: null, dayPick: null, openWeeks: null, celebratedLocal: null, celebratedWeekLocal: null, flt: null, distShown: null, timeSaved: null, planSaved: null });
       ui.wipe = { open: false, typed: "", busy: false, done: 0, steps: 0, note: "", noteKind: "", err: "",
         msg: `All data deleted: ${nItems} session${nItems === 1 ? "" : "s"}, ${nDays} excused day${nDays === 1 ? "" : "s"}, goals and settings. You're starting fresh.` };
       toast("✓ All data deleted");
@@ -3191,6 +3196,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         out.push(...res.rows.map(r => ({ ...r, exact: true })));
       }
     }
+    const late = out.filter(x => x.date > today()).length; // Build 114: future dates are left out
+    if (late) { ui.importWarnings.push(`Left out ${late} session${late === 1 ? "" : "s"} dated in the future.`); out.splice(0, out.length, ...out.filter(x => x.date <= today())); }
     out.sort((a, b) => (a.date < b.date ? 1 : -1));
     const kept = ui.importRows.filter(r => r.fromShot);
     const fresh = out.map(r0 => ({ ...r0, activity: resolveType(r0.raw || r0.activity) }));
@@ -3203,6 +3210,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (ui.importing) return;
     const todo = ui.importRows.filter(r => r.pick);
     if (!todo.length) return;
+    const late = todo.filter(x => x.date > today());
+    if (late.length) { err.textContent = `${late.length} ticked session${late.length === 1 ? " is" : "s are"} dated in the future (${late.slice(0, 3).map(x => fmtDay(x.date)).join(", ")}). Change the date or untick ${late.length === 1 ? "it" : "them"}.`; return; }
     ui.importing = true; go.disabled = true;
     let done = 0;
     try {
@@ -3210,11 +3219,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       const col = db.collection(`sessions/${me}/items`);
       for (const r of todo) {
         const body = cleanSession({ date: r.date, activity: r.activity, km: r.km, min: r.min, notes: r.notes, source: "import", createdAt: Date.now() });
-        let tries = 0;
-        for (;;) {
-          try { await col.doc().set(body); break; }
-          catch (e) { if ((e && (e.code === "resource_exhausted" || e.code === "unavailable")) && tries++ < 4) { await new Promise(res => setTimeout(res, 1500 * tries)); continue; } throw e; }
-        }
+        await retryWrite(() => col.doc().set(body));
         r.pick = false; r.dup = true; done++;
         go.textContent = `Importing… ${done} of ${todo.length}`;
       }
@@ -3229,24 +3234,12 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     }
   }
 
-  let resolving = false;
-  async function resolveNames() {
-    if (!user || resolving) return;
-    const missing = [...members.keys()].filter(id => id !== me && !names.has(id));
-    if (!missing.length) return;
-    resolving = true;
-    try { const ps = await user.profiles(missing); for (const id of missing) names.set(id, (ps && ps[id] && ps[id].name) || "Someone"); }
-    catch { for (const id of missing) names.set(id, "Someone"); }
-    resolving = false;
-  }
-
-  // ---------- 7 Day Streak, excused days, skipped days ----------
+  // ---------- excused and skipped days ----------
   const REASONS = [{ k: "sick", l: "Sick / injured" }, { k: "work", l: "Work" }, { k: "family", l: "Family" }, { k: "travel", l: "Travel" }];
   const ALL_REASONS = [...REASONS, { k: "other", l: "Other" }]; // "other" kept only so older excused days still show
   const reasonLabel = (k) => (ALL_REASONS.find(r => r.k === k) || ALL_REASONS[ALL_REASONS.length - 1]).l;
   const EX_LIMIT = 2;      // valid excused days allowed in any rolling 7 days
   const EX_BACKFILL = 2;   // an excused day can be logged for today or up to 2 days back
-  const STREAK_GOAL = 7;
   function cleanDay(d) {
     d = d || {};
     return { date: isYmd(d.date) ? d.date : null, reason: ALL_REASONS.some(r => r.k === d.reason) ? d.reason : "other",
@@ -3256,53 +3249,39 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   /* Every day from the first entry to today, oldest first:
      {date, status: exercised|excused|skipped|pending, over (excused past the limit → counts as skipped), reason, note, sessions} */
   function dayLog(t) {
-    const list = [...mine().values()]; const ex = myDays();
-    const byDate = new Map(); for (const s of list) { if (!byDate.has(s.date)) byDate.set(s.date, []); byDate.get(s.date).push(s); }
-    const mbd = minutesByDay(list);
-    const starts = [...byDate.keys(), ...[...ex.keys()].filter(d => d <= t)].sort();
-    const out = []; let count = 0, badges = 0;
-    if (!starts.length) return { days: out, count, badges, first: null };
-    const validEx = [];
-    for (let d = starts[0]; d <= t; d = addDays(d, 1)) {
-      if (weekStart(d) === d) count = 0; // the streak runs Mon–Sun and resets every Monday
-      const ss = byDate.get(d) || [];
-      const row = { date: d, sessions: ss, reason: null, note: "", over: false };
-      // a time exercise only counts once its daily time goal is met
-      const counted = ss.filter(s => sessionCounts(s, mbd));
-      if (ss.length && !counted.length) row.under = true;
-      if (counted.length) { row.status = "exercised"; row.note = ss.map(s => s.notes).filter(Boolean).join(" · "); count++; }
+    const ex = myDays(), byDate = new Map();
+    for (const s of mine().values()) { if (!byDate.has(s.date)) byDate.set(s.date, []); byDate.get(s.date).push(s); }
+    const first = [...byDate.keys(), ...[...ex.keys()].filter(d => d <= t)].sort()[0] || null, days = [], validEx = [];
+    if (first) for (let d = first; d <= t; d = addDays(d, 1)) {
+      const row = { date: d, sessions: byDate.get(d) || [], reason: null, note: "", over: false, status: d === t ? "pending" : "skipped" };
+      if (row.sessions.length) { row.status = "exercised"; row.note = row.sessions.map(s => s.notes).filter(Boolean).join(" · "); }
       else if (ex.has(d)) {
-        const e = ex.get(d); row.status = "excused"; row.reason = e.reason; row.note = e.note;
-        const from = addDays(d, -6);
-        if (validEx.filter(x => x >= from).length >= EX_LIMIT) { row.over = true; count = 0; } else { validEx.push(d); count++; }
+        const e = ex.get(d), from = addDays(d, -6); row.status = "excused"; row.reason = e.reason; row.note = e.note;
+        if (validEx.filter(x => x >= from).length >= EX_LIMIT) row.over = true; else validEx.push(d);
       }
-      else if (d === t) row.status = "pending";
-      else { row.status = "skipped"; count = 0; }
-      if (count === STREAK_GOAL && row.status !== "pending") badges++; // only possible on a Sunday
-      row.count = count;
-      out.push(row);
+      days.push(row);
     }
-    return { days: out, count, badges, first: starts[0] };
+    return { days, first };
   }
   function exUsed(date, ignore) { // valid excused days in the 7 days ending on `date`, not counting `ignore`
-    const from = addDays(date, -6), to = addDays(date, 6);
+    const from = addDays(date, -6);
     const log = dayLog(today()).days.filter(r => r.status === "excused" && !r.over && r.date !== ignore);
     // the window that matters is the busiest 7-day window that includes `date`
     let worst = 0;
     for (let s = from; s <= date; s = addDays(s, 1)) { const e = addDays(s, 6); worst = Math.max(worst, log.filter(r => r.date >= s && r.date <= e).length); }
     return worst;
   }
-  const STATUS_TXT = { exercised: "Exercised", excused: "Excused", skipped: "Skipped", pending: "Not yet", future: "Still to come", none: "Before you started", "plan-off": "Not a planned day" };
-  const STATUS_ICON = { exercised: "✓", excused: "⏸", skipped: "✕", pending: "·", future: "", none: "", "plan-off": "–" };
+  const STATUS_TXT = { exercised: "Exercised", excused: "Excused", skipped: "Skipped", pending: "Not yet", future: "Still to come", none: "Before you started" };
+  const STATUS_ICON = { exercised: "✓", excused: "⏸", skipped: "✕", pending: "·", future: "", none: "" };
   function statusPill(r, iconOnly) {
     const cls = r.over ? "st-over" : "st-" + r.status;
-    const txt = r.txt || (r.over ? "Excused, over limit" : r.under && r.status !== "excused" ? (r.status === "pending" ? "Under time goal so far" : "Under time goal") : STATUS_TXT[r.status]);
+    const txt = r.txt || (r.over ? "Excused, over limit" : STATUS_TXT[r.status]);
     return h("span", { class: "pill " + cls, title: txt, "aria-label": iconOnly ? txt : null }, iconOnly ? (r.over ? "!" : STATUS_ICON[r.status]) : `${r.over ? "!" : STATUS_ICON[r.status]} ${txt}`);
   }
   async function saveExcuse(date, reason, note) { await ensureMyDoc(); await db.doc(`sessions/${me}/days/${date}`).set({ date, status: "excused", reason, note: note.trim().slice(0, 300), loggedAt: Date.now() }); }
   async function deleteExcuse(date) { await db.doc(`sessions/${me}/days/${date}`).delete(); }
 
-  function excuseForm(onDone) {
+  function excuseForm() {
     const t = today();
     const f = ui.ex;
     const existing = myDays().get(f.date);
@@ -3326,12 +3305,12 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       if (!f.reason) { err.textContent = "Pick a reason."; return; }
       if (!editing) {
         if (!(f.date >= addDays(t, -EX_BACKFILL) && f.date <= t)) { err.textContent = `Pick today or up to ${EX_BACKFILL} days back.`; return; }
-        if (dayCounts(f.date)) { err.textContent = `You already logged a session on ${fmtDay(f.date)}, so it counts as exercised.`; return; }
+        if ([...mine().values()].some(s => s.date === f.date)) { err.textContent = `You already logged a session on ${fmtDay(f.date)}, so it counts as exercised.`; return; }
         if (existing) { err.textContent = `${fmtDay(f.date)} is already excused (${reasonLabel(existing.reason)}). Edit it from the Filter/Search tab.`; return; }
         if (left <= 0) { err.textContent = `You've used ${EX_LIMIT} excused days in this 7-day window, so this day would count as skipped.`; return; }
       }
       save.disabled = true;
-      try { await saveExcuse(f.date, f.reason, f.note || ""); ui.ex = null; ui.exSaved = editing ? null : f.date; if (onDone) onDone(); render(); }
+      try { await saveExcuse(f.date, f.reason, f.note || ""); ui.ex = null; ui.exSaved = editing ? null : { at: Date.now(), date: f.date }; render(); }
       catch (e) { save.disabled = false; err.textContent = "Couldn't save the excused day."; writeFailed(e); }
     });
     const btns = h("div", { class: "row" }, save, h("button", { class: "btn", type: "button", onclick: () => { ui.ex = null; render(); } }, "Cancel"));
@@ -3361,133 +3340,68 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   // Each goal has its own exercise days. Doing every planned day Mon–Sun earns that goal's badge, once a week.
   // A planned day counts with a session of the goal's exercise (any exercise for All activities) or a valid excused day.
   const planGoals = () => myGoals().filter(g => g.days.length);
-  const planCol = (g) => (g.activity === "All" || Array.isArray(g.activity) ? "var(--accent)" : acol(g.activity));
+  // Build 109: goals for the same exercise on the same days (e.g. a weekly and a daily target) share one Streak Days block, badge and popup
+  const planKey = (g) => g.activity + "|" + g.days.join(",");
+  function planGroups() {
+    const m = new Map();
+    for (const g of planGoals()) { const k = planKey(g); if (m.has(k)) m.get(k).push(g); else m.set(k, [g]); }
+    return [...m.values()];
+  }
+  const groupBadges = (gs, ctx) => { const earned = planWeeks(gs[0], ctx); return [...new Set(gs.flatMap(g => [...savedBadges(g), ...earned]))]; };
   function planCtx(t) {
     const byKey = new Set(), dates = new Set();
     for (const s of mine().values()) { byKey.add(s.date + "|" + s.activity); dates.add(s.date); }
     const info = dayLog(t);
     return { t, byKey, dates, first: info.first, exOk: new Set(info.days.filter(r => r.status === "excused" && !r.over).map(r => r.date)) };
   }
-  function planInfo(g, ctx) {
-    const t = ctx.t;
+  // the weeks (Monday dates, oldest first) in which every planned day of the goal was done
+  function planWeeks(g, ctx) {
+    const out = []; if (!ctx.first) return out;
     const did = (d) => (g.activity === "All" ? ctx.dates.has(d) : ctx.byKey.has(d + "|" + g.activity));
-    const done = (d) => d <= t && (did(d) || ctx.exOk.has(d));
-    const hit = (ws) => g.days.every(i => done(addDays(ws, i)));
-    const rows = (ws) => [0, 1, 2, 3, 4, 5, 6].map(i => {
-      const d = addDays(ws, i), planned = g.days.includes(i);
-      const status = !planned ? "plan-off" : d > t ? "future" : did(d) ? "exercised" : ctx.exOk.has(d) ? "excused" : d === t ? "pending" : !ctx.first || d < ctx.first ? "none" : "skipped";
-      return { date: d, status, planned };
-    });
-    const earned = [];
-    if (ctx.first) for (let ws = weekStart(ctx.first); ws <= weekStart(t); ws = addDays(ws, 7)) if (hit(ws)) earned.push(ws);
-    const now = rows(weekStart(t));
-    return { rows, earned, now, need: g.days.length, got: now.filter(r => r.status === "exercised" || r.status === "excused").length, hitNow: hit(weekStart(t)), missed: now.some(r => r.status === "skipped") };
+    const done = (d) => d <= ctx.t && (did(d) || ctx.exOk.has(d));
+    for (let ws = weekStart(ctx.first); ws <= ctx.t; ws = addDays(ws, 7)) if (g.days.every(i => done(addDays(ws, i)))) out.push(ws);
+    return out;
   }
-  // badges earned for a goal: the ones saved plus any worked out now, so changing the days keeps them
-  function planBadges(g, p) {
+  // badges already saved for a goal, so changing its days keeps them
+  function savedBadges(g) {
     const m = me && members.get(me), sb = m && m.doc && m.doc.planBadges;
-    const old = sb && Array.isArray(sb[g.id]) ? sb[g.id].filter(isYmd) : [];
-    return [...new Set([...old, ...p.earned])].sort();
+    return sb && Array.isArray(sb[g.id]) ? sb[g.id].filter(isYmd) : [];
   }
-  // Build 103: the goal's own status (as on the old goal card): target, progress bar, km to go or ahead by
-  function goalStatus(g, t) {
-    const list = [...mine().values()], wk = g.period === "week";
-    const [from, to] = g.period === "month" ? periodRange("month", t) : goalRange(g, t);
-    const v = metricVal(totals(list, from, to, g.activity), g.metric);
-    const done = v >= g.target - 1e-9, pct = g.target > 0 ? Math.min(100, Math.round(100 * v / g.target)) : 0;
-    const sv = (x) => shortVal(x, g.metric);
-    const daysLeft = Math.round((parseYmd(to) - parseYmd(t)) / 864e5) + 1;
-    const when = g.period === "day" ? "today" : daysLeft <= 1 ? "last day" : `${daysLeft} days left`;
-    const line = done ? `100% · ahead by ${sv(v - g.target)}` : `${sv(g.target - v)} to go · ${when}`;
-    return h("div", { class: "gstat" + (done ? " done" : "") },
-      h("div", { class: "top" }, h("span", null, `Target ${metricFmt(g.target, g.metric)} a ${g.period}`),
-        h("span", { class: "num", style: done ? "color:var(--good);font-weight:600" : null }, done ? "Done ✓" : `${sv(v)} of ${sv(g.target)}`)),
-      h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": `${goalName(g)}: ${sv(v)} of ${sv(g.target)} ${wk ? "this week" : g.period === "day" ? "today" : "this month"}` },
-        h("span", { style: `width:${pct}%` })),
-      h("div", { class: "gline" }, line));
-  }
-  // Build 104: the day pills show that day's amount for the goal (km, minutes or steps), as on the Trends tab's Steps goals card
-  const dayShort = (v, m) => (m === "steps" ? (v >= 10000 ? Math.round(v / 1000) + "k" : v >= 1000 ? (Math.round(v / 100) / 10) + "k" : String(Math.round(v))) : m === "hours" ? Math.round(v * 60) + "m" : m === "km" || m === "wkm" ? fmtKm(v) : "");
-  function planStrip(g, rows, list, label) {
-    return h("div", { class: "recent", role: "list", "aria-label": label }, rows.map(r => {
-      const v = r.status === "exercised" ? dayVal(list, r.date, g) : 0, amt = v > 0 ? dayShort(v, g.metric) : "";
-      const day = parseYmd(r.date).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3);
-      if (!amt) return h("div", { class: "rday", role: "listitem" }, statusPill(r, true), day);
-      const txt = `${STATUS_TXT.exercised}: ${metricFmt(v, g.metric)}`;
-      return h("div", { class: "rday", role: "listitem" },
-        h("span", { class: "pill st-exercised", title: txt, "aria-label": `${parseYmd(r.date).toLocaleDateString("en-AU", { weekday: "long" })}: ${txt}` }, `✓ ${amt}`), day);
-    }));
-  }
-  function streakCard() {
-    const t = today(), gs = planGoals();
-    const card = h("div", { class: "card s7" }, h("h2", null, "Streak Days", h("span", { class: "right" }, "Mon to Sun")));
-    if (!gs.length) {
-      // Build 90: same button and words as the Weekly target card
-      card.append(h("p", { class: "small muted", style: "margin:0" }, "Pick your exercise days on a goal to start Streak Days."));
-      if (canWrite && me) card.append(h("div", { class: "row" }, h("a", { href: "#goals", class: "btn primary" }, "Set a goal in Setup")));
-      return card;
-    }
-    const ctx = planCtx(t), list = [...mine().values()];
-    for (const g of gs) {
-      const p = planInfo(g, ctx), n = planBadges(g, p).length, left = p.need - p.got;
-      const msg = p.hitNow ? "🏆 Every planned day done this week!"
-        : p.missed ? "A planned day was missed, so this week's badge is out of reach. A fresh week starts Monday."
-        : `${left} planned day${left === 1 ? "" : "s"} to go this week.`;
-      card.append(h("div", { class: "goal", style: `--ac:${planCol(g)}` },
-        h("div", { class: "top" }, h("span", { class: "dot" }), h("b", null, `${goalName(g)} · ${daysTxt(g.days)}`),
-          h("button", { class: "bdg" + (n ? "" : " none"), type: "button", "aria-haspopup": "dialog", "aria-label": `${n ? `${n} Streak Days badge${n === 1 ? "" : "s"}` : "No Streak Days badge yet"} for ${goalName(g)}. Show how to earn it`, onclick: () => showBadgeRule("streak", g) },
-            n ? `🏆 Badge ×${n}` : "No badge yet", h("span", { class: "i", "aria-hidden": "true" }, "ⓘ"))),
-        h("div", { class: "s7head" }, h("span", { class: "s7num", "aria-label": `${p.got} of ${p.need} planned days` }, p.got, h("small", null, `of ${p.need} planned day${p.need === 1 ? "" : "s"}`))),
-        goalStatus(g, t),
-        h("p", { class: "s7msg", role: "status" }, msg),
-        planStrip(g, p.now, list, `${goalName(g)} this week, Monday to Sunday`)));
-    }
-    card.append(h("div", { class: "legend" }, h("span", null, "✓ Exercised"), h("span", null, "⏸ Excused (counts)"), h("span", null, "✕ Missed"), h("span", null, "– Not a planned day"), h("span", null, "· Today, not logged yet")));
-    return card;
-  }
-
-  // Stats: every Mon–Sun week, newest first
-  // Stats: every Mon–Sun week for each goal with exercise days, newest first
-  function streakHistory() {
-    const t = today(), gs = planGoals(), ctx = planCtx(t);
-    const card = h("div", { class: "card", id: "streaks" }, h("h2", null, "Streak Days", h("span", { class: "right" }, "Mon to Sun")));
-    if (!gs.length || !ctx.first) { card.append(h("div", { class: "empty" }, gs.length ? "Your weeks show here once you log a session." : "Pick exercise days on a goal in Setup to see your Streak Days weeks here.")); return card; }
-    const thisWk = weekStart(t), fmtWk = (ws) => parseYmd(ws).toLocaleDateString("en-AU", { day: "numeric", month: "short" });
-    const weeks = []; for (let ws = thisWk; ws >= weekStart(ctx.first); ws = addDays(ws, -7)) weeks.push(ws);
-    const showAll = ui.allWeeks, shown = showAll ? weeks : weeks.slice(0, 8);
-    for (const g of gs) {
-      const p = planInfo(g, ctx), n = planBadges(g, p).length;
-      card.append(h("div", { class: "lbl", style: "margin-top:6px" }, `${goalName(g)} · ${daysTxt(g.days)} · ${n ? `🏆 Badge ×${n}` : "no badge yet"}`),
-        h("div", { class: "sklist" }, shown.map(ws => {
-          const rows = p.rows(ws), got = rows.filter(r => r.status === "exercised" || r.status === "excused").length, won = got >= p.need;
-          return h("div", { class: "skwk" }, h("div", { class: "skhead" }, h("b", null, ws === thisWk ? "This week" : `Week of ${fmtWk(ws)}`),
-            h("span", { class: "skres" + (won ? " won" : "") }, won ? "🏆 Badge" : `${got} of ${p.need}`)), weekStrip(rows, `${goalName(g)}, week of ${fmtWk(ws)}`));
-        })));
-    }
-    if (weeks.length > 8) card.append(h("button", { class: "btn", type: "button", onclick: () => { ui.allWeeks = !showAll; render(); } }, showAll ? "Show recent weeks" : `Show all ${weeks.length} weeks`));
-    card.append(h("p", { class: "hint", style: "margin:0" }, "Each goal has its own exercise days. Do every planned day, Monday to Sunday, to earn that goal's badge. Excused days count; other days are shown as –."));
-    return card;
+  // Build 117: a day with more than one session of an exercise lists them, so you can pick the one to fix
+  function showDayEdit(a, d) {
+    const wd = parseYmd(d).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+    const amt = (s) => [s.km != null ? `${fmtKm(s.km)} km` : "", s.min != null ? fmtDuration(s.min) : "", s.steps ? `${fmtSteps(s.steps)} steps` : ""].filter(Boolean).join(" · ");
+    const ss = [...mine()].filter(([, s]) => s.date === d && s.activity === a).sort((x, y) => x[1].createdAt - y[1].createdAt);
+    openPopup(h("div", { class: "cbox wkbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "we-title" },
+      h("h2", { id: "we-title", class: "ctitle" }, `Edit ${a}`),
+      h("p", { class: "small", style: "margin:0" }, "Tap the one you want to fix."),
+      h("div", { class: "lbl" }, "Logged this day"),
+      ss.map(([id, s]) => h("button", { class: "entry wkedit", type: "button", style: `--ac:${acol(a)}`, "aria-label": `Edit ${a}, ${wd}, ${amt(s)}`, onclick: () => { popup.remove(); editSession(id, s, view); } }, h("b", null, wd), h("span", null, amt(s)), h("span", { "aria-hidden": "true" }, "›"))),
+      h("button", { class: "btn", type: "button", onclick: closePopup }, "Cancel")));
   }
 
   // ----- Streak Days popup: once per goal per week, when every planned day is done -----
   // The first run of Build 84 records past weeks without a popup. Two goals done together pop one after the other.
   function maybeBadge() {
-    if (!ready || !me || !canWrite || document.querySelector(".celebrate")) return false;
+    if (!ready || !me || !canWrite || popup) return false;
     const m = members.get(me); if (!m || !m.doc) return false;
     const t = today(), thisWk = weekStart(t), ctx = planCtx(t);
     const stored = m.doc.planBadges && typeof m.doc.planBadges === "object" ? m.doc.planBadges : null;
     const first = !stored, st = stored || {};
     const next = {}; let pop = null;
-    for (const g of planGoals()) {
-      const calc = planInfo(g, ctx).earned;
-      const old = Array.isArray(st[g.id]) ? st[g.id].filter(isYmd) : null;
-      const base = old || (first ? calc : calc.filter(w => w !== thisWk)); // a new goal can still pop for this week
+    for (const grp of planGroups()) {
+      const g = grp[0], calc = planWeeks(g, ctx);
+      const own = grp.map(x => Array.isArray(st[x.id]) ? st[x.id].filter(isYmd) : null);
+      const base = own.some(Boolean) ? [...new Set(own.flatMap(o => o || []))] : (first ? calc : calc.filter(w => w !== thisWk)); // a new goal can still pop for this week
       const fresh = calc.filter(w => !base.includes(w));
-      if (!first && !pop && fresh.length) { const all = [...new Set([...base, ...fresh])].sort(); pop = { g, n: all.length, start: fresh[fresh.length - 1] }; next[g.id] = all.slice(-3000); }
-      else next[g.id] = [...base].sort().slice(-3000); // any other new badge waits for its own popup
+      const show = !first && !pop && fresh.length > 0; // any other new badge waits for its own popup
+      if (show) pop = { g, n: base.length + fresh.length, start: fresh[fresh.length - 1] };
+      const known = show ? calc : calc.filter(w => base.includes(w));
+      grp.forEach((x, i) => { next[x.id] = [...new Set([...(own[i] || []), ...known])].sort().slice(-3000); });
     }
     const key = JSON.stringify(next);
-    if ((!first && JSON.stringify(st) === key) || ui.planSaved === key) return false;
+    // Build 126: compared goal by goal. Records of removed goals stay saved, and used to cause an extra save each time the app opened.
+    if ((!first && Object.keys(next).every(id => JSON.stringify(st[id]) === JSON.stringify(next[id]))) || ui.planSaved === key) return false;
     ui.planSaved = key;
     saveSettings({ planBadges: next }).catch(() => { ui.planSaved = null; });
     if (!pop) return false;
@@ -3496,12 +3410,9 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
   function showBadge(p) {
     const g = p.g;
-    const prevFocus = document.activeElement;
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch {} scheduleRender(); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Let's go!");
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: closePopup }, "Let's go!");
     const medal = medalSVG((g.activity !== "All" && !Array.isArray(g.activity) && cssVar(`--a-${colorKey(g.activity)}`)) || cssVar("--a-run") || "#ea580c");
-    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "b7-title", onclick: (e) => e.stopPropagation() },
+    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "b7-title" },
       medal,
       h("h2", { id: "b7-title", class: "ctitle" }, "Streak Days!"),
       h("p", { class: "cline" }, `${goalName(g)}: every planned day done (${daysTxt(g.days)}).`),
@@ -3509,10 +3420,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       h("div", { class: "streakb gold" }, p.n === 1 ? `🏆 First Streak Days badge: ${goalName(g)}` : `🏆 ${goalName(g)} ×${p.n}`),
       h("p", { class: "small muted", style: "margin:0" }, "Keep going: a fresh week starts Monday."),
       ok);
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    openPopup(box, { focus: ok, after: scheduleRender });
     confetti(["#f5c542", "#fff3b0", cssVar("--a-run"), cssVar("--good"), cssVar("--accent")].filter(Boolean));
     playCheer();
   }
@@ -3548,16 +3456,15 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     : parseYmd(start).toLocaleDateString("en-AU", { month: "long", year: "numeric" });
   // tap a badge chip to see the rule for earning that badge (styled like the badge celebration)
   function showBadgeRule(kind, g0) {
-    document.querySelectorAll(".celebrate").forEach(x => x.remove());
     const t = today(); let title, n, goal, rules, col, icon;
     if (kind === "streak") {
-      n = g0 ? planBadges(g0, planInfo(g0, planCtx(t))).length : 0; title = "Streak Days"; col = "--a-run"; icon = "🏆";
+      n = g0 ? groupBadges(planGroups().find(x => planKey(x[0]) === planKey(g0)) || [g0], planCtx(t)).length : 0; title = "Streak Days"; col = "--a-run"; icon = "🏆";
       goal = g0 ? `${goalName(g0)}: exercise on ${daysTxt(g0.days)}, Monday to Sunday` : "Exercise on every day you planned, Monday to Sunday";
       rules = [
         "Pick the exercise days on each goal in Setup, Set a goal.",
         "A planned day counts when you log a session of that goal's exercise, or an excused day.",
         `Up to ${EX_LIMIT} excused days in any 7 days, logged up to ${EX_BACKFILL} days back.`,
-        "Exercising on other days is fine, but only planned days count. Each goal earns its own badge, once a week. Weeks reset every Monday."];
+        "Exercising on other days is fine, but only planned days count. Each exercise earns one badge a week, even with both a weekly and a daily target on the same days. Weeks reset every Monday."];
     } else {
       const g = distGoal(kind), wk = kind === "week", per = wk ? "week" : "month";
       n = distEarned(kind).length; title = `${wk ? "Weekly" : "Monthly"} distance`; col = wk ? "--a-ride" : "--a-walk"; icon = "🏅";
@@ -3568,22 +3475,16 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         ...(g && g.metric === "wkm" ? ["Goal km = km × activity weight (see Setup)."] : []),
         `One badge per ${per}. Earned badges are kept if you change the goal.`];
     }
-    const prevFocus = document.activeElement;
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch {} };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Got it");
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: closePopup }, "Got it");
     const medal = medalSVG(cssVar(col) || "#2563eb"); if (!n) medal.classList.add("dim");
-    const box = h("div", { class: "cbox rulebox", role: "dialog", "aria-modal": "true", "aria-labelledby": "rule-title", onclick: (e) => e.stopPropagation() },
+    const box = h("div", { class: "cbox rulebox", role: "dialog", "aria-modal": "true", "aria-labelledby": "rule-title" },
       medal,
       h("h2", { id: "rule-title", class: "ctitle", style: `color:var(${col})` }, title),
       h("p", { class: "cline" }, goal),
       h("ul", null, rules.map(r => h("li", null, r))),
       h("div", { class: "streakb" + (n ? " gold" : " none") }, n ? `${icon} Badge ×${n}` : "Not earned yet"),
       ok);
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    openPopup(box, { focus: ok });
   }
   function distBadgeCard() {
     const t = today(); const list = [...mine().values()];
@@ -3614,7 +3515,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     return card;
   }
   function maybeDistBadge() {
-    if (!ready || !me || !canWrite || document.querySelector(".celebrate")) return false;
+    if (!ready || !me || !canWrite || popup) return false;
     const m = members.get(me); if (!m || !m.doc) return false;
     const now = { week: distEarned("week"), month: distEarned("month") };
     const key = JSON.stringify(now);
@@ -3633,48 +3534,33 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   function showDistBadge(kind, start, n) {
     const g = distGoal(kind); const name = kind === "week" ? "Weekly" : "Monthly";
     const col = kind === "week" ? "--a-ride" : "--a-walk";
-    const prevFocus = document.activeElement;
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch {} scheduleRender(); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Let's go!");
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: closePopup }, "Let's go!");
     const lines = kind === "week" ? ["The kilometres added up. Big week!", "Weekly distance: smashed.", "That's a week worth bragging about."] : ["A whole month of distance in the bank!", "Monthly target conquered. Legend.", "The month is yours."];
-    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "bd-title", onclick: (e) => e.stopPropagation() },
+    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "bd-title" },
       medalSVG(cssVar(col) || "#2563eb"),
       h("h2", { id: "bd-title", class: "ctitle", style: `color:var(${col})` }, `${name} distance!`),
       h("p", { class: "cline" }, lines[n % 3]),
       h("p", { class: "small", style: "margin:0" }, `${distLabel(kind, start)}${g ? ": " + metricFmt(g.target, g.metric) + " reached" : ""}`),
       h("div", { class: "streakb gold" }, n === 1 ? `🏅 First ${name.toLowerCase()} distance badge` : `🏅 ${name} distance ×${n}`),
       ok);
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    openPopup(box, { focus: ok, after: scheduleRender });
     confetti(["#f5c542", "#fff3b0", cssVar(col), cssVar("--good"), cssVar("--accent")].filter(Boolean));
     playCheer();
   }
 
   // ---------- time exercises & the Time Keeper badge ----------
-  // An activity type with goalMin is a time exercise with its own goal in minutes a day. Sessions that day add up.
+  // An exercise with a time goal, a day or a week. Every session in that day or week adds up.
   const TIME_TIERS = [10, 50, 100]; // lifetime hours for the lifetime Time Keeper badges
   function minutesByDay(list) { const m = new Map(); for (const s of list) if (s.date && s.min) { const k = s.date + "|" + s.activity; m.set(k, (m.get(k) || 0) + s.min); } return m; }
-  // Build 84: any session counts the day (time goals have their own Time Keeper badge)
-  function sessionCounts() { return true; }
-  function timeOnWeek(a, d, exceptId) { const ws = weekStart(d), we = addDays(ws, 6); let m = 0; for (const [id, s] of mine()) if (id !== exceptId && s.date >= ws && s.date <= we && s.activity === a) m += s.min || 0; return m; }
-  function dayCounts(d) { const list = [...mine().values()].filter(s => s.date === d); const mbd = minutesByDay(list); return list.some(s => sessionCounts(s, mbd)); }
-  function timeOn(a, d, exceptId) { let m = 0; for (const [id, s] of mine()) if (id !== exceptId && s.date === d && s.activity === a) m += s.min || 0; return m; }
-  // distance exercises: an optional km goal a day or a week, kept as an ordinary goal (activity, km, day/week) so it shows in Your goals
-  const isKmGoal = (g, a) => g.activity === a && g.metric === "km" && (g.period === "day" || g.period === "week");
-  const kmGoalOf = (a) => myGoals().find(x => isKmGoal(x, a)) || null;
-  function kmGoalFor(a) { const g = kmGoalOf(a); return g ? g.target : 0; }
-  function kmGoalPer(a) { const g = kmGoalOf(a); return g && g.period === "week" ? "week" : "day"; }
-  function kmOn(a, d, exceptId, per) { const f = per === "week" ? weekStart(d) : d, to = per === "week" ? addDays(f, 6) : d; let k = 0; for (const [id, s] of mine()) if (id !== exceptId && s.date >= f && s.date <= to && s.activity === a) k += s.km || 0; return k; }
-  // Build 56: steps exercises: a steps goal a day or a week, kept as an ordinary goal (activity, steps, day/week) so it shows in Your goals
-  const isStepsGoal = (g, a) => g.activity === a && g.metric === "steps" && (g.period === "day" || g.period === "week");
-  const stepsGoalOf = (a) => myGoals().find(x => isStepsGoal(x, a)) || null;
-  function stepsGoalFor(a) { const g = stepsGoalOf(a); return g ? g.target : 0; }
-  function stepsGoalPer(a) { const g = stepsGoalOf(a); return g && g.period === "week" ? "week" : "day"; }
-  function stepsOn(a, d, exceptId, per) { const f = per === "week" ? weekStart(d) : d, to = per === "week" ? addDays(f, 6) : d; let n = 0; for (const [id, s] of mine()) if (id !== exceptId && s.date >= f && s.date <= to && s.activity === a) n += s.steps || 0; return n; }
-  // Build 57: Steps goals card (Stats tab), one row per steps goal, with this week's steps day by day
+  // the goal a Log box counts toward: that exercise's own goal for the measure, a day or a week
+  const formGoal = (a, metric) => myGoals().find(g => g.activity === a && g.metric === metric && g.period !== "month") || null;
+  // km, min or steps already logged for an exercise on a date, or in that date's week, leaving out the session being edited
+  function loggedToward(a, field, d, wk, exceptId) {
+    const from = wk ? weekStart(d) : d, to = wk ? addDays(from, 6) : d; let n = 0;
+    for (const [id, s] of mine()) if (id !== exceptId && s.activity === a && s.date >= from && s.date <= to) n += s[field] || 0;
+    return n;
+  }
+  // Build 57: Steps goals card (Trends tab), one row per steps goal, with this week's steps day by day
   const stepsShort = (n) => (n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(Math.round(n)));
   function stepsGoalsCard() {
     const gs = myGoals().filter(g => g.metric === "steps");
@@ -3700,7 +3586,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
             parseYmd(d).toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3));
         }))));
     }
-    card.append(h("p", { class: "hint", style: "margin:0" }, "Every session that day (or that week, for a weekly goal) adds up. Steps goals don't change your Log targets or your rank. Change or remove them in Setup, Your goals."));
+    card.append(h("p", { class: "hint", style: "margin:0" }, "Every session that day (or that week, for a weekly goal) adds up. Steps goals don't change your Results targets or your rank. Change or remove them in Setup, Your goals."));
     return card;
   }
   function quickDur(f) {
@@ -3716,7 +3602,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     // met(d): a daily goal met on that day, or a weekly goal met in that day's week
     const met = wk ? (d) => weekMin(weekStart(d)) >= g - 1e-9 : (d) => minOn(d) >= g - 1e-9;
     const first = list.map(s => s.date).sort()[0] || null;
-    // weekly badge: a weekly goal reached Mon–Sun; for a daily goal, every day Mon–Sun met, excused days count as met (same as the 7 Day Streak)
+    // weekly badge: a weekly goal reached Mon–Sun; for a daily goal, every day Mon–Sun met, excused days count as met (same as Streak Days)
     const weeks = [];
     if (first) for (let ws = weekStart(first); ws <= t; ws = addDays(ws, 7)) {
       if (wk) { if (met(ws)) weeks.push(ws); continue; }
@@ -3768,7 +3654,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
   // badge popups: weekly Time Keeper and lifetime hours; a short toast when a daily time goal is met
   function maybeTimeBadge() {
-    if (!ready || !me || !canWrite || document.querySelector(".celebrate")) return false;
+    if (!ready || !me || !canWrite || popup) return false;
     const m = members.get(me); if (!m || !m.doc) return false;
     const tts = timeTypes(); if (!tts.length) return false;
     const t = today(), info = dayLog(t), st = timeStore() || {};
@@ -3795,33 +3681,23 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
   function showTimeBadge(p) {
     const name = p.tp.name, col = `--a-${colorKey(name)}`;
-    const prevFocus = document.activeElement;
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch {} scheduleRender(); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Let's go!");
-    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "tk-title", onclick: (e) => e.stopPropagation() },
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: closePopup }, "Let's go!");
+    const box = h("div", { class: "cbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "tk-title" },
       medalSVG(cssVar(col) || "#cc79a7"),
       h("h2", { id: "tk-title", class: "ctitle" }, "Time Keeper!"),
       h("p", { class: "cline" }, p.kind === "week" ? (p.tp.goalPer === "week" ? `${fmtDuration(p.tp.goalMin)} of ${name} this week.` : `${fmtDuration(p.tp.goalMin)} of ${name} every day, Monday to Sunday.`) : `${p.hours} hours of ${name} logged. Dedication!`),
       p.kind === "week" ? h("p", { class: "small", style: "margin:0" }, distLabel("week", p.start)) : null,
       h("div", { class: "streakb gold" }, p.kind === "week" ? (p.n === 1 ? `⏱ First weekly Time Keeper: ${name}` : `⏱ ${name} weekly ×${p.n}`) : `🏅 ${p.hours}h lifetime badge: ${name}`),
       ok);
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    openPopup(box, { focus: ok, after: scheduleRender });
     confetti(["#f5c542", "#fff3b0", cssVar(col), cssVar("--good"), cssVar("--accent")].filter(Boolean));
     playCheer();
   }
   function showTimeRule(tp) {
-    document.querySelectorAll(".celebrate").forEach(x => x.remove());
     const t = today(), ti = timeInfo(tp, t, dayLog(t)), n = timeWeeks(tp, ti).length;
-    const prevFocus = document.activeElement;
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch {} };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const ok = h("button", { class: "btn primary big", type: "button", onclick: close }, "Got it");
+    const ok = h("button", { class: "btn primary big", type: "button", onclick: closePopup }, "Got it");
     const medal = medalSVG(cssVar(`--a-${colorKey(tp.name)}`) || "#cc79a7"); if (!n && !ti.tier) medal.classList.add("dim");
-    const box = h("div", { class: "cbox rulebox", role: "dialog", "aria-modal": "true", "aria-labelledby": "tkr-title", onclick: (e) => e.stopPropagation() },
+    const box = h("div", { class: "cbox rulebox", role: "dialog", "aria-modal": "true", "aria-labelledby": "tkr-title" },
       medal,
       h("h2", { id: "tkr-title", class: "ctitle" }, "Time Keeper"),
       h("p", { class: "cline" }, `${tp.name}: ${fmtDuration(tp.goalMin)} a ${ti.wk ? "week" : "day"}`),
@@ -3834,10 +3710,99 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
       h("div", { class: "streakb" + (n ? " gold" : " none") }, n ? `⏱ Weekly ×${n}` : "No weekly badge yet"),
       h("p", { class: "small", style: "margin:0" }, `${fmtDuration(ti.totalMin)} logged in all${ti.tier ? ` · ${TIME_TIERS[ti.tier - 1]}h lifetime badge earned` : ""}`),
       ok);
-    const ov = h("div", { class: "celebrate", onclick: close }, box);
-    document.body.append(ov);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { try { ok.focus(); } catch {} }, 50);
+    openPopup(box, { focus: ok });
+  }
+
+  // ---------- Streak Days tab (Build 117 as My Week, renamed in Build 120): simplified results, one table, one row per exercise, one measure per row ----------
+  const WK_UNIT = { min: "Minutes", km: "Kilometres", steps: "Steps" };
+  function weekRow(a, ss) { // the one measure a row uses, and the target that goes with it
+    const gs = myGoals().filter(g => g.activity === a), only = LOG_BOXES[a.toLowerCase()];
+    const M = { hours: "min", km: "km", wkm: "km", steps: "steps" };
+    const g0 = gs.find(g => g.period === "week" && M[g.metric]) || gs.find(g => M[g.metric]);
+    const unit = only === "dur" ? "min" : only === "steps" ? "steps" : g0 ? M[g0.metric] : ss.some(x => x.km) ? "km" : ss.some(x => x.min) ? "min" : ss.some(x => x.steps) ? "steps" : "min";
+    const metric = { min: "hours", km: "km", steps: "steps" }[unit];
+    const pick = (m) => ["week", "day", "month"].map(p => gs.find(g => g.metric === m && g.period === p)).find(Boolean);
+    const direct = pick(metric), wk = !direct && pick("wkm");
+    const goal = direct ? { per: direct.period, v: unit === "min" ? direct.target * 60 : direct.target }
+      : wk && unit === "min" && SET.timeKm > 0 ? { per: wk.period, v: wk.target / SET.timeKm * 30 }
+      : wk ? { per: wk.period, txt: metricFmt(wk.target, "wkm") } : null;
+    return { unit, goal, days: [...new Set(gs.flatMap(g => g.days))].sort() };
+  }
+  const wkVal = (v, u) => u === "min" ? fmtDuration(v) : u === "km" ? fmtKm(v) + " km" : fmtSteps(v);
+  const wkCell = (v, u) => u === "min" ? Math.round(v) + "m" : u === "km" ? fmtKm(v) : v >= 10000 ? (v / 1000).toFixed(1) + "k" : fmtSteps(v);
+  function viewWeek(main) {
+    if (!ready) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, "Loading your week…"))); return; }
+    const t = today(), thisWk = weekStart(t);
+    if (!ui.wkAt || ui.wkAt > thisWk) ui.wkAt = thisWk;
+    const ws = ui.wkAt, we = addDays(ws, 6), dates = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(ws, i));
+    const all = [...mine()], ctx = planCtx(t), can = canWrite && me;
+    const inWk = all.filter(([, s]) => s.date >= ws && s.date <= we);
+    const short = (d, o) => parseYmd(d).toLocaleDateString("en-AU", o);
+    const go = (n) => () => { ui.wkAt = n === 0 ? thisWk : addDays(ws, n); render(); };
+    const card = h("div", { class: "card wkcard" }, h("h2", null, "Streak Days", h("span", { class: "right" }, `${ws === thisWk ? "This week · " : ws === addDays(thisWk, -7) ? "Last week · " : ""}${short(ws, { day: "numeric", month: "short" })} – ${short(we, { day: "numeric", month: "short", year: "numeric" })}`)),
+      h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: go(-7) }, "‹ Previous week"),
+        ws < thisWk ? h("button", { class: "btn sm", type: "button", onclick: go(7) }, "Next week ›") : null,
+        ws < addDays(thisWk, -7) ? h("button", { class: "btn sm", type: "button", onclick: go(0) }, "This week") : null));
+    const acts = TYPES.filter(x => !x.hidden || myGoals().some(g => g.activity === x.name) || inWk.some(([, s]) => s.activity === x.name)).map(x => x.name);
+    for (const [, s] of inWk) if (!acts.includes(s.activity)) acts.push(s.activity);
+    // Build 120: an All activities goal gets a row of its own, in that goal's measure
+    const allGoals = myGoals().filter(g => g.activity === "All"), plans = planGroups(), wkList = inWk.map(x => x[1]);
+    const badge = (a) => plans.filter(x => x[0].activity === a).map(grp => { const g = grp[0], n = groupBadges(grp, ctx).length;
+      return h("button", { class: "bdg" + (n ? "" : " none"), type: "button", "aria-haspopup": "dialog", "aria-label": `${n ? `${n} Streak Days badge${n === 1 ? "" : "s"}` : "No Streak Days badge yet"} for ${goalName(g)}. Show how to earn it`, onclick: () => showBadgeRule("streak", g) }, n ? `🏆 ×${n}` : "No badge yet", h("span", { class: "i", "aria-hidden": "true" }, "ⓘ")); });
+    const allRow = (g) => {
+      const val = (a, b) => metricVal(totals(wkList, a, b, "All"), g.metric), tot = val(ws, we), now = g.period === "day" ? val(t, t) : tot, left = g.target - now;
+      let got = 0;
+      const cells = dates.map((d, i) => { const n = wkList.some(s => s.date === d), planned = g.days.includes(i), exc = ctx.exOk.has(d); if (planned && d <= t && (n || exc)) got++;
+        const [cls, txt, say] = n ? ["on", wkCell(g.metric === "hours" ? val(d, d) * 60 : val(d, d), g.metric === "hours" ? "min" : g.metric === "steps" ? "steps" : "km"), shortVal(val(d, d), g.metric)] : planned && exc ? ["exc", "⏸", "excused"] : planned && d < t && ctx.first && d >= ctx.first ? ["miss", "✕", "missed"] : planned ? ["plan", "", "planned"] : ["off", "–", "nothing logged"];
+        return h("td", { role: "cell" }, h("span", { class: "wkc " + cls }, h("span", { "aria-hidden": "true" }, txt), h("span", { class: "vh" }, say))); });
+      return h("tr", { role: "row" }, h("th", { role: "rowheader", scope: "row", class: "wkn" }, h("b", null, h("span", { class: "dot" }), "All activities"), h("small", null, { hours: "Minutes", km: "Kilometres", wkm: "Goal km", steps: "Steps" }[g.metric] || "Sessions"), g.days.length ? h("small", null, `${got} of ${g.days.length} planned days`) : null, g === allGoals[0] ? badge("All") : null), cells,
+        h("td", { role: "cell", class: "wkt" }, h("small", { class: "ph" }, "Total"), h("b", null, shortVal(tot, g.metric))),
+        h("td", { role: "cell", class: "wkg" }, h("small", { class: "ph" }, "Target"), h("b", null, `${shortVal(g.target, g.metric)}${g.period === "week" ? "" : " a " + g.period}`), ws === thisWk && g.period !== "month" ? h("small", null, left <= 1e-9 ? "Done ✓" : `${shortVal(left, g.metric)} to go${g.period === "day" ? " today" : ""}`) : null));
+    };
+    const row = (a) => {
+      const ss = inWk.filter(([, s]) => s.activity === a), R = weekRow(a, ss.map(x => x[1])), u = R.unit;
+      let total = 0, got = 0;
+      const cells = dates.map((d, i) => {
+        const on = ss.filter(([, s]) => s.date === d), v = on.reduce((n, [, s]) => n + (s[u] || 0), 0);
+        const planned = R.days.includes(i), exc = ctx.exOk.has(d);
+        total += v; if (planned && d <= t && (on.length || exc)) got++;
+        const dn = short(d, { weekday: "long", day: "numeric", month: "long" });
+        // a session always shows, even on a day that wasn't planned
+        const [cls, txt, say] = on.length ? ["on", v ? wkCell(v, u) : "✓", v ? wkVal(v, u) + (u === "steps" ? " steps" : "") : "done"]
+          : planned && exc ? ["exc", "⏸", "excused"]
+          : d > t ? [planned ? "plan" : "off", planned ? "" : "–", planned ? "planned" : "not planned"]
+          : planned && d < t && ctx.first && d >= ctx.first ? ["miss", "✕", "missed"]
+          : planned ? ["plan", d === t && can ? "+" : "", "planned, nothing logged yet"] : ["off", "–", "nothing logged"];
+        if (!can || (d > t && !on.length)) return h("td", { role: "cell" }, h("span", { class: "wkc " + cls }, h("span", { "aria-hidden": "true" }, txt), h("span", { class: "vh" }, say)));
+        const act = on.length === 1 ? () => editSession(on[0][0], on[0][1], view)
+          : on.length ? () => showDayEdit(a, d)
+          : cls === "exc" ? () => { openExcuse(d, true); view = "days"; location.hash = "#days"; render(); window.scrollTo(0, 0); }
+          : () => { ui.editId = null; ui.editBack = view; ui.form = { ...newForm(), date: d, activity: a }; view = "add"; location.hash = "#add"; render(); scrollToForm(); };
+        return h("td", { role: "cell" }, h("button", { class: "wkc " + cls + (d === t ? " today" : ""), type: "button", "aria-label": `${a}, ${dn}: ${say}. ${on.length || cls === "exc" ? "Edit" : "Log it"}`, onclick: act }, txt));
+      });
+      const G = R.goal; let tTxt = "None set", sub = "";
+      if (G) {
+        tTxt = (G.txt || wkVal(G.v, u)) + (G.per === "day" ? " a day" : G.per === "month" ? " a month" : "");
+        if (!G.txt && G.per === "week") { const left = G.v - total; sub = left <= 1e-9 ? "Done ✓" : ws === thisWk ? `${wkVal(left, u)} to go` : `${wkVal(left, u)} short`; }
+        else if (!G.txt && G.per === "day" && ws === thisWk) { const left = G.v - ss.filter(([, s]) => s.date === t).reduce((n, [, s]) => n + (s[u] || 0), 0); sub = left <= 1e-9 ? "Done today ✓" : `${wkVal(left, u)} to go today`; }
+        else if (G.txt && G.per !== "month" && (G.per === "week" || ws === thisWk)) sub = `${fmtKm(totals(wkList, G.per === "day" ? t : ws, G.per === "day" ? t : we, a).wkm)} so far${G.per === "day" ? " today" : ""}`;
+      }
+      const need = R.days.length;
+      return h("tr", { role: "row", style: `--ac:${acol(a)}` },
+        h("th", { role: "rowheader", scope: "row", class: "wkn" }, h("b", null, h("span", { class: "dot" }), a), h("small", null, WK_UNIT[u]), need ? h("small", null, got >= need ? `🏆 All ${need} planned days` : `${got} of ${need} planned days`) : null, badge(a)),
+        cells,
+        h("td", { role: "cell", class: "wkt" }, h("small", { class: "ph" }, "Total"), h("b", null, total ? wkVal(total, u) : "–")),
+        h("td", { role: "cell", class: "wkg" }, h("small", { class: "ph" }, "Target"), h("b", { class: G ? "" : "nil" }, tTxt), sub ? h("small", null, sub) : null));
+    };
+    card.append(h("table", { class: "wk", role: "table", "aria-label": "Streak Days by exercise" },
+      h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, h("th", { role: "columnheader", scope: "col", class: "wkn" }, "Exercise"),
+        dates.map(d => h("th", { role: "columnheader", scope: "col", class: d === t ? "now" : "" }, short(d, { weekday: "short" }).slice(0, 3), h("small", null, String(parseYmd(d).getDate())))),
+        h("th", { role: "columnheader", scope: "col", class: "wkt" }, "Total"), h("th", { role: "columnheader", scope: "col", class: "wkg" }, "Target"))),
+      h("tbody", { role: "rowgroup" }, allGoals.map(allRow), acts.map(row))));
+    if (can && !plans.length) card.append(h("p", { class: "small", style: "margin:0" }, "Pick your exercise days on a goal to start Streak Days."), h("div", { class: "row" }, h("a", { href: "#goals", class: "btn primary" }, "Set a goal in Setup")));
+    if (can) card.append(h("p", { class: "small", style: "margin:0" }, "Tap a day to log it, or tap an amount to fix it."));
+    card.append(h("div", { class: "legend" }, h("span", null, "⏸ Excused (counts)"), h("span", null, "✕ Missed"), h("span", null, "– Not a planned day"), h("span", null, "Dashed box: planned")));
+    main.append(card);
   }
 
   // ----- Days tab: filters over exercised / excused / skipped days -----
@@ -3854,24 +3819,22 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   function viewDays(main) {
     const t = today(); const info = dayLog(t);
     const F = ui.df || (ui.df = { st: [], rs: [], sr: [], ex: [], q: "", range: "", from: addDays(t, -29), to: t });
-    if (!F.sr) F.sr = [];
-    if (!F.ex) F.ex = []; // Build 69: exercise type filter
     const [from, to] = dayRange(F, t, info.first);
     const preset = (o) => () => { Object.assign(F, { st: [], rs: [], sr: [], ex: [], q: "", range: "" }, o); render(); };
     const refocusQ = () => { const el = document.getElementById("df-q"); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } };
     const toggle = (arr, k) => (arr.includes(k) ? arr.filter(x => x !== k) : [...arr, k]);
     // no status picked = every status, except when an exercise type is picked: then only exercised days (Build 70)
     const stOn = (k) => (F.st.length ? F.st.includes(k) : !F.ex.length || k === "exercised");
-    const anySet = F.st.length || F.rs.length || F.sr.length || F.ex.length || F.range || (F.q || "").trim();
+    const anySet = F.st.length || F.rs.length || F.sr.length || F.ex.length || F.range || F.q.trim();
 
     if (ui.ex && ui.ex.editing && canWrite) main.append(h("div", { class: "card" }, excuseForm()));
 
     // Build 70: exercise type is part of the filter card
-    const exTypes = actsIn(info.days.flatMap(r => r.sessions || [])).filter(a => !(TYPES.find(x => x.name === a) || {}).hidden || info.days.some(r => (r.sessions || []).some(s => s.activity === a)));
+    const exTypes = actsIn(info.days.flatMap(r => r.sessions)).filter(a => !(TYPES.find(x => x.name === a) || {}).hidden || info.days.some(r => r.sessions.some(s => s.activity === a)));
     const fc = h("div", { class: "card" }, h("h2", null, "Filter / Search", h("span", { class: "right" }, info.first ? `Since ${fmtDay(info.first)}` : "")),
       h("div", { class: "field" }, h("label", { for: "df-q" }, "Search"),
         h("div", { class: "row", style: "flex-wrap:nowrap" },
-          h("input", { id: "df-q", type: "search", placeholder: "Notes, activity or reason, e.g. headwind, Paddle, work", value: F.q || "", autocomplete: "off", style: "flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:8px 10px;font-size:1rem",
+          h("input", { id: "df-q", type: "search", placeholder: "Notes, activity or reason, e.g. headwind, Paddle, work", value: F.q, autocomplete: "off", style: "flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:8px 10px;font-size:1rem",
             oninput: (e) => { F.q = e.target.value; clearTimeout(ui.qTimer); ui.qTimer = setTimeout(() => { render(); refocusQ(); }, 250); },
             onkeydown: (e) => { if (e.key === "Enter") { clearTimeout(ui.qTimer); render(); refocusQ(); } } }),
           F.q ? h("button", { class: "btn sm", type: "button", onclick: () => { F.q = ""; render(); } }, "Clear") : null),
@@ -3905,8 +3868,8 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     if (!info.first) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, "Nothing logged yet. Days show here once you log a session or an excused day."))); return; }
 
     if (!anySet) { main.append(h("div", { class: "card" }, h("div", { class: "empty" }, "Type a search or pick a filter above to see matching days."))); return; }
-    const q = String(F.q || "").trim().toLowerCase();
-    const qOk = (r) => !q || [r.note, r.status === "excused" ? reasonLabel(r.reason) : "", ...(r.sessions || []).flatMap(s => [s.activity, s.notes])].some(x => x && String(x).toLowerCase().includes(q));
+    const q = F.q.trim().toLowerCase();
+    const qOk = (r) => !q || [r.note, r.status === "excused" ? reasonLabel(r.reason) : "", ...r.sessions.flatMap(s => [s.activity, s.notes])].some(x => x && String(x).toLowerCase().includes(q));
     const inRange = info.days.filter(r => r.date >= from && r.date <= to && r.status !== "pending");
     const rows = inRange.filter(r => stOn(r.status)
       && (r.status !== "excused" || !F.rs.length || F.rs.includes(r.reason))
@@ -3916,7 +3879,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
 
     // summary: each status counted on its own
     const sc = h("div", { class: "card" }, h("h2", null, "Summary", h("span", { class: "right" }, `${fmtDay(from)} – ${fmtDay(to)}`)));
-        if (stOn("exercised")) {
+    if (stOn("exercised")) {
       const exd = rows.filter(r => r.status === "exercised"); const n = exd.length;
       const exS = exd.flatMap(r => r.sessions).filter(s => !F.ex.length || F.ex.includes(s.activity));
       const rated = exS.filter(s => s.stars);
@@ -3963,7 +3926,7 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
         if (r.status === "exercised") { const ss = F.ex.length ? r.sessions.filter(s => F.ex.includes(s.activity)) : r.sessions; const tot = totals(ss, r.date, r.date);
           detail = [ss.map((s, i) => [i ? ", " : "", s.activity, s.stars ? h("span", { class: "rstars", style: "margin-left:4px", "aria-label": `${s.stars} of 5 stars` }, starTxt(s.stars)) : null]), ` · ${fmtKm(tot.km)} km · ${fmtDuration(tot.min)}`]; }
         else if (r.status === "excused") { detail = reasonLabel(r.reason); if (canWrite) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, true); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, "Edit"); }
-        else { detail = r.under ? "Under time goal" : "Nothing logged"; if (canWrite && r.date >= addDays(t, -EX_BACKFILL)) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, false); location.hash = "#add"; } }, "Excuse this day"); }
+        else { detail = "Nothing logged"; if (canWrite && r.date >= addDays(t, -EX_BACKFILL)) act = h("button", { class: "btn sm", type: "button", onclick: () => { openExcuse(r.date, false); location.hash = "#add"; } }, "Excuse this day"); }
         listEl.append(h("div", { class: "drow" }, h("b", null, fmtDay(r.date)), statusPill(r),
           h("span", null, detail, r.note ? h("div", { class: "note" }, r.note) : null), act || h("span")));
       }
@@ -3974,18 +3937,18 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
   }
 
   // ---------- routing & start ----------
-  const VIEWS = ["log", "add", "stats", "days", "goals", "import"];
+  const VIEWS = ["log", "week", "add", "stats", "days", "goals", "import"];
   function fromHash() { const v = location.hash.replace("#", ""); if (v === "history") return "log"; return VIEWS.includes(v) ? v : "add"; }
-  window.addEventListener("hashchange", () => { const v = fromHash(); if (v !== view) { view = v; render(); window.scrollTo(0, 0); } });
+  window.addEventListener("hashchange", () => { const v = fromHash(); if (v !== view) { view = v; ui.editBack = ""; render(); window.scrollTo(0, 0); } });
   view = fromHash();
   render();
 
   async function start() {
     if (!window.claude || typeof window.claude.use !== "function") { setStatus("Open this app on claude.ai to use it."); render(); return; }
-    try { user = await window.claude.use("user"); } catch { user = null; }
+    let user = null; try { user = await window.claude.use("user"); } catch {}
     if (user) {
       try { me = await user.id(); } catch { me = null; }
-      if (me) { try { const p = await user.me(); if (p && p.name) names.set(me, p.name); } catch {} }
+      if (me) { try { const p = await user.me(); if (p && p.name) myName = p.name; } catch {} }
       try { const c = await Promise.resolve(user.can("data.write")); if (c === false) canWrite = false; } catch {}
     }
     try { db = await window.claude.use("db"); } catch { db = null; }
@@ -4001,15 +3964,11 @@ table.t.ms tbody tr:last-child th, table.t.ms tbody tr:last-child td { border-bo
     } catch { sampleFn = null; shotTypes = null; }
     scheduleRender();
     if (!db) { setStatus("Sign in to claude.ai to use this app."); render(); return; }
-    if (!me) { canWrite = false; }
+    // Build 126: without a signed-in person there is nothing to load (this used to say "Loading…" for good)
+    if (!me) { canWrite = false; ready = true; setStatus("View only. Sign in to claude.ai to log your own sessions."); render(); return; }
     setStatus("Loading…");
     readyTimer = setTimeout(() => { if (!ready) setStatus("Can't reach your data yet. It will load when the connection recovers."); }, 10000);
-    if (me) subscribeMember(me); else { ready = true; }
-    db.collection("sessions").limit(MAX_MEMBERS).onSnapshot((snap) => {
-      for (const d of snap.docs) { if (d.id !== me) continue; subscribeMember(d.id); const m = members.get(d.id); if (m) m.doc = d.data() || {}; }
-      if (!me && !snap.metadata.fromCache) markReady();
-      scheduleRender();
-    }, () => { setStatus("Lost the connection. Reload the page to reconnect."); });
+    subscribeMine();
     render();
   }
   start();
