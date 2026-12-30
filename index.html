@@ -514,7 +514,7 @@ table.kmx td b { display: block; font-weight: 700; font-size: 1rem; }
     <div>
       <h1>Sweat Ledger</h1>
       <div class="status" id="status">Connecting…</div>
-      <div class="status build" id="build">Build 127 · 30 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
+      <div class="status build" id="build">Build 128 · 30 Dec 2026 · Copyright © 2026 Nena Sorensen &amp; Andrew Sorensen. All rights reserved.</div>
     </div>
     <nav class="tabs" aria-label="Sections">
       <a href="#add" data-view="add">Log</a>
@@ -3062,16 +3062,20 @@ table.kmx td b { display: block; font-weight: 700; font-size: 1rem; }
     main.append(card);
     main.append(shotImportCard());
 
-    if (ui.importRows.length) {
+    // Build 128: while an import is saving, show its progress only. The rows just saved used to show as "already in your app".
+    if (ui.importing) {
+      main.append(h("div", { class: "card preview" }, h("h2", null, "Importing your sessions"),
+        h("div", { class: "notice", role: "status" }, h("b", { id: "imp-prog" }, importProgress()), " Keep this page open until it finishes.")));
+    } else if (ui.importRows.length) {
       const rows = ui.importRows;
       const picked = rows.filter(r => r.pick).length;
       const nDup = rows.filter(r => r.dup).length, nBatch = rows.filter(r => r.batchDup).length;
       const pickedDups = rows.filter(r => r.pick && (r.dup || r.batchDup)).length;
       const pc = h("div", { class: "card preview" }, h("h2", null, "Check before saving", h("span", { class: "right" }, `${picked} of ${rows.length} selected`)),
         nDup || nBatch ? h("div", { class: "notice warn", role: "status" }, h("b", null, "Already captured: "),
-          [nDup ? `${nDup} session${nDup === 1 ? " is" : "s are"} already in your app` : "", nBatch ? `${nBatch} appear${nBatch === 1 ? "s" : ""} twice in this import` : ""].filter(Boolean).join(", and ") + ". These are highlighted and have been unticked so they aren't saved twice.") : null,
+          [nDup ? `${nDup} of these ${rows.length} session${rows.length === 1 ? " is" : "s are"} already saved in your app` : "", nBatch ? `${nBatch} appear${nBatch === 1 ? "s" : ""} twice in this import` : ""].filter(Boolean).join(", and ") + `. ${nDup + nBatch === 1 ? "It is" : "They are"} unticked so nothing is saved twice. ` + (rows.length - nDup - nBatch ? `${rows.length - nDup - nBatch} new, listed first.` : "There is nothing new to import.")) : null,
         h("div", { class: "row" },
-          h("button", { class: "btn sm", type: "button", onclick: () => { rows.forEach(r => r.pick = !r.dup && !r.otherPerson); render(); } }, "Select new only"),
+          h("button", { class: "btn sm", type: "button", onclick: () => { rows.forEach(r => r.pick = !r.dup && !r.batchDup && !r.otherPerson); render(); } }, "Select new only"),
           h("button", { class: "btn sm", type: "button", onclick: () => { rows.forEach(r => r.pick = false); render(); } }, "Select none")));
       pc.append(h("div", { class: "tablewrap" }, h("table", { class: "t imp" },
         h("thead", null, h("tr", null, h("th", null, ""), h("th", { style: "text-align:left" }, "Date"), h("th", { style: "text-align:left" }, "Activity"), h("th", null, "km"), h("th", null, "Time"))),
@@ -3203,33 +3207,35 @@ table.kmx td b { display: block; font-weight: 700; font-size: 1rem; }
     const fresh = out.map(r0 => ({ ...r0, activity: resolveType(r0.raw || r0.activity) }));
     ui.importRows = markDups(kept.concat(fresh), true);
     for (const r of ui.importRows.slice(kept.length)) r.pick = !r.dup && !r.batchDup;
+    ui.importRows.sort((a, b) => (a.dup || a.batchDup ? 1 : 0) - (b.dup || b.batchDup ? 1 : 0)); // Build 128: new rows first
     if (files.length && !out.length && !ui.importWarnings.length) ui.importWarnings.push("No sessions were found in that file.");
     render();
   }
+  const importProgress = () => `Saved ${ui.importDone || 0} of ${ui.importTotal || 0}.`;
   async function runImport(err, go) {
     if (ui.importing) return;
     const todo = ui.importRows.filter(r => r.pick);
     if (!todo.length) return;
     const late = todo.filter(x => x.date > today());
     if (late.length) { err.textContent = `${late.length} ticked session${late.length === 1 ? " is" : "s are"} dated in the future (${late.slice(0, 3).map(x => fmtDay(x.date)).join(", ")}). Change the date or untick ${late.length === 1 ? "it" : "them"}.`; return; }
-    ui.importing = true; go.disabled = true;
-    let done = 0;
+    ui.importing = true; ui.importDone = 0; ui.importTotal = todo.length; go.disabled = true;
+    let done = 0; render();
     try {
       await ensureMyDoc();
       const col = db.collection(`sessions/${me}/items`);
       for (const r of todo) {
         const body = cleanSession({ date: r.date, activity: r.activity, km: r.km, min: r.min, notes: r.notes, source: "import", createdAt: Date.now() });
         await retryWrite(() => col.doc().set(body));
-        r.pick = false; r.dup = true; done++;
-        go.textContent = `Importing… ${done} of ${todo.length}`;
+        r.pick = false; r.dup = true; r.saved = true; ui.importDone = ++done;
+        const p = document.getElementById("imp-prog"); if (p) p.textContent = importProgress();
       }
       ui.importing = false;
       ui.importWarnings = [`Imported ${done} session${done === 1 ? "" : "s"}.`];
       ui.importRows = ui.importRows.filter(r => !r.dup || r.pick);
       render();
     } catch (e) {
-      ui.importing = false;
-      err.textContent = `Stopped after ${done} of ${todo.length}. ${e && e.code === "quota_exceeded" ? "Storage is full." : "Try again to import the rest."}`;
+      ui.importing = false; ui.importRows = ui.importRows.filter(r => !r.saved); // the rest stay ticked
+      ui.importWarnings = [`Stopped after ${done} of ${todo.length}. ${e && e.code === "quota_exceeded" ? "Storage is full." : "Tap Import again to save the rest."}`];
       writeFailed(e); render();
     }
   }
